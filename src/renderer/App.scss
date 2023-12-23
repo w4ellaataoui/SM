@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;700&display=swap');
+$colorPrimary: #000;
+$colorSecondary: #fff;
+$colorText: #000;
+$fontPrimary: 'Poppins', sans-serif;
+$fontSecondary: 'Playfair Display', sans-serif;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  color: $colorText;
+}
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-family: $fontSecondary;
+}
+.logo {
+  color: white;
+}
+.ant-layout {
+  .ant-layout-header {
+    padding: 0 25px;
+    height: 70px;
+  }
+  .ant-layout-content {
+    padding: 25px;
+    min-height: calc(100vh - 140px);
+  }
+}
