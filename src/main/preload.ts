@@ -22,6 +22,23 @@ const electronHandler = {
       ipcRenderer.once(channel, (_event, ...args) => func(...args));
     },
   },
+  store: {
+    get(key: string) {
+      return ipcRenderer.sendSync('electron-store-get', key);
+    },
+    set(key: string, val: any) {
+      ipcRenderer.send('electron-store-set', key, val);
+    },
+    has(key: string) {
+      return ipcRenderer.sendSync('electron-store-has', key);
+    },
+    reset(key: string) {
+      ipcRenderer.send('electron-store-reset', key);
+    },
+    delete(key: string) {
+      ipcRenderer.send('electron-store-delete', key);
+    },
+  },
 };
 
 contextBridge.exposeInMainWorld('electron', electronHandler);

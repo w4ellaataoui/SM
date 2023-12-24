@@ -33,3 +33,8 @@ h5 {
     min-height: calc(100vh - 140px);
   }
 }
+
+.ant-menu-dark.ant-menu-root:focus-visible,
+.ant-menu-dark > .ant-menu.ant-menu-root:focus-visible {
+  outline: none;
+}

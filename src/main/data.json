@@ -1,0 +1,44 @@
+[
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "1",
+      "name": "سابعة أساسي"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "2",
+      "name": "ثامنة أساسي"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "1",
+      "code": "math",
+      "name": "رياضيات"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "2",
+      "code": "informatique",
+      "name": "إعلامية"
+    }
+  }
+]

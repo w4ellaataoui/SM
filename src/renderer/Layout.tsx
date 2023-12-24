@@ -1,5 +1,5 @@
 import React from 'react';
-import { Breadcrumb, Layout as AntLayout, Menu, ConfigProvider } from 'antd';
+import { Layout as AntLayout, Menu, ConfigProvider, App } from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
 import { MenuItemType } from 'antd/es/menu/hooks/useItems';
 import { useNavigate } from 'react-router-dom';
@@ -40,31 +40,33 @@ const Layout: React.FC<any> = (props: any) => {
   };
   return (
     <ConfigProvider theme={theme}>
-      <AntLayout>
-        <Header style={{ display: 'flex', alignItems: 'center' }}>
-          <div onClick={() => navigate('/')} className="logo">
-            logo
-          </div>
-          <Menu
-            theme="dark"
-            mode="horizontal"
-            items={items}
-            style={{
-              flex: 1,
-              justifyContent: 'flex-end',
-            }}
-          />
-        </Header>
-        <Content>
-          {/* <Breadcrumb style={{ margin: '16px 0' }}>
+      <App>
+        <AntLayout>
+          <Header style={{ display: 'flex', alignItems: 'center' }}>
+            <div onClick={() => navigate('/')} className="logo">
+              logo
+            </div>
+            <Menu
+              theme="dark"
+              mode="horizontal"
+              items={items}
+              style={{
+                flex: 1,
+                justifyContent: 'flex-end',
+              }}
+            />
+          </Header>
+          <Content>
+            {/* <Breadcrumb style={{ margin: '16px 0' }}>
             
           </Breadcrumb> */}
-          <div>{props.children}</div>
-        </Content>
-        <Footer style={{ textAlign: 'center' }}>
-          Ant Design ©2023 Created by Ant UED
-        </Footer>
-      </AntLayout>
+            <div>{props.children}</div>
+          </Content>
+          <Footer style={{ textAlign: 'center' }}>
+            Ant Design ©2023 Created by Ant UED
+          </Footer>
+        </AntLayout>
+      </App>
     </ConfigProvider>
   );
 };
