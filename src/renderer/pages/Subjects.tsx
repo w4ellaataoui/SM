@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 
 export const Subjects = () => {
   useEffect(() => {
-    //todo
     window.electron.ipcRenderer.sendMessage('fetch-subjects', { limit: 5 });
   }, []);
   window.electron.ipcRenderer.on('fetched-subjects', (arg) => {

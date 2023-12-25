@@ -20,3 +20,5 @@ ipcMain.on('electron-store-reset', async (_event, key) => {
 ipcMain.on('electron-store-delete', async (_event, key) => {
   store.delete(key);
 });
+
+// store.clear()  

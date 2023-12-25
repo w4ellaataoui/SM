@@ -1,5 +1,11 @@
 import React from 'react';
-import { Layout as AntLayout, Menu, ConfigProvider, App } from 'antd';
+import {
+  Layout as AntLayout,
+  Menu,
+  ConfigProvider,
+  App,
+  MenuProps,
+} from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
 import { MenuItemType } from 'antd/es/menu/hooks/useItems';
 import { useNavigate } from 'react-router-dom';
@@ -8,16 +14,29 @@ const { Header, Content, Footer } = AntLayout;
 
 const Layout: React.FC<any> = (props: any) => {
   const navigate = useNavigate();
-  const items: MenuItemType[] = [
+  const items: MenuProps['items'] = [
     {
       key: 'matieres',
-      label: 'matieres',
-      onClick: () => navigate('/subjects'),
+      label: 'معطيات عامة',
+      children: [
+        {
+          key: 'المستوايات',
+          label: 'المستوايات',
+          onClick: () => navigate('/levels'),
+        },
+        {
+          key: 'المواد',
+          label: 'المواد',
+          onClick: () => navigate('/subjects'),
+        },
+        {
+          key: 'الأساتذة',
+          label: 'الأساتذة',
+          onClick: () => navigate('/professors'),
+        },
+      ],
     },
-    {
-      key: 'proffesseurs',
-      label: 'proffesseurs',
-    },
+ 
   ];
 
   const theme: ThemeConfig = {
@@ -25,46 +44,41 @@ const Layout: React.FC<any> = (props: any) => {
       colorPrimary: '#000',
       borderRadius: 3,
       colorText: '#000  ',
-      fontFamily: "'Poppins', sans-serif",
+      fontFamily: "'Cairo', sans-serif",
     },
     components: {
       Layout: {
-        // colorBgBase: '#eaeaea',
-        // headerBg: '#eaeaea',
+        headerBg: '#000',
       },
       Menu: {
-        // colorBgBase: '#fff',
+        colorBgBase: '#000',
+        darkItemBg:'#000',
       },
+
     },
     hashed: false,
   };
   return (
-    <ConfigProvider theme={theme}>
-      <App>
+    <ConfigProvider theme={theme} direction="rtl">
+      <App message={{ rtl: true }} notification={{ rtl: true }}>
         <AntLayout>
           <Header style={{ display: 'flex', alignItems: 'center' }}>
-            <div onClick={() => navigate('/')} className="logo">
-              logo
-            </div>
             <Menu
               theme="dark"
               mode="horizontal"
               items={items}
               style={{
                 flex: 1,
-                justifyContent: 'flex-end',
               }}
             />
+            <div onClick={() => navigate('/')} className="logo">
+              logo
+            </div>
           </Header>
           <Content>
-            {/* <Breadcrumb style={{ margin: '16px 0' }}>
-            
-          </Breadcrumb> */}
             <div>{props.children}</div>
           </Content>
-          <Footer style={{ textAlign: 'center' }}>
-            Ant Design ©2023 Created by Ant UED
-          </Footer>
+          <Footer style={{ textAlign: 'center' }}> الأسبوع المغلق ©</Footer>
         </AntLayout>
       </App>
     </ConfigProvider>

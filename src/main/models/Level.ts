@@ -1,6 +1,5 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../db';
-import { Class } from './Class';
 export const Level = sequelize.define(
   'Level',
   {
@@ -13,6 +12,17 @@ export const Level = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    active:{
+      type: DataTypes.BOOLEAN,
+     defaultValue:true
+    },
+    nbrClass:{
+      type: DataTypes.INTEGER,
+    },
+    abbrev:{
+      type: DataTypes.STRING,
+
+    }
   },
   {
     tableName: 'Levels',

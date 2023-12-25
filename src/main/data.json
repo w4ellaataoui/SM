@@ -6,7 +6,8 @@
     ],
     "data": {
       "id": "1",
-      "name": "سابعة أساسي"
+      "name": "سابعة أساسي",
+      "abbrev":"7 أس"
     }
   },
   {
@@ -16,7 +17,64 @@
     ],
     "data": {
       "id": "2",
-      "name": "ثامنة أساسي"
+      "name": "ثامنة أساسي",
+      "abbrev":"8 أس"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "3",
+      "name": "تاسعة أساسي",
+      "abbrev":"9 أس"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "4",
+      "name": "أولى ثانوي",
+      "abbrev":"1 ث"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "5",
+      "name": "ثانية ثانوي إقتصاد و تصرف",
+      "abbrev":"2 إق"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "6",
+      "name":  "ثانية ثانوي علوم",
+      "abbrev":"2 ع"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "7",
+      "name": "ثانية ثانوي تكنولوجيا إعلامية",
+      "abbrev":"2 إعلامية"
+
     }
   },
   {
@@ -39,6 +97,28 @@
       "id": "2",
       "code": "informatique",
       "name": "إعلامية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "3",
+      "code": "english",
+      "name": "إنجليزية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "4",
+      "code": "geography",
+      "name": "جغرافيا"
     }
   }
 ]

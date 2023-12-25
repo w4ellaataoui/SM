@@ -16,15 +16,7 @@ import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 import { sequelize } from './db';
 import sequelize_fixtures from 'sequelize-fixtures';
-// Seed Database
 
-//from file
-sequelize_fixtures
-  .loadFile('src/main/data.json', sequelize.models)
-  .then(function () {
-    // doStuffAfterLoad();
-    console.log('data loaded');
-  });
 //Store
 import './store';
 
@@ -70,6 +62,13 @@ const createWindow = async () => {
     .sync()
     .then(async () => {
       console.log('db synced');
+      // Seed Database
+      sequelize_fixtures
+        .loadFile('src/main/data.json', sequelize.models)
+        .then(function () {
+          // doStuffAfterLoad();
+          console.log('data loaded');
+        });
     })
     .catch((err: any) => {
       console.log('db err', err);

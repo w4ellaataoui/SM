@@ -16,6 +16,11 @@ export const Subject = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    passable: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue:true
+    },
   },
   {
     tableName: 'Subjects',
