@@ -1,10 +1,119 @@
-import { useEffect } from 'react';
-
+import { App, Button, Checkbox, Form, InputNumber, Space } from 'antd';
+import { useEffect, useState } from 'react';
+import styles from '../styles/Level.module.scss';
+import { ArrowLeftOutlined } from '@ant-design/icons';
+import { CheckboxValueType } from 'antd/es/checkbox/Group';
+import { arraysHaveSameValues } from '../utils/helpers';
 export const Levels = () => {
+  const [form] = Form.useForm();
+  const [levels, setLevels] = useState<any>([]);
+  const { notification } = App.useApp();
+  const [selectedIds, setSelectedIds] = useState<any>([]);
+  const [levelClassses, setLevelClassses] = useState<any>({});
+  const [didLevelsChange, setDidLevelsChange] = useState(false);
+  const [didLevelClassesChange, setDidLevelClassesChange] = useState(false);
   useEffect(() => {
+    window.electron.ipcRenderer.sendMessage('fetch-levels');
+    window.electron.ipcRenderer.on('fetched-levels', (data) => {
+      setLevels(data);
+    });
+    window.electron.ipcRenderer.on('levels-defined', (data: any) => {
+      if (data.error)
+        notification.error({ message: data.message ?? 'لقد حدث خطأ' });
+      else notification.success({ message: ' تم تحديد المستويات و الأقسام' });
+    });
   }, []);
+  useEffect(() => {
+    form.setFieldValue(
+      'levels',
+      levels.filter((lvl: any) => lvl.active).map((lvl: any) => lvl.id),
+    );
+    let initialLevelClasses: any = {};
+    setSelectedIds(
+      levels.filter((lvl: any) => lvl.active).map((lvl: any) => lvl.id),
+    );
+    levels.forEach((lvl: any) => {
+      if (lvl.active) initialLevelClasses[lvl.id] = lvl.nbrClass;
+    });
+    setLevelClassses(initialLevelClasses);
+  }, [levels]);
 
-  return <div>levels</div>;
+  const handleLevelsChange = (newVals: Array<CheckboxValueType>) => {
+    setSelectedIds(newVals);
+    setDidLevelsChange(
+      !arraysHaveSameValues(
+        newVals,
+        levels.filter((lvl: any) => lvl.active).map((lvl: any) => lvl.id),
+      ),
+    );
+  };
+  const handleLevelsSubmit = (_data: any) => {
+    const levelsPayload = selectedIds.map((id: any) => ({
+      ...levels.find((lvl: any) => lvl.id === id),
+      nbrClass: levelClassses[id] ?? 1,
+    }));
+    window.electron.ipcRenderer.sendMessage('define-levels', levelsPayload);
+  };
+
+  return (
+    <div className={styles.levelsWrapper}>
+      <h1>المستويات</h1>
+      <Form form={form} onFinish={handleLevelsSubmit}>
+        <Form.Item name={'levels'}>
+          <Checkbox.Group
+            onChange={handleLevelsChange}
+            rootClassName={styles.checkboxWrapper}
+          >
+            {levels.map((level: any) => {
+              const selectedElem = selectedIds.includes(level.id);
+              selectedIds.find((lvl: any) => lvl.id === level.id);
+              return (
+                <Space>
+                  <Checkbox value={level.id}>{level.name} </Checkbox>
+                  {selectedElem && (
+                    <>
+                      <ArrowLeftOutlined />
+                      <InputNumber
+                        suffix={levelClassses[level.id] > 1 ? 'أقسام' : 'قسم'}
+                        onChange={(value) => {
+                          setLevelClassses((prev: any) => ({
+                            ...prev,
+                            [level.id]: value,
+                          }));
+                          const areEqual = Object.keys(levelClassses).every(
+                            (key) => {
+                              if( !selectedIds.includes(Number(key))) return true
+
+                              const lvl = levels.find(
+                                (lvl: any) => lvl.id == key,
+                              ); 
+                              return lvl.id === level.id
+                                ? lvl?.nbrClass === value
+                                : lvl?.nbrClass == levelClassses[key];
+                            },
+                          );
+                          setDidLevelClassesChange(!areEqual);
+                        }}
+                        defaultValue={levelClassses[level.id] || 1}
+                        min={1}
+                      />
+                    </>
+                  )}
+                </Space>
+              );
+            })}
+          </Checkbox.Group>
+        </Form.Item>
+
+        <Button
+          disabled={!didLevelsChange && !didLevelClassesChange}
+          htmlType="submit"
+        >
+          حفظ
+        </Button>
+      </Form>
+    </div>
+  );
 };
 
 export default Levels;

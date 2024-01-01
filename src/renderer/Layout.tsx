@@ -25,6 +25,11 @@ const Layout: React.FC<any> = (props: any) => {
           onClick: () => navigate('/levels'),
         },
         {
+          key: 'اللأقسام',
+          label: 'اللأقسام',
+          onClick: () => navigate('/classes'),
+        },
+        {
           key: 'المواد',
           label: 'المواد',
           onClick: () => navigate('/subjects'),

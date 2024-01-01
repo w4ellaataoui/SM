@@ -4,6 +4,7 @@ import Subjects from './pages/Subjects';
 import Layout from './Layout';
 import Levels from './pages/Levels';
 import Professors from './pages/Professors';
+import Classes from './pages/Classes';
 const AppRouter = () => {
   return (
     <Router>
@@ -13,6 +14,8 @@ const AppRouter = () => {
           <Route path="/levels" element={<Levels/>} />
           <Route path="/subjects" element={<Subjects/>} />
           <Route path="/professors" element={<Professors/>} />
+          <Route path="/classes" element={<Classes/>} />
+
         </Routes>
       </Layout>
     </Router>

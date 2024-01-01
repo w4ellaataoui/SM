@@ -1,0 +1,50 @@
+import { Class, Level } from './../models';
+import { ipcMain, dialog } from 'electron';
+ipcMain.on('fetch-levels', async function (event, query) {
+  const levels = await Level.findAll({ raw: true });
+  event.sender.send('fetched-levels', levels);
+});
+ipcMain.on('define-levels', async function (event, levelsPayload) {
+  const levels = await Level.findAll();
+  try {
+    levels.forEach((level: any) => {
+      const updatedLevel = levelsPayload.find(
+        (lvl: any) => lvl.id === level.id,
+      );
+      level.set({
+        active: !!updatedLevel,
+        nbrClass: updatedLevel?.nbrClass || null,
+      });
+      level.save();
+    });
+    event.sender.send('levels-defined', { success: true });
+  } catch (error) {
+    event.sender.send('levels-defined', {
+      error: true,
+      message: 'خطأ في حفظ المستويات!',
+    });
+  } 
+  try { 
+    const levels = await Level.findAll();
+    levels
+      .filter((level) => level.get('active') )
+      .forEach(async (level: any) => {
+        for (let index = 0; index < level.get('nbrClass'); index++) {
+       try {
+        const classInstance = await Class.create({
+          name: `${index+1} ${level.get('abbrev')}`,
+          LevelId:level.id 
+        });
+        await classInstance.save()
+       } catch (error) {
+          throw new Error()
+       }
+        } 
+      });
+  } catch (error) {
+    event.sender.send('levels-defined', {
+      error: true,
+      message: 'خطأ في حفظ اللأقسام!',
+    });
+  }
+});

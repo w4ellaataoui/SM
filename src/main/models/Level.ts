@@ -12,17 +12,16 @@ export const Level = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
-    active:{
+    active: {
       type: DataTypes.BOOLEAN,
-     defaultValue:true
+      defaultValue: false,
     },
-    nbrClass:{
+    nbrClass: {
       type: DataTypes.INTEGER,
     },
-    abbrev:{
+    abbrev: {
       type: DataTypes.STRING,
-
-    }
+    },
   },
   {
     tableName: 'Levels',

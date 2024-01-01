@@ -22,6 +22,7 @@ import './store';
 
 //controllers
 import './controller/Subjects';
+import './controller/Levels';
 class AppUpdater {
   constructor() {
     log.transports.file.level = 'info';

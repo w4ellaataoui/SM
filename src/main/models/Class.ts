@@ -15,7 +15,7 @@ export const Class = sequelize.define(
     },
     size: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
     },
   },
   {
