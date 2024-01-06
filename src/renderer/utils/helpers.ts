@@ -1,8 +1,23 @@
-export function arraysHaveSameValues(arr1:Array<any>, arr2:Array<any>) {
-    const set1 = new Set(arr1);
-    const set2 = new Set(arr2);
-    return (
-      set1.size === set2.size &&
-      [...set1].every(value => set2.has(value))
-    );
-  }
+export function arraysHaveSameValues(arr1: Array<any>, arr2: Array<any>) {
+  const set1 = new Set(arr1);
+  const set2 = new Set(arr2);
+  return set1.size === set2.size && [...set1].every((value) => set2.has(value));
+}
+type DebouncedFunction<T extends (...args: any[]) => void> = (
+  ...args: Parameters<T>
+) => void;
+
+export function debounce<T extends (...args: any[]) => void>(
+  func: T,
+  delay: number,
+): DebouncedFunction<T> {
+  let timeoutId: NodeJS.Timeout;
+
+  return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      func.apply(this, args);
+    }, delay);
+  };
+}

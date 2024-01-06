@@ -43,7 +43,7 @@ const Home = () => {
 
   return (
     <div>
-      <Flex align='center' gap={5}>
+      <Flex align="center" gap={5}>
         <Button
           type="text"
           ghost
@@ -80,9 +80,10 @@ const Home = () => {
       {openSchoolModal && (
         <Modal
           open={openSchoolModal}
+          title="بيانات المؤسسة"
           closable={!!schoolData}
           maskClosable={!!schoolData}
-          onCancel={()=>setOpenSchoolModal(false)}
+          onCancel={() => setOpenSchoolModal(false)}
           footer={
             <Button onClick={() => form.submit()} type="primary">
               تسجيل

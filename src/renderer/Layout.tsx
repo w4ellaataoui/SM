@@ -41,25 +41,23 @@ const Layout: React.FC<any> = (props: any) => {
         },
       ],
     },
- 
   ];
 
   const theme: ThemeConfig = {
     token: {
-      colorPrimary: '#000',
+      colorPrimary: 'var(--color-primary)',
       borderRadius: 3,
-      colorText: '#000  ',
-      fontFamily: "'Cairo', sans-serif",
+      colorText: 'var(--color-text)',
+      fontFamily: 'var(--font-primary)',
     },
     components: {
       Layout: {
-        headerBg: '#000',
+        headerBg: 'var(--color-primary)',
       },
       Menu: {
-        colorBgBase: '#000',
-        darkItemBg:'#000',
+        colorBgBase: 'var(--color-primary)',
+        darkItemBg: 'var(--color-primary)',
       },
-
     },
     hashed: false,
   };

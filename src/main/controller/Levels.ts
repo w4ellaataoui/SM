@@ -23,23 +23,23 @@ ipcMain.on('define-levels', async function (event, levelsPayload) {
       error: true,
       message: 'خطأ في حفظ المستويات!',
     });
-  } 
-  try { 
+  }
+  try {
     const levels = await Level.findAll();
     levels
-      .filter((level) => level.get('active') )
+      .filter((level) => level.get('active'))
       .forEach(async (level: any) => {
         for (let index = 0; index < level.get('nbrClass'); index++) {
-       try {
-        const classInstance = await Class.create({
-          name: `${index+1} ${level.get('abbrev')}`,
-          LevelId:level.id 
-        });
-        await classInstance.save()
-       } catch (error) {
-          throw new Error()
-       }
-        } 
+          try {
+            const classInstance = await Class.create({
+              name: `${index + 1}\u200E ${level.get('abbrev')}`,
+              LevelId: level.id,
+            });
+            await classInstance.save();
+          } catch (error) {
+            throw new Error();
+          }
+        }
       });
   } catch (error) {
     event.sender.send('levels-defined', {

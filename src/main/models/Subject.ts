@@ -1,16 +1,28 @@
-import { DataTypes } from 'sequelize';
+import {
+  CreationOptional,
+  DataTypes,
+  InferAttributes,
+  InferCreationAttributes,
+  Model,
+} from 'sequelize';
 import { sequelize } from '../db';
-export const Subject = sequelize.define(
+interface SubjectModel
+  extends Model<
+    InferAttributes<SubjectModel>,
+    InferCreationAttributes<SubjectModel>
+  > {
+  id: CreationOptional<number>;
+  name: string;
+  passable: boolean;
+  deletable: boolean;
+}
+export const Subject = sequelize.define<SubjectModel>(
   'Subject',
   {
     id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true,
-    },
-    code: {
-      type: DataTypes.STRING,
-      allowNull: false,
     },
     name: {
       type: DataTypes.STRING,
@@ -19,7 +31,12 @@ export const Subject = sequelize.define(
     passable: {
       type: DataTypes.BOOLEAN,
       allowNull: true,
-      defaultValue:true
+      defaultValue: true,
+    },
+    deletable: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false,
     },
   },
   {

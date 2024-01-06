@@ -4,9 +4,10 @@ import styles from '../styles/Level.module.scss';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { arraysHaveSameValues } from '../utils/helpers';
+import { Level } from '../utils/types';
 export const Levels = () => {
   const [form] = Form.useForm();
-  const [levels, setLevels] = useState<any>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
   const { notification } = App.useApp();
   const [selectedIds, setSelectedIds] = useState<any>([]);
   const [levelClassses, setLevelClassses] = useState<any>({});
@@ -14,13 +15,13 @@ export const Levels = () => {
   const [didLevelClassesChange, setDidLevelClassesChange] = useState(false);
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-levels');
-    window.electron.ipcRenderer.on('fetched-levels', (data) => {
+    window.electron.ipcRenderer.on('fetched-levels', (data: any) => {
       setLevels(data);
     });
     window.electron.ipcRenderer.on('levels-defined', (data: any) => {
       if (data.error)
         notification.error({ message: data.message ?? 'لقد حدث خطأ' });
-      else notification.success({ message: ' تم تحديد المستويات و الأقسام' });
+      else notification.success({ message: 'تم تحديد المستويات و الأقسام' });
     });
   }, []);
   useEffect(() => {
@@ -58,6 +59,7 @@ export const Levels = () => {
   return (
     <div className={styles.levelsWrapper}>
       <h1>المستويات</h1>
+      <br />
       <Form form={form} onFinish={handleLevelsSubmit}>
         <Form.Item name={'levels'}>
           <Checkbox.Group
@@ -82,12 +84,13 @@ export const Levels = () => {
                           }));
                           const areEqual = Object.keys(levelClassses).every(
                             (key) => {
-                              if( !selectedIds.includes(Number(key))) return true
+                              if (!selectedIds.includes(Number(key)))
+                                return true;
 
                               const lvl = levels.find(
-                                (lvl: any) => lvl.id == key,
-                              ); 
-                              return lvl.id === level.id
+                                (lvl: Level) => lvl.id.toString() == key,
+                              );
+                              return lvl?.id === level.id
                                 ? lvl?.nbrClass === value
                                 : lvl?.nbrClass == levelClassses[key];
                             },

@@ -1,0 +1,24 @@
+.subjectsWrapper {
+  .addWrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 96px;
+
+    .ant-btn {
+      .anticon {
+        color: var(--green);
+      }
+    }
+  }
+  @media (max-width: 768px) {
+    .tableWrapper {
+      order: 2;
+    }
+    .addWrapper {
+      order: 1;
+      margin-bottom: 0;
+      justify-content: start;
+    }
+  }
+}

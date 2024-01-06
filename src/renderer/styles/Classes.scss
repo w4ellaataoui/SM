@@ -1,0 +1,11 @@
+.classesWrapper {
+  .ant-table-wrapper {
+    .ant-table-tbody {
+      > tr {
+        > td.ant-table-cell {
+          direction: ltr;
+        }
+      }
+    }
+  }
+}

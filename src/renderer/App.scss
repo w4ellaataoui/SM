@@ -1,25 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700&family=Amiri:wght@400;700&&display=swap');
 
-$colorPrimary: #000;
-$colorSecondary: #fff;
-$colorText: #000;
-$fontPrimary: 'Cairo', sans-serif;
-$fontSecondary: 'Amiri', sans-serif;
-
+:root {
+  --color-primary: #000;
+  --color-secondary: #fff;
+  --color-text: #000;
+  --font-primary: 'Cairo', sans-serif;
+  --font-secondary: 'Amiri', sans-serif;
+  --green: #30c730;
+}
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 body {
-  color: $colorText;
+  color: var(--color-text);
 }
 h1,
 h2,
 h3,
 h4,
 h5 {
-  font-family: $fontSecondary;
+  font-family: var(--font-secondary);
 }
 .logo {
   color: white;
@@ -39,3 +41,8 @@ h5 {
 .ant-menu-dark > .ant-menu.ant-menu-root:focus-visible {
   outline: none;
 }
+.ant-modal-confirm .ant-modal-confirm-title {
+  text-align: right;
+}
+@import './styles/Classes.scss';
+@import './styles/Subjects.scss';

@@ -1,7 +1,25 @@
-import { DataTypes } from 'sequelize';
+import {
+  CreationOptional,
+  DataTypes,
+  InferAttributes,
+  InferCreationAttributes,
+  Model,
+} from 'sequelize';
 import { sequelize } from '../db';
 import { Level } from './Level';
-export const Class = sequelize.define(
+
+interface ClassModel
+  extends Model<
+    InferAttributes<ClassModel>,
+    InferCreationAttributes<ClassModel>
+  > {
+  id: CreationOptional<number>;
+  name: string;
+  size?: number;
+  LevelId?: number;
+}
+
+export const Class = sequelize.define<ClassModel>(
   'Class',
   {
     id: {

@@ -4,3 +4,47 @@ ipcMain.on('fetch-subjects', async function (event, query) {
   const { count, rows: data } = await Subject.findAndCountAll({ raw: true });
   event.sender.send('fetched-subjects', { data, count });
 });
+ipcMain.on('update-subject', async function (event, updatedSubject) {
+  try {
+    const subject = await Subject.findByPk(updatedSubject.id, {
+      rejectOnEmpty: true,
+    });
+    subject.passable = updatedSubject.passable;
+    await subject.save();
+    event.sender.send('updated-subject', {
+      error: false,
+    });
+  } catch (error) {
+    event.sender.send('updated-subject', {
+      error: 'لقد حدث خطأ في حفظ المادة!',
+    });
+  }
+});
+ipcMain.on('add-subject', async function (event, payload) {
+  try {
+    const subject = await Subject.create({
+      ...payload,
+    });
+    await subject.save();
+    event.sender.send('added-subject', {
+      subject: subject.toJSON(),
+    });
+  } catch (error) {
+    event.sender.send('add-subject', {
+      error: 'لقد حدث خطأ في حفظ المادة!',
+    });
+  }
+});
+ipcMain.on('delete-subject', async function (event, id) {
+  try {
+    const subject = await Subject.findByPk(id, { rejectOnEmpty: true });
+    await subject.destroy();
+    event.sender.send('deleted-subject', {
+      id,
+    });
+  } catch (error) {
+    event.sender.send('add-subject', {
+      error: 'لقد حدث خطأ في حذف المادة!',
+    });
+  }
+});

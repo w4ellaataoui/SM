@@ -23,6 +23,7 @@ import './store';
 //controllers
 import './controller/Subjects';
 import './controller/Levels';
+import './controller/Classes';
 class AppUpdater {
   constructor() {
     log.transports.file.level = 'info';
@@ -69,7 +70,8 @@ const createWindow = async () => {
         .then(function () {
           // doStuffAfterLoad();
           console.log('data loaded');
-        });
+        })
+        .catch((e) => console.log('fix errr', e));
     })
     .catch((err: any) => {
       console.log('db err', err);
