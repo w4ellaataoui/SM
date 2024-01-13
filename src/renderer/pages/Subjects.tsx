@@ -13,14 +13,14 @@ import {
 } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
-import { useForm } from 'antd/es/form/Form';
 export const Subjects = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [updatedSubjects, setUpdatedSubjects] = useState<Subject[]>([]);
   const [openAddModal, setOpenAddModal] = useState(false);
-  const [form] = useForm();
+  const [form] = Form.useForm();
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
+    rtl: true,
   });
   const didSubjectsChange = updatedSubjects.some(
     (subject) =>
@@ -108,7 +108,7 @@ export const Subjects = () => {
     });
 
     window.electron.ipcRenderer.on('deleted-subject', (res: any) => {
-      if (res.error) notifications.error({ message: res.error });
+      if (res.error) notifications.error({ message: res.error, duration: 10 });
       else {
         setSubjects((prev) => prev.filter((subject) => subject.id !== res.id));
         setUpdatedSubjects((prev) =>

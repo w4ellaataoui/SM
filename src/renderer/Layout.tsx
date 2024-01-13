@@ -58,6 +58,15 @@ const Layout: React.FC<any> = (props: any) => {
         colorBgBase: 'var(--color-primary)',
         darkItemBg: 'var(--color-primary)',
       },
+      Input: {
+        activeShadow: 'none',
+      },
+      InputNumber: {
+        activeShadow: 'none',
+      },
+      Select: {
+        boxShadow: 'none',
+      },
     },
     hashed: false,
   };

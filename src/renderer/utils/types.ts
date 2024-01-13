@@ -17,3 +17,11 @@ export type Subject = {
   passable: boolean;
   deletable: boolean;
 };
+export type Professor = {
+  id: number;
+  name: string;
+  speciality: Subject;
+  recruitmentDate: string;
+  observation?: string;
+  subjects?: Subject[];
+};

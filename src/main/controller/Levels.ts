@@ -17,7 +17,6 @@ ipcMain.on('define-levels', async function (event, levelsPayload) {
       });
       level.save();
     });
-    event.sender.send('levels-defined', { success: true });
   } catch (error) {
     event.sender.send('levels-defined', {
       error: true,
@@ -25,6 +24,11 @@ ipcMain.on('define-levels', async function (event, levelsPayload) {
     });
   }
   try {
+    //delete old classes:
+    await Class.destroy({
+      where: {},
+    });
+    //create classes
     const levels = await Level.findAll();
     levels
       .filter((level) => level.get('active'))
@@ -41,6 +45,7 @@ ipcMain.on('define-levels', async function (event, levelsPayload) {
           }
         }
       });
+    event.sender.send('levels-defined', { success: true });
   } catch (error) {
     event.sender.send('levels-defined', {
       error: true,

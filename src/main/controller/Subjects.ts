@@ -1,4 +1,5 @@
-import { Subject } from './../models';
+import { Op, Sequelize } from 'sequelize';
+import { Prof, Subject, SubjectProf } from './../models';
 import { app, ipcMain, dialog } from 'electron';
 ipcMain.on('fetch-subjects', async function (event, query) {
   const { count, rows: data } = await Subject.findAndCountAll({ raw: true });
@@ -38,11 +39,35 @@ ipcMain.on('add-subject', async function (event, payload) {
 ipcMain.on('delete-subject', async function (event, id) {
   try {
     const subject = await Subject.findByPk(id, { rejectOnEmpty: true });
+    const relatedProfs = await Prof.findAll({
+      include: [
+        {
+          model: Subject,
+          as: 'subjects',
+          attributes: ['name', 'id'], // Include only necessary attributes from Subject
+          through: { attributes: [] },
+        },
+      ],
+      where: {
+        [Op.or]: [{ '$subjects.id$': id }, { specialityId: id }],
+      },
+    });
+
+    if (relatedProfs.length) {
+      const relatedProfsNames = relatedProfs
+        .map((prof) => prof.getDataValue('name'))
+        .join(',');
+      return event.sender.send('deleted-subject', {
+        error: ` الرجاء حذف الأساتذة الذين يدرسون هذه المادة أولا:
+        ${relatedProfsNames}`,
+      });
+    }
     await subject.destroy();
     event.sender.send('deleted-subject', {
       id,
     });
   } catch (error) {
+    console.log('err', error);
     event.sender.send('add-subject', {
       error: 'لقد حدث خطأ في حذف المادة!',
     });

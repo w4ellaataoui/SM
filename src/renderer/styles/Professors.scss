@@ -1,0 +1,13 @@
+.professorsWrapper {
+  .prof-form {
+    .ant-form-item-label {
+      min-width: 100px;
+    }
+  }
+  .addBtn {
+    margin-bottom: 20px;
+    .anticon {
+      color: var(--green);
+    }
+  }
+}

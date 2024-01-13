@@ -1,7 +1,7 @@
-import { App, Button, Checkbox, Form, InputNumber, Space } from 'antd';
+import { App, Button, Checkbox, Form, InputNumber, Modal, Space } from 'antd';
 import { useEffect, useState } from 'react';
 import styles from '../styles/Level.module.scss';
-import { ArrowLeftOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { CheckboxValueType } from 'antd/es/checkbox/Group';
 import { arraysHaveSameValues } from '../utils/helpers';
 import { Level } from '../utils/types';
@@ -21,7 +21,13 @@ export const Levels = () => {
     window.electron.ipcRenderer.on('levels-defined', (data: any) => {
       if (data.error)
         notification.error({ message: data.message ?? 'لقد حدث خطأ' });
-      else notification.success({ message: 'تم تحديد المستويات و الأقسام' });
+      else {
+        notification.success({ message: 'تم تحديد المستويات و الأقسام' });
+        window.electron.ipcRenderer.sendMessage('fetch-levels');
+
+        setDidLevelClassesChange(false);
+        setDidLevelsChange(false);
+      }
     });
   }, []);
   useEffect(() => {
@@ -49,11 +55,26 @@ export const Levels = () => {
     );
   };
   const handleLevelsSubmit = (_data: any) => {
-    const levelsPayload = selectedIds.map((id: any) => ({
-      ...levels.find((lvl: any) => lvl.id === id),
-      nbrClass: levelClassses[id] ?? 1,
-    }));
-    window.electron.ipcRenderer.sendMessage('define-levels', levelsPayload);
+    const areLevelsDefined = levels.some((level) => level.active);
+    const defineLevels = () => {
+      const levelsPayload = selectedIds.map((id: any) => ({
+        ...levels.find((lvl: any) => lvl.id === id),
+        nbrClass: levelClassses[id] ?? 1,
+      }));
+      window.electron.ipcRenderer.sendMessage('define-levels', levelsPayload);
+    };
+    if (areLevelsDefined)
+      return Modal.confirm({
+        title: 'أنت بصدد تغير المستويات مما سيؤدي لحذف المعطيات المتعلقة بها',
+        icon: <DeleteOutlined style={{ color: 'red' }} />,
+        onOk: () => defineLevels(),
+        okText: 'واصل',
+        okButtonProps: {
+          danger: true,
+        },
+        cancelText: 'رجوع',
+      });
+    defineLevels();
   };
 
   return (
