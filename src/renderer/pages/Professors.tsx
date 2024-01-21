@@ -26,6 +26,7 @@ export const Professors = () => {
     maxCount: 1,
   });
   const [profs, setProfs] = useState<Professor[]>([]);
+  const [specialityFilter, setSpecialityFilter] = useState(undefined);
   const [openAddModal, setOpenAddModal] = useState(false);
   const [idToEdit, setIdToEdit] = useState<number | null>(null);
   const [subjectsOptions, setSubjectsOptions] = useState<DefaultOptionType[]>(
@@ -141,6 +142,7 @@ export const Professors = () => {
     window.electron.ipcRenderer.on('fetched-profs', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       setProfs(JSON.parse(res));
+      console.log(JSON.parse(res));
     });
     window.electron.ipcRenderer.on('prof-added', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -165,14 +167,34 @@ export const Professors = () => {
         })),
       );
     });
-    window.electron.ipcRenderer.sendMessage('fetch-profs');
     window.electron.ipcRenderer.sendMessage('fetch-subjects');
   }, []);
+  useEffect(() => {
+    window.electron.ipcRenderer.sendMessage('fetch-profs', {
+      specialityFilter,
+    });
+  }, [specialityFilter]);
 
   return (
     <div className={'professorsWrapper'} ref={containerRef}>
       <h1>الأساتذة</h1>
       <br />
+      <Select
+        className="speciality-filter"
+        placeholder="الإختصاص"
+        allowClear
+        showSearch
+        onChange={(value) => {
+          setSpecialityFilter(value);
+        }}
+        options={subjectsOptions}
+        filterOption={(inputValue, option) =>
+          option?.label
+            ?.toString()
+            ?.toUpperCase()
+            .indexOf(inputValue.toUpperCase()) !== -1
+        }
+      />{' '}
       <Button
         onClick={() => setOpenAddModal(true)}
         className="addBtn"
@@ -184,7 +206,10 @@ export const Professors = () => {
       <Table
         columns={columns}
         dataSource={profs}
-        pagination={{ pageSize: 8 }}
+        pagination={{
+          pageSize: 8,
+          showTotal: (total) => `${total} ${total > 1 ? 'أساتذة' : 'أستاذ'}`,
+        }}
         locale={{ emptyText: 'أضف الأساتذة' }}
       />
       {openAddModal && (
@@ -203,19 +228,7 @@ export const Professors = () => {
             </Button>
           }
         >
-          <Form
-            className="prof-form"
-            form={form}
-            onFinish={handleAddProf}
-            // initialValues={
-            //   profToUpdate
-            //     ? {
-            //         ...profToUpdate,
-            //         recruitmentDate: dayjs(profToUpdate.recruitmentDate),
-            //       }
-            //     : {}
-            // }
-          >
+          <Form className="prof-form" form={form} onFinish={handleAddProf}>
             <Form.Item
               label="إسم الأستاذ"
               name={'name'}

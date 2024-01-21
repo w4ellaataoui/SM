@@ -1,8 +1,19 @@
 import { Class, Level } from './../models';
-import { ipcMain, dialog } from 'electron';
+import { ipcMain } from 'electron';
 ipcMain.on('fetch-levels', async function (event, query) {
-  const levels = await Level.findAll({ raw: true });
-  event.sender.send('fetched-levels', levels);
+  const levels = await Level.findAll({
+    nest: true,
+    include: [
+      {
+        association: 'studies',
+        through: { attributes: [] },
+      },
+    ],
+  });
+  event.sender.send(
+    'fetched-levels',
+    JSON.parse(JSON.stringify(levels, null, 2)),
+  );
 });
 ipcMain.on('define-levels', async function (event, levelsPayload) {
   const levels = await Level.findAll();

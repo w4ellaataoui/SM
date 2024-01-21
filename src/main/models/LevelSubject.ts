@@ -3,11 +3,25 @@ import { sequelize } from '../db';
 import { Level } from './Level';
 import { Subject } from './Subject';
 
-const LevelSubject = sequelize.define(
+export const LevelSubject = sequelize.define(
   'LevelSubject',
   {
-    duration: {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    durationSem1: {
       type: DataTypes.FLOAT,
+      allowNull: true,
+    },
+    durationSem2: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
+    durationSem3: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
     },
   },
   {
@@ -15,5 +29,14 @@ const LevelSubject = sequelize.define(
     freezeTableName: true,
   },
 );
-Level.belongsToMany(Subject, { through: LevelSubject });
-Subject.belongsToMany(Level, { through: LevelSubject });
+Level.belongsToMany(Subject, {
+  through: LevelSubject,
+  as: 'studies',
+  foreignKey: 'levelId',
+});
+
+Subject.belongsToMany(Level, {
+  through: LevelSubject,
+  foreignKey: 'subjectId',
+  onDelete: 'CASCADE', // or 'SET NULL', 'NO ACTION', etc.
+});

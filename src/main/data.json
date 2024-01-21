@@ -137,5 +137,71 @@
       "name": "تربية تشكيلية",
       "passable": false
     }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "4",
+      "subjectId": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "4",
+      "subjectId": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "4",
+      "subjectId": "3"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "4",
+      "subjectId": "4"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "5",
+      "subjectId": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "5",
+      "subjectId": "3"
+    }
   }
 ]

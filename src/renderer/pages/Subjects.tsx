@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Subject } from '../utils/types';
+import { Level, Subject } from '../utils/types';
 import {
   Button,
   Checkbox,
@@ -9,12 +9,15 @@ import {
   Input,
   Modal,
   Row,
+  Select,
   notification,
 } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import { DefaultOptionType } from 'antd/es/select';
 export const Subjects = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [levelsOptions, setLevelsOptions] = useState<DefaultOptionType[]>([]);
   const [updatedSubjects, setUpdatedSubjects] = useState<Subject[]>([]);
   const [openAddModal, setOpenAddModal] = useState(false);
   const [form] = Form.useForm();
@@ -92,9 +95,18 @@ export const Subjects = () => {
   };
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-subjects');
+    window.electron.ipcRenderer.sendMessage('fetch-levels');
     window.electron.ipcRenderer.on('fetched-subjects', (arg: any) => {
       setSubjects(arg.data);
       setUpdatedSubjects(arg.data);
+    });
+    window.electron.ipcRenderer.on('fetched-levels', (data: any) => {
+      setLevelsOptions(
+        JSON.parse(data).map((lvl: Level) => ({
+          label: lvl.name,
+          value: lvl.id,
+        })),
+      );
     });
     window.electron.ipcRenderer.on('added-subject', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
@@ -187,11 +199,35 @@ export const Subjects = () => {
             <Input placeholder="إسم المادة" />
           </Form.Item>
           <Form.Item
-            name={'passable'}
+            name="passable"
             valuePropName="checked"
             label="تختبر في الأسبوع المغلق"
           >
             <Checkbox> </Checkbox>
+          </Form.Item>
+          <Form.Item
+            name="studiedBy"
+            required
+            rules={[
+              {
+                required: true,
+                message: 'الرجاء إدخال المستويات',
+              },
+            ]}
+          >
+            <Select
+              placeholder="تدرس للمستويات"
+              allowClear
+              mode="multiple"
+              showSearch
+              options={levelsOptions}
+              filterOption={(inputValue, option) =>
+                option?.name
+                  ?.toString()
+                  ?.toUpperCase()
+                  .indexOf(inputValue.toUpperCase()) !== -1
+              }
+            />
           </Form.Item>
           <Form.Item name={'deletable'} hidden initialValue={true} />
         </Form>

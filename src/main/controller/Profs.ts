@@ -1,6 +1,10 @@
 import { Prof, Subject, SubjectProf } from './../models';
 import { ipcMain } from 'electron';
-ipcMain.on('fetch-profs', async function (event, _query) {
+ipcMain.on('fetch-profs', async function (event, query) {
+  const where = query?.specialityFilter
+    ? { specialityId: query?.specialityFilter }
+    : {};
+
   try {
     const data = await Prof.findAll({
       nest: true,
@@ -12,13 +16,14 @@ ipcMain.on('fetch-profs', async function (event, _query) {
           attributes: ['id', 'name'], // Include only necessary attributes from Subject
         },
         {
-          // association: 'subjects',
+          //todo  filter on teached subject if exists in query
           model: Subject,
           as: 'subjects', // Alias used in the model definition
           attributes: ['id', 'name'], // Include only necessary attributes from Subject
-          through: { attributes: [] }, // Exclude Enrollment attributes from the result
+          through: { attributes: [] },
         },
       ],
+      where,
     });
     event.sender.send('fetched-profs', JSON.stringify(data, null, 2));
   } catch (error) {
@@ -81,5 +86,28 @@ ipcMain.on('delete-prof', async function (event, id) {
     event.sender.send('prof-deleted', id);
   } catch (error) {
     event.sender.send('prof-deleted', { error: 'لقد حدث خطأ!' });
+  }
+});
+
+ipcMain.on('fetch-profs-by-subject', async function (event, query) {
+  try {
+    const profs = await SubjectProf.findAll({
+      nest: true,
+      include: [
+        {
+          model: Prof,
+        },
+      ],
+      where: {
+        subjectId: query.subjectId,
+      },
+    });
+
+    event.sender.send('fetched-profs-by-subject', {
+      data: JSON.parse(JSON.stringify(profs, null, 2)),
+    });
+  } catch (error) {
+    event.sender.send('fetched-profs-by-subject', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
   }
 });

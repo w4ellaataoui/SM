@@ -87,11 +87,11 @@ export const Levels = () => {
             onChange={handleLevelsChange}
             rootClassName={styles.checkboxWrapper}
           >
-            {levels.map((level: any) => {
+            {levels.map((level: Level) => {
               const selectedElem = selectedIds.includes(level.id);
               selectedIds.find((lvl: any) => lvl.id === level.id);
               return (
-                <Space>
+                <Space key={level.id}>
                   <Checkbox value={level.id}>{level.name} </Checkbox>
                   {selectedElem && (
                     <>

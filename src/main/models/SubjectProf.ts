@@ -1,10 +1,17 @@
+import { DataTypes } from 'sequelize';
 import { sequelize } from '../db';
 import { Prof } from './Prof';
 import { Subject } from './Subject';
 
 export const SubjectProf = sequelize.define(
   'SubjectProf',
-  {},
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+  },
   {
     tableName: 'SubjectProf',
     freezeTableName: true,
@@ -16,4 +23,8 @@ Prof.belongsToMany(Subject, {
   as: 'subjects',
   foreignKey: 'profId',
   onDelete: 'CASCADE', // or 'SET NULL', 'NO ACTION', etc.
+});
+
+SubjectProf.belongsTo(Prof, {
+  foreignKey: 'profId',
 });

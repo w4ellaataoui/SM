@@ -50,7 +50,6 @@ const Classes = () => {
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-classes', (res: any) => {
       setClasses(res.data.sort(reversedSort));
-      console.log(res);
     });
     window.electron.ipcRenderer.on('updated-class-size', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
@@ -71,7 +70,7 @@ const Classes = () => {
         locale={{
           emptyText: 'الرجاء تحديد المستويات أوّلا',
         }}
-        pagination={{ pageSize: 6 }}
+        pagination={{ pageSize: 8, showTotal: (total) => `${total} أقسام` }}
       />
       {contextHolder}
     </div>

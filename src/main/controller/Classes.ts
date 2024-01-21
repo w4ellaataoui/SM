@@ -1,14 +1,20 @@
-import { Class, Level } from './../models';
+import sequelize from 'sequelize';
+import { Class, Level, LevelSubject, Teaches } from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
     const { count, rows: data } = await Class.findAndCountAll({
-      raw: true,
+      // raw: true,
       nest: true,
-      include: Level,
+      include: [
+        {
+          model: Level,
+          include: [{ association: 'studies', through: { attributes: [] } }],
+        },
+      ],
     });
     event.sender.send('fetched-classes', {
-      data,
+      data: JSON.parse(JSON.stringify(data, null, 2)),
       count,
     });
   } catch (error) {
@@ -30,5 +36,73 @@ ipcMain.on('update-class-size', async function (event, query) {
     event.sender.send('updated-class-size', {
       error: 'لقد حدث خطأ في حفظ الحجم!',
     });
+  }
+});
+
+ipcMain.on('fetch-unassigned-classes', async function (event, query) {
+  try {
+    // Step 1: Fetch LevelSubject rows related to the subjectId
+    const levelSubjects = await LevelSubject.findAll({
+      where: {
+        subjectId: query.subjectId,
+      },
+      attributes: ['levelId'], // Only fetch the levelId to use in the next query
+      raw: true,
+    });
+
+    // Extract the levelIds from the result
+    const levelIds = levelSubjects.map((row: any) => row.levelId);
+
+    // Step 2: Fetch Class instances related to the obtained levelIds
+    const classes = await Class.findAll({
+      nest: true,
+      logging: true,
+      where: {
+        LevelId: levelIds,
+        id: {
+          [sequelize.Op.notIn]: sequelize.literal(`
+        (SELECT "classId" FROM "Teaches"
+          WHERE "subjectProfId" IN
+            (SELECT "SubjectProf"."id"
+              FROM "SubjectProf"
+              WHERE "subjectId" = ${query.subjectId}
+              AND "classId" = "Class"."id")
+        )
+      `),
+        },
+      },
+      include: [
+        {
+          model: Level,
+          include: [
+            {
+              association: 'studies',
+              through: {
+                attributes: [],
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    event.sender.send('fetched-unassigned-classes', {
+      data: JSON.stringify(classes, null, 2),
+    });
+  } catch (error) {
+    event.sender.send('fetched-classes', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
+  }
+});
+ipcMain.on('assign-prof-to-class', async function (event, data) {
+  try {
+    const assignment = await Teaches.create(data);
+
+    event.sender.send('assigned-prof-to-class', {
+      data: JSON.parse(JSON.stringify(assignment, null, 2)),
+    });
+  } catch (error) {
+    event.sender.send('assigned-prof-to-class', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
   }
 });

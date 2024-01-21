@@ -1,5 +1,5 @@
 import { Op, Sequelize } from 'sequelize';
-import { Prof, Subject, SubjectProf } from './../models';
+import { LevelSubject, Prof, Subject, SubjectProf } from './../models';
 import { app, ipcMain, dialog } from 'electron';
 ipcMain.on('fetch-subjects', async function (event, query) {
   const { count, rows: data } = await Subject.findAndCountAll({ raw: true });
@@ -21,12 +21,17 @@ ipcMain.on('update-subject', async function (event, updatedSubject) {
     });
   }
 });
-ipcMain.on('add-subject', async function (event, payload) {
+ipcMain.on('add-subject', async function (event, { studiedBy, ...payload }) {
   try {
     const subject = await Subject.create({
       ...payload,
     });
     await subject.save();
+    const studiedByPayload = studiedBy.map((levelId: number) => ({
+      subjectId: subject.getDataValue('id'),
+      levelId,
+    }));
+    await LevelSubject.bulkCreate(studiedByPayload);
     event.sender.send('added-subject', {
       subject: subject.toJSON(),
     });
