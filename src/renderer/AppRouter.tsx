@@ -5,17 +5,18 @@ import Layout from './Layout';
 import Levels from './pages/Levels';
 import Professors from './pages/Professors';
 import Classes from './pages/Classes';
+import ProfDistribution from './pages/ProfDistribution';
 const AppRouter = () => {
   return (
     <Router>
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/levels" element={<Levels/>} />
-          <Route path="/subjects" element={<Subjects/>} />
-          <Route path="/professors" element={<Professors/>} />
-          <Route path="/classes" element={<Classes/>} />
-
+          <Route path="/levels" element={<Levels />} />
+          <Route path="/subjects" element={<Subjects />} />
+          <Route path="/professors" element={<Professors />} />
+          <Route path="/classes" element={<Classes />} />
+          <Route path="/prof-distribution" element={<ProfDistribution />} />
         </Routes>
       </Layout>
     </Router>

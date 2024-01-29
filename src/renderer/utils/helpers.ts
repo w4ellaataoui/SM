@@ -1,3 +1,5 @@
+import { Class } from './types';
+
 export function arraysHaveSameValues(arr1: Array<any>, arr2: Array<any>) {
   const set1 = new Set(arr1);
   const set2 = new Set(arr2);
@@ -21,3 +23,9 @@ export function debounce<T extends (...args: any[]) => void>(
     }, delay);
   };
 }
+
+export const reversedSort = (first: Class, second: Class) => {
+  const reversedFirst = first.name.split('').reverse().join('');
+  const reversedSecond = second.name.split('').reverse().join('');
+  return reversedFirst.localeCompare(reversedSecond);
+};

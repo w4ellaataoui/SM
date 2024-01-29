@@ -1,0 +1,27 @@
+.prof-distribution-wrapper {
+  .subject-select {
+    min-width: 200px;
+  }
+  h5.ant-typography {
+    margin: 30px 0;
+    &:first-of-type {
+      margin-top: 0;
+    }
+  }
+
+  .ant-table-wrapper {
+    .ant-table {
+      .ant-table-tbody {
+        > tr {
+          cursor: pointer;
+          > td.ant-table-cell {
+            direction: ltr;
+          }
+        }
+      }
+    }
+  }
+  .assign-btn {
+    margin-top: 15px;
+  }
+}

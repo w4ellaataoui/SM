@@ -1,19 +1,24 @@
 import { Class, Level } from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-levels', async function (event, query) {
-  const levels = await Level.findAll({
-    nest: true,
-    include: [
-      {
-        association: 'studies',
-        through: { attributes: [] },
-      },
-    ],
-  });
-  event.sender.send(
-    'fetched-levels',
-    JSON.parse(JSON.stringify(levels, null, 2)),
-  );
+  try {
+    const levels = await Level.findAll({
+      nest: true,
+      include: [
+        {
+          association: 'studies',
+          through: { attributes: [] },
+        },
+      ],
+    });
+    event.sender.send(
+      'fetched-levels',
+      JSON.parse(JSON.stringify(levels, null, 2)),
+    );
+  } catch (error) {
+    console.log('err', error);
+    event.sender.send('fetched-levels', { error: 'لقد حدث خطأ!' });
+  }
 });
 ipcMain.on('define-levels', async function (event, levelsPayload) {
   const levels = await Level.findAll();

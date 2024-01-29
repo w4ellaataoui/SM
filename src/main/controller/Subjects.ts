@@ -1,6 +1,6 @@
-import { Op, Sequelize } from 'sequelize';
-import { LevelSubject, Prof, Subject, SubjectProf } from './../models';
-import { app, ipcMain, dialog } from 'electron';
+import { Op } from 'sequelize';
+import { LevelSubject, Prof, Subject } from './../models';
+import { ipcMain } from 'electron';
 ipcMain.on('fetch-subjects', async function (event, query) {
   const { count, rows: data } = await Subject.findAndCountAll({ raw: true });
   event.sender.send('fetched-subjects', { data, count });

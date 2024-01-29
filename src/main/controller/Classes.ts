@@ -1,5 +1,12 @@
 import sequelize from 'sequelize';
-import { Class, Level, LevelSubject, Teaches } from './../models';
+import {
+  Class,
+  Level,
+  LevelSubject,
+  Prof,
+  Subject,
+  Teaches,
+} from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
@@ -56,7 +63,6 @@ ipcMain.on('fetch-unassigned-classes', async function (event, query) {
     // Step 2: Fetch Class instances related to the obtained levelIds
     const classes = await Class.findAll({
       nest: true,
-      logging: true,
       where: {
         LevelId: levelIds,
         id: {
@@ -85,24 +91,56 @@ ipcMain.on('fetch-unassigned-classes', async function (event, query) {
         },
       ],
     });
-
     event.sender.send('fetched-unassigned-classes', {
-      data: JSON.stringify(classes, null, 2),
+      data: JSON.parse(JSON.stringify(classes, null, 2)),
     });
   } catch (error) {
     event.sender.send('fetched-classes', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });
-ipcMain.on('assign-prof-to-class', async function (event, data) {
+ipcMain.on('assign-prof-to-classes', async function (event, data) {
   try {
-    const assignment = await Teaches.create(data);
+    const assignments = await Teaches.bulkCreate(
+      data.classes.map((classId: number) => ({
+        classId: classId,
+        subjectProfId: data.subjectProfId,
+      })),
+    );
 
     event.sender.send('assigned-prof-to-class', {
-      data: JSON.parse(JSON.stringify(assignment, null, 2)),
+      data: JSON.parse(JSON.stringify(assignments, null, 2)),
     });
   } catch (error) {
     event.sender.send('assigned-prof-to-class', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
+  }
+});
+ipcMain.on('fetch-class-profs', async function (event, query) {
+  try {
+    const classes = await Class.findByPk(query.classId, {
+      nest: true,
+      include: [
+        {
+          association: 'teachedBy',
+          through: { attributes: [] },
+          include: [
+            {
+              model: Prof,
+              include: [{ association: 'speciality', attributes: ['name'] }],
+            },
+            {
+              model: Subject,
+            },
+          ],
+        },
+      ],
+    });
+    event.sender.send('fetched-class-profs', {
+      data: JSON.parse(JSON.stringify(classes, null, 2)),
+    });
+  } catch (error) {
+    event.sender.send('fetched-class-profs', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });

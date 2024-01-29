@@ -102,7 +102,7 @@ export const Subjects = () => {
     });
     window.electron.ipcRenderer.on('fetched-levels', (data: any) => {
       setLevelsOptions(
-        JSON.parse(data).map((lvl: Level) => ({
+        data.map((lvl: Level) => ({
           label: lvl.name,
           value: lvl.id,
         })),
@@ -151,7 +151,11 @@ export const Subjects = () => {
             rootClassName={'subjectsTable'}
             columns={columns}
             dataSource={subjects}
-            pagination={{ pageSize: 8, showTotal: (total) => `${total} مواد` }}
+            pagination={{
+              pageSize: 8,
+              showTotal: (total) =>
+                `${total} ${total === 1 || total > 10 ? 'مادة' : 'مواد'}`,
+            }}
           />
           <Button
             type="primary"

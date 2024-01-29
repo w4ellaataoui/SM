@@ -28,3 +28,6 @@ Prof.belongsToMany(Subject, {
 SubjectProf.belongsTo(Prof, {
   foreignKey: 'profId',
 });
+SubjectProf.belongsTo(Subject, {
+  foreignKey: 'subjectId',
+});

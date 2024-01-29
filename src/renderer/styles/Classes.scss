@@ -9,3 +9,19 @@
     }
   }
 }
+.class-details-modal {
+  min-height: 70%;
+  .title {
+    text-align: center;
+  }
+  .ant-modal-content {
+    max-height: 70vh;
+    overflow-y: auto;
+    .label {
+      font-weight: normal;
+    }
+    .ant-table {
+      margin-top: 20px;
+    }
+  }
+}

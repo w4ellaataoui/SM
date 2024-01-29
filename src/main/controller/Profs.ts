@@ -1,4 +1,4 @@
-import { Prof, Subject, SubjectProf } from './../models';
+import { Class, Prof, Subject, SubjectProf, Teaches } from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-profs', async function (event, query) {
   const where = query?.specialityFilter
@@ -96,6 +96,7 @@ ipcMain.on('fetch-profs-by-subject', async function (event, query) {
       include: [
         {
           model: Prof,
+          include: [{ model: Subject, as: 'speciality' }],
         },
       ],
       where: {
@@ -108,6 +109,29 @@ ipcMain.on('fetch-profs-by-subject', async function (event, query) {
     });
   } catch (error) {
     event.sender.send('fetched-profs-by-subject', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
+  }
+});
+ipcMain.on('fetch-prof-classes', async function (event, query) {
+  try {
+    const classes = await Teaches.findAll({
+      include: [
+        {
+          model: SubjectProf,
+          where: {
+            profId: query.profId,
+          },
+          include: [{ model: Subject, attributes: ['name'] }],
+        },
+        { model: Class },
+      ],
+    });
+
+    event.sender.send('fetched-prof-classes', {
+      data: JSON.parse(JSON.stringify(classes, null, 2)),
+    });
+  } catch (error) {
+    event.sender.send('fetched-prof-classes', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });

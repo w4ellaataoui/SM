@@ -50,7 +50,7 @@
     ],
     "data": {
       "id": "5",
-      "name": "ثانية ثانوي إقتصاد و تصرف",
+      "name": "ثانية ثانوي اقتصاد وتصرّف",
       "abbrev": "إق ‎2"
     }
   },
@@ -61,7 +61,7 @@
     ],
     "data": {
       "id": "6",
-      "name": "ثانية ثانوي علوم",
+      "name": "ثانية ثانوي علوم تجريبية",
       "abbrev": "ع ‎2"
     }
   },
@@ -77,13 +77,223 @@
     }
   },
   {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "8",
+      "name": "ثانية ثانوي أداب",
+      "abbrev": "أد ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "9",
+      "name": "ثالثة ثانوي أداب",
+      "abbrev": "أد ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "10",
+      "name": "ثالثة ثانوي اقتصاد وتصرّف",
+      "abbrev": "إق ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "11",
+      "name": "ثالثة ثانوي إعلامية",
+      "abbrev": "إع ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "12",
+      "name": "ثالثة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "13",
+      "name": "ثالثة ثانوي رياضيات",
+      "abbrev": "ر ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "14",
+      "name": "ثالثة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "15",
+      "name": "ثالثة ثانوي تقنية",
+      "abbrev": "تق ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "16",
+      "name": "رابعة ثانوي أداب",
+      "abbrev": "أد ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "17",
+      "name": "رابعة ثانوي اقتصاد وتصرّف",
+      "abbrev": "إق ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "18",
+      "name": "رابعة ثانوي إعلامية",
+      "abbrev": "إع ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "19",
+      "name": "رابعة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "20",
+      "name": "رابعة ثانوي رياضيات",
+      "abbrev": "ر ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "21",
+      "name": "رابعة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "22",
+      "name": "رابعة ثانوي تقنية",
+      "abbrev": "تق ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "23",
+      "name": "رابعة ثانوي رياضة",
+      "abbrev": "ر ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "24",
+      "name": "ثالثة ثانوي رياضة",
+      "abbrev": "ر ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "25",
+      "name": "ثانية ثانوي رياضة",
+      "abbrev": "ر ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "26",
+      "name": "أولى ثانوي رياضة",
+      "abbrev": "ر ‎1"
+    }
+  },
+  {
     "model": "Subject",
     "keys": [
       "id"
     ],
     "data": {
       "id": "1",
-      "name": "رياضيات"
+      "name": "رياضيات",
+      "passable": true
     }
   },
   {
@@ -103,7 +313,7 @@
     ],
     "data": {
       "id": "3",
-      "name": "إنجليزية"
+      "name": "التربية الإعلامية"
     }
   },
   {
@@ -113,7 +323,8 @@
     ],
     "data": {
       "id": "4",
-      "name": "جغرافيا"
+      "name": "تاريخ و جغرافيا",
+      "passable": true
     }
   },
   {
@@ -123,7 +334,7 @@
     ],
     "data": {
       "id": "5",
-      "name": "تربية بدنية",
+      "name": "التربية البدنیّة",
       "passable": false
     }
   },
@@ -134,19 +345,261 @@
     ],
     "data": {
       "id": "6",
-      "name": "تربية تشكيلية",
+      "name": "التربية التشكيلية",
       "passable": false
     }
   },
   {
-    "model": "LevelSubject",
+    "model": "Subject",
     "keys": [
-      "levelId",
-      "subjectId"
+      "id"
     ],
     "data": {
-      "levelId": "4",
-      "subjectId": "1"
+      "id": "7",
+      "name": "علوم فيزيائية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "8",
+      "name": "تقنية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "9",
+      "name": "فلسفة",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "10",
+      "name": "عربية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "11",
+      "name": "علوم الحياة والأرض",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "12",
+      "name": "التربية المدنیّة",
+      "passable": false
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "13",
+      "name": "فرنسية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "14",
+      "name": "إنقليزية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "15",
+      "name": "اقتصاد",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "16",
+      "name": "التربية الإسلامیّة",
+      "passable": false
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "17",
+      "name": "تصرف",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "18",
+      "name": "التربية المسرحية",
+      "passable": false
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "19",
+      "name": "التربية التقنية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "20",
+      "name": "التربية الموسيقية",
+      "passable": false
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "21",
+      "name": "الألمانية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "22",
+      "name": "الإيطالية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "23",
+      "name": "الإسبانية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "24",
+      "name": "البرتغالية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "25",
+      "name": "التركية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "26",
+      "name": "الروسية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "27",
+      "name": "الصينية",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "28",
+      "name": "تاریخ",
+      "passable": true
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "29",
+      "name": "جغرافيا",
+      "passable": true
     }
   },
   {
@@ -156,8 +609,8 @@
       "subjectId"
     ],
     "data": {
-      "levelId": "4",
-      "subjectId": "2"
+      "levelId": "1",
+      "subjectId": "10"
     }
   },
   {
@@ -167,7 +620,150 @@
       "subjectId"
     ],
     "data": {
-      "levelId": "4",
+      "levelId": "1",
+      "subjectId": "13"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "14"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "16"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "7"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "11"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "28"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "29"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "19"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "12"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "5"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "18"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "20"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "6"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
       "subjectId": "3"
     }
   },
@@ -178,18 +774,7 @@
       "subjectId"
     ],
     "data": {
-      "levelId": "4",
-      "subjectId": "4"
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "5",
+      "levelId": "1",
       "subjectId": "1"
     }
   },
@@ -200,8 +785,19 @@
       "subjectId"
     ],
     "data": {
-      "levelId": "5",
-      "subjectId": "3"
+      "levelId": "2",
+      "subjectId": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "1"
     }
   }
 ]

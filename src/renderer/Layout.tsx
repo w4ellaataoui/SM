@@ -39,6 +39,11 @@ const Layout: React.FC<any> = (props: any) => {
           label: 'الأساتذة',
           onClick: () => navigate('/professors'),
         },
+        {
+          key: 'التوزيع البيداغوجي',
+          label: 'التوزيع البيداغوجي',
+          onClick: () => navigate('/prof-distribution'),
+        },
       ],
     },
   ];
@@ -66,6 +71,12 @@ const Layout: React.FC<any> = (props: any) => {
       },
       Select: {
         boxShadow: 'none',
+        optionSelectedBg: '#eaeaea',
+      },
+      Table: {
+        rowSelectedBg: '#eaeaea',
+        rowHoverBg: '#eaeaea',
+        rowSelectedHoverBg: '#eaeaea',
       },
     },
     hashed: false,

@@ -2,6 +2,7 @@ import { sequelize } from '../db';
 import { SubjectProf } from './SubjectProf';
 import { Class } from './Class';
 import { DataTypes } from 'sequelize';
+import { Prof } from './Prof';
 
 export const Teaches = sequelize.define(
   'Teaches',
@@ -26,4 +27,10 @@ Class.belongsToMany(SubjectProf, {
   as: 'teachedBy',
   foreignKey: 'classId',
   onDelete: 'CASCADE', // or 'SET NULL', 'NO ACTION', etc.
+});
+Teaches.belongsTo(SubjectProf, {
+  foreignKey: 'subjectProfId',
+});
+Teaches.belongsTo(Class, {
+  foreignKey: 'classId',
 });
