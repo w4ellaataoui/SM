@@ -16,6 +16,7 @@ interface ClassModel
   id: CreationOptional<number>;
   name: string;
   size?: number;
+  divided?: boolean;
   LevelId?: number;
 }
 
@@ -34,6 +35,11 @@ export const Class = sequelize.define<ClassModel>(
     size: {
       type: DataTypes.INTEGER,
       allowNull: true,
+    },
+    divided: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false,
     },
   },
   {

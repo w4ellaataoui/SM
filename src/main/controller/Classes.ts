@@ -11,7 +11,6 @@ import { ipcMain } from 'electron';
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
     const { count, rows: data } = await Class.findAndCountAll({
-      // raw: true,
       nest: true,
       include: [
         {
@@ -46,6 +45,9 @@ ipcMain.on('update-class-size', async function (event, query) {
   }
 });
 
+/*this function fetches the classes that havent gotten a prof assigned 
+for a given subject (as param)
+*/
 ipcMain.on('fetch-unassigned-classes', async function (event, query) {
   try {
     // Step 1: Fetch LevelSubject rows related to the subjectId

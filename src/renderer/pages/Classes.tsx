@@ -156,7 +156,6 @@ const Classes = () => {
     });
     window.electron.ipcRenderer.sendMessage('fetch-classes');
   }, []);
-
   return (
     <div className={'classesWrapper'}>
       <h1>اللأقسام</h1>
@@ -183,9 +182,9 @@ const Classes = () => {
           footer={false}
           width={'80%'}
         >
-          <Title level={5}>
-            اللإسم
-            <span className="label">{`: ${classDetails.name} `}</span>
+          <Title level={5} className="name">
+            <span className="label">{`${classDetails.name}  `}</span>
+            :اللإسم
           </Title>
 
           <Title level={5}>

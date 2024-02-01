@@ -121,7 +121,7 @@ ipcMain.on('fetch-prof-classes', async function (event, query) {
           where: {
             profId: query.profId,
           },
-          include: [{ model: Subject, attributes: ['name'] }],
+          include: [{ model: Subject, attributes: ['name', 'id'] }],
         },
         { model: Class },
       ],
