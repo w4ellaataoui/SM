@@ -42,4 +42,8 @@ export const Group = sequelize.define<GroupModel>(
   },
 );
 Group.belongsTo(Class);
-Class.hasMany(Group, { as: 'groups', foreignKey: 'classId' });
+Class.hasMany(Group, {
+  as: 'groups',
+  foreignKey: 'classId',
+  onDelete: 'CASCADE',
+});

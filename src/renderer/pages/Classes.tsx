@@ -1,4 +1,14 @@
-import { Button, InputNumber, Modal, Table, notification } from 'antd';
+import {
+  Button,
+  Checkbox,
+  Flex,
+  InputNumber,
+  Modal,
+  Space,
+  Table,
+  Typography,
+  notification,
+} from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { useEffect, useState } from 'react';
 import { Class, Level } from '../utils/types';
@@ -13,7 +23,7 @@ const Classes = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
   });
-  const columns: ColumnsType<Class> = [
+  const columns: ColumnsType<Class & { changed?: boolean }> = [
     {
       key: 'name',
       title: 'الإسم',
@@ -29,16 +39,109 @@ const Classes = () => {
     },
     {
       key: 'size',
-      title: 'الحجم',
+      title: 'عدد التلاميذ',
       dataIndex: 'size',
       align: 'right',
       render: (size, record) => (
         <InputNumber
+          disabled={!!record.groups.length}
+          title={
+            !!record.groups.length
+              ? 'الرجاء إبطال نظام الأفواج أولاً لتغير عدد التلاميذ'
+              : ''
+          }
           onChange={(value) => handleSizeChange(value, record)}
           defaultValue={size}
-          placeholder="الحجم"
+          placeholder="العدد"
         />
       ),
+    },
+    {
+      key: 'divided',
+      title: 'نظام أفواج',
+      dataIndex: 'divided',
+      align: 'right',
+      render: (divided, record) =>
+        record.size && (
+          <Space>
+            <Checkbox
+              onChange={(e) => handleDividedChange(e.target.checked, record)}
+              defaultChecked={divided}
+            />
+            {!!record.groups.length && (
+              <>
+                <Flex gap={10} align="center">
+                  <Typography.Text>فوج 1 :</Typography.Text>
+                  <InputNumber
+                    value={record.groups[0].size}
+                    min={1}
+                    max={record.size! - 1}
+                    onChange={(value) => {
+                      if (!value) return;
+                      setClasses(
+                        classes.map((c) =>
+                          c.id === record.id
+                            ? {
+                                ...c,
+                                groups: [
+                                  {
+                                    ...record.groups[0],
+                                    size: value || 0,
+                                  },
+                                  {
+                                    ...record.groups[1],
+                                    size: record.size! - value,
+                                  },
+                                ],
+                                changed: true,
+                              }
+                            : c,
+                        ),
+                      );
+                    }}
+                  />
+                </Flex>
+                <Flex gap={10} align="center">
+                  <Typography.Text>فوج 2 :</Typography.Text>
+                  <InputNumber
+                    value={record.groups[1]?.size}
+                    max={record.size! - 1}
+                    onChange={(value) => {
+                      if (!value) return;
+                      setClasses(
+                        classes.map((c) =>
+                          c.id === record.id
+                            ? {
+                                ...c,
+                                groups: [
+                                  {
+                                    ...record.groups[0],
+                                    size: record.size! - value,
+                                  },
+                                  {
+                                    ...record.groups[1],
+                                    size: value || 0,
+                                  },
+                                ],
+                                changed: true,
+                              }
+                            : c,
+                        ),
+                      );
+                    }}
+                  />
+                </Flex>
+                <Button
+                  disabled={!record.changed}
+                  type="primary"
+                  onClick={() => handleChangeGroupSizes(record)}
+                >
+                  حفظ
+                </Button>
+              </>
+            )}
+          </Space>
+        ),
     },
     {
       key: 'profs',
@@ -132,9 +235,21 @@ const Classes = () => {
       size: value,
     });
   }, 1000);
+  const handleChangeGroupSizes = (record: Class) => {
+    window.electron.ipcRenderer.sendMessage('change-groups-sizes', {
+      classId: record.id,
+      groups: record.groups,
+    });
+  };
   const viewProfessors = (classId: number) => {
     window.electron.ipcRenderer.sendMessage('fetch-class-profs', {
       classId,
+    });
+  };
+  const handleDividedChange = (divided: boolean, record: Class) => {
+    window.electron.ipcRenderer.sendMessage('toggle-class-groups', {
+      classId: record.id,
+      divided,
     });
   };
   useEffect(() => {
@@ -144,6 +259,11 @@ const Classes = () => {
     window.electron.ipcRenderer.on('updated-class-size', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
       else {
+        setClasses((prev) =>
+          prev.map((c) =>
+            c.id === res.class.id ? { ...c, size: res.class.size } : c,
+          ),
+        );
         notifications.success({ message: 'تم تغيير حجم القسم', duration: 2 });
       }
     });
@@ -152,6 +272,22 @@ const Classes = () => {
       else {
         setClassDetails(res.data);
         setOpenClassDetailsModal(true);
+      }
+    });
+    window.electron.ipcRenderer.on('toggled-class-groups', (res: any) => {
+      if (res.error) notifications.error({ message: res.error });
+      else {
+        window.electron.ipcRenderer.sendMessage('fetch-classes');
+      }
+    });
+    window.electron.ipcRenderer.on('changed-groups-sizes', (res: any) => {
+      if (res.error) notifications.error({ message: res.error });
+      else {
+        setClasses((prev) =>
+          prev.map((c) =>
+            c.id === res.classId ? { ...c, changed: false } : c,
+          ),
+        );
       }
     });
     window.electron.ipcRenderer.sendMessage('fetch-classes');
@@ -167,6 +303,7 @@ const Classes = () => {
           emptyText: 'الرجاء تحديد المستويات أوّلا',
         }}
         pagination={{ pageSize: 8, showTotal: (total) => `${total} أقسام` }}
+        rowKey="id"
       />
       {openClassDetailsModal && (
         <Modal

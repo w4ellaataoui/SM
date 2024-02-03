@@ -10,6 +10,13 @@ export type Class = {
   name: string;
   size?: number;
   Level: Level;
+  groups: Group[];
+};
+export type Group = {
+  id: number;
+  name: string;
+  size?: number;
+  Class: Class;
 };
 export type Subject = {
   id: number;

@@ -1,6 +1,7 @@
 import sequelize from 'sequelize';
 import {
   Class,
+  Group,
   Level,
   LevelSubject,
   Prof,
@@ -16,6 +17,9 @@ ipcMain.on('fetch-classes', async function (event, _query) {
         {
           model: Level,
           include: [{ association: 'studies', through: { attributes: [] } }],
+        },
+        {
+          association: 'groups',
         },
       ],
     });
@@ -36,6 +40,7 @@ ipcMain.on('update-class-size', async function (event, query) {
     classInstance.size = query.size;
     await classInstance.save();
     event.sender.send('updated-class-size', {
+      class: { id: classInstance.id, size: classInstance.size },
       error: false,
     });
   } catch (error) {
@@ -143,6 +148,46 @@ ipcMain.on('fetch-class-profs', async function (event, query) {
     });
   } catch (error) {
     event.sender.send('fetched-class-profs', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
+  }
+});
+ipcMain.on('toggle-class-groups', async function (event, query) {
+  try {
+    const classToUpdate = await Class.findByPk(query.classId, {
+      rejectOnEmpty: true,
+    });
+    if (query.divided) {
+      if (!classToUpdate.size)
+        return event.sender.send('toggled-class-groups', {
+          error: 'لقد حدث خطأ!',
+        });
+      classToUpdate.set('divided', query.divided);
+      const dividedSize = Math.floor(classToUpdate.size / 2);
+      const groups = [dividedSize, classToUpdate.size - dividedSize].map(
+        (size, index) => ({
+          name: `${index + 1} فوج ‎${classToUpdate.name}`,
+          size,
+          classId: classToUpdate.id,
+        }),
+      );
+      const created = await Group.bulkCreate(groups);
+      event.sender.send('toggled-class-groups', {
+        data: JSON.parse(JSON.stringify(created, null, 2)),
+      });
+    } else {
+      classToUpdate.set('divided', query.divided);
+      const deleted = await Group.destroy({
+        where: {
+          ClassId: query.classId,
+        },
+      });
+      event.sender.send('toggled-class-groups', {
+        data: JSON.parse(JSON.stringify(deleted, null, 2)),
+      });
+    }
+    await classToUpdate.save();
+  } catch (error) {
+    event.sender.send('toggled-class-groups', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });
