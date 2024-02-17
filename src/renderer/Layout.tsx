@@ -7,9 +7,19 @@ import {
   MenuProps,
 } from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
-import { MenuItemType } from 'antd/es/menu/hooks/useItems';
 import { useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
+import locale from 'antd/es/locale/fr_FR';
+import updateLocale from 'dayjs/plugin/updateLocale';
+import duration from 'dayjs/plugin/duration';
 
+require('dayjs/locale/fr');
+dayjs.locale('fr');
+dayjs.extend(duration);
+dayjs.extend(updateLocale);
+dayjs.updateLocale('fr', {
+  weekStart: 1,
+});
 const { Header, Content, Footer } = AntLayout;
 
 const Layout: React.FC<any> = (props: any) => {
@@ -87,7 +97,7 @@ const Layout: React.FC<any> = (props: any) => {
     hashed: false,
   };
   return (
-    <ConfigProvider theme={theme} direction="rtl">
+    <ConfigProvider theme={theme} direction="rtl" locale={locale}>
       <App message={{ rtl: true }} notification={{ rtl: true }}>
         <AntLayout>
           <Header style={{ display: 'flex', alignItems: 'center' }}>

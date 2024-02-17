@@ -583,7 +583,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "10"
+      "subjectId": "10",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -594,7 +597,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "13"
+      "subjectId": "13",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -605,7 +611,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "14"
+      "subjectId": "14",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -616,7 +625,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "16"
+      "subjectId": "16",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -627,7 +639,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "7"
+      "subjectId": "7",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -638,7 +653,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "11"
+      "subjectId": "11",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -649,7 +667,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "28"
+      "subjectId": "28",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -660,7 +681,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "29"
+      "subjectId": "29",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -671,7 +695,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "19"
+      "subjectId": "19",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -682,7 +709,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "12"
+      "subjectId": "12",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -693,7 +723,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "5"
+      "subjectId": "5",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -704,7 +737,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "18"
+      "subjectId": "18",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -715,7 +751,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "20"
+      "subjectId": "20",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -726,7 +765,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "6"
+      "subjectId": "6",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -737,7 +779,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "3"
+      "subjectId": "3",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -748,7 +793,10 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "1"
+      "subjectId": "1",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -759,7 +807,10 @@
     ],
     "data": {
       "levelId": "2",
-      "subjectId": "1"
+      "subjectId": "1",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   },
   {
@@ -770,7 +821,10 @@
     ],
     "data": {
       "levelId": "3",
-      "subjectId": "1"
+      "subjectId": "1",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
     }
   }
 ]

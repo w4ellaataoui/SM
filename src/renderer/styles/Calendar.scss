@@ -1,12 +1,12 @@
 .calendar-page {
-  .trimester-section {
+  .settings-section {
     width: 100%;
-    justify-content: center;
+    // justify-content: center;
     margin-bottom: 20px;
   }
-  .languages-panel {
+  .subjects-panel {
     height: 100vh;
-    width: 30%;
+    width: 15%;
     .ant-select {
       margin-bottom: 20px;
     }
@@ -14,6 +14,22 @@
       padding: 7px;
       max-width: 150px;
       cursor: pointer;
+    }
+  }
+  .calendar-wrapper {
+    width: 100%;
+    .fc-header-toolbar {
+      .fc-button-group {
+        gap: 10px;
+      }
+    }
+    .fc-day-sun {
+      display: none;
+    }
+    .fc-v-event {
+      .fc-event-title-container {
+        direction: ltr;
+      }
     }
   }
 }
