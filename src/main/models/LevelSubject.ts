@@ -11,15 +11,20 @@ export const LevelSubject = sequelize.define(
       autoIncrement: true,
       primaryKey: true,
     },
-    durationSem1: {
+    passable: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: true,
+    },
+    examDuration1: {
       type: DataTypes.FLOAT,
       allowNull: true,
     },
-    durationSem2: {
+    examDuration2: {
       type: DataTypes.FLOAT,
       allowNull: true,
     },
-    durationSem3: {
+    examDuration3: {
       type: DataTypes.FLOAT,
       allowNull: true,
     },
@@ -37,6 +42,10 @@ Level.belongsToMany(Subject, {
 
 Subject.belongsToMany(Level, {
   through: LevelSubject,
+  as: 'studiedBy',
   foreignKey: 'subjectId',
   onDelete: 'CASCADE', // or 'SET NULL', 'NO ACTION', etc.
+});
+LevelSubject.belongsTo(Subject, {
+  foreignKey: 'subjectId',
 });

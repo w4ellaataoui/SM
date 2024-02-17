@@ -21,8 +21,8 @@ export type Group = {
 export type Subject = {
   id: number;
   name: string;
-  passable: boolean;
   deletable: boolean;
+  studiedBy?: Level[];
 };
 export type Professor = {
   id: number;

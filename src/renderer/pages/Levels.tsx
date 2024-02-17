@@ -15,8 +15,9 @@ export const Levels = () => {
   const [didLevelClassesChange, setDidLevelClassesChange] = useState(false);
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-levels');
-    window.electron.ipcRenderer.on('fetched-levels', (data: any) => {
-      setLevels(data);
+    window.electron.ipcRenderer.on('fetched-levels', (res: any) => {
+      if (res.error) return notification.error({ message: 'لقد حدث خطأ' });
+      setLevels(res.levels);
     });
     window.electron.ipcRenderer.on('levels-defined', (data: any) => {
       if (data.error)

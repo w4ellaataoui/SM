@@ -2,22 +2,55 @@ import { Op } from 'sequelize';
 import { LevelSubject, Prof, Subject } from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-subjects', async function (event, query) {
-  const { count, rows: data } = await Subject.findAndCountAll({ raw: true });
-  event.sender.send('fetched-subjects', { data, count });
-});
-ipcMain.on('update-subject', async function (event, updatedSubject) {
   try {
-    const subject = await Subject.findByPk(updatedSubject.id, {
-      rejectOnEmpty: true,
+    const data = await Subject.findAll({
+      nest: true,
+      include: [
+        {
+          model: LevelSubject,
+          association: 'studiedBy',
+          through: { attributes: ['id', 'passable'] },
+        },
+      ],
     });
-    subject.passable = updatedSubject.passable;
-    await subject.save();
-    event.sender.send('updated-subject', {
+    event.sender.send('fetched-subjects', {
+      data: JSON.parse(JSON.stringify(data)),
+    });
+  } catch (error) {
+    console.log('errr', error);
+    event.sender.send('fetched-subjects', {});
+  }
+});
+ipcMain.on('change-subject-passable', async function (event, query) {
+  try {
+    let include: any = [
+      {
+        model: LevelSubject,
+        association: 'studiedBy',
+        through: { attributes: ['id', 'passable', 'levelId'] },
+      },
+    ];
+
+    if (query?.levelId) {
+      include[0].where = { levelId: query.levelId };
+    }
+
+    await LevelSubject.update(
+      {
+        passable: query.passable,
+      },
+      {
+        where: {
+          id: query.LevelSubjectId,
+        },
+      },
+    );
+    event.sender.send('changed-subject-passable', {
       error: false,
     });
   } catch (error) {
-    event.sender.send('updated-subject', {
-      error: 'لقد حدث خطأ في حفظ المادة!',
+    event.sender.send('change-subject-passable', {
+      error: 'لقد حدث خطأ !',
     });
   }
 });
@@ -27,10 +60,13 @@ ipcMain.on('add-subject', async function (event, { studiedBy, ...payload }) {
       ...payload,
     });
     await subject.save();
-    const studiedByPayload = studiedBy.map((levelId: number) => ({
-      subjectId: subject.getDataValue('id'),
-      levelId,
-    }));
+    const studiedByPayload = studiedBy.map(
+      ({ id, passable }: { id: number; passable: boolean }) => ({
+        subjectId: subject.getDataValue('id'),
+        levelId: id,
+        passable,
+      }),
+    );
     await LevelSubject.bulkCreate(studiedByPayload);
     event.sender.send('added-subject', {
       subject: subject.toJSON(),
@@ -76,5 +112,25 @@ ipcMain.on('delete-subject', async function (event, id) {
     event.sender.send('add-subject', {
       error: 'لقد حدث خطأ في حذف المادة!',
     });
+  }
+});
+ipcMain.on('fetch-subjects-by-level', async function (event, query) {
+  try {
+    const data = await LevelSubject.findAll({
+      nest: true,
+      where: { levelId: query.levelId, passable: true },
+      include: [
+        {
+          model: Subject,
+          foreignKey: 'subjectId',
+        },
+      ],
+    });
+    event.sender.send('fetched-subjects-by-level', {
+      data: JSON.parse(JSON.stringify(data)),
+    });
+  } catch (error) {
+    console.log('errr', error);
+    event.sender.send('fetched-subjects', {});
   }
 });

@@ -11,6 +11,7 @@
       }
     }
   }
+
   @media (max-width: 768px) {
     .tableWrapper {
       order: 2;
@@ -19,6 +20,14 @@
       order: 1;
       margin-bottom: 0;
       justify-content: start;
+    }
+  }
+}
+.passable-edit-modal {
+  .ant-modal-body {
+    padding-top: 20px;
+    .subject-name {
+      font-weight: 400;
     }
   }
 }

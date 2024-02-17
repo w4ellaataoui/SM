@@ -10,11 +10,11 @@ ipcMain.on('fetch-levels', async function (event, query) {
           through: { attributes: [] },
         },
       ],
+      where: query?.activeOnly ? { active: true } : undefined,
     });
-    event.sender.send(
-      'fetched-levels',
-      JSON.parse(JSON.stringify(levels, null, 2)),
-    );
+    event.sender.send('fetched-levels', {
+      levels: JSON.parse(JSON.stringify(levels, null, 2)),
+    });
   } catch (error) {
     console.log('err', error);
     event.sender.send('fetched-levels', { error: 'لقد حدث خطأ!' });

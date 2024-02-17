@@ -4,31 +4,35 @@ import {
   Button,
   Checkbox,
   Col,
-  Flex,
   Form,
   Input,
   Modal,
   Row,
   Select,
+  Space,
+  Typography,
   notification,
 } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
-import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusCircleOutlined,
+} from '@ant-design/icons';
 import { DefaultOptionType } from 'antd/es/select';
 export const Subjects = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [levelsOptions, setLevelsOptions] = useState<DefaultOptionType[]>([]);
-  const [updatedSubjects, setUpdatedSubjects] = useState<Subject[]>([]);
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [subjectToUpdate, setSubjectToUpdate] = useState<Subject>();
+  const [openEditPassableModal, setOpenEditPassableModal] = useState(false);
   const [form] = Form.useForm();
+  const studiedBy = Form.useWatch('studiedBy', form);
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
   });
-  const didSubjectsChange = updatedSubjects.some(
-    (subject) =>
-      subject.passable != subjects.find((sb) => sb.id === subject.id)?.passable,
-  );
+
   const columns: ColumnsType<Subject> = [
     {
       key: 'name',
@@ -37,18 +41,15 @@ export const Subjects = () => {
       align: 'right',
     },
     {
-      key: 'passable',
-      title: 'تختبر في الأسبوع المغلق',
-      dataIndex: 'passable',
-      align: 'right',
-      render: (value, record) => (
-        <Flex justify="space-between" align="center">
-          <Checkbox
-            checked={
-              updatedSubjects.find((subject) => subject.id === record.id)
-                ?.passable
-            }
-            onChange={(e) => handlePassableChange(record.id, e.target.checked)}
+      key: 'actions',
+      render: (_, record) => (
+        <Space>
+          <Button
+            onClick={() => {
+              setSubjectToUpdate(record);
+              setOpenEditPassableModal(true);
+            }}
+            icon={<EditOutlined />}
           />
           {!!record.deletable && (
             <Button
@@ -57,27 +58,10 @@ export const Subjects = () => {
               onClick={() => handleDeleteSubject(record.id)}
             />
           )}
-        </Flex>
+        </Space>
       ),
     },
   ];
-  const handlePassableChange = (subjectId: number, value: boolean) => {
-    setUpdatedSubjects((prev) =>
-      prev.map((subject) =>
-        subject.id === subjectId
-          ? { ...subject, passable: value }
-          : { ...subject },
-      ),
-    );
-  };
-  const handleUpdateSubjects = () => {
-    updatedSubjects.forEach(
-      (subject) =>
-        subject.passable !==
-          subjects.find((sb) => sb.id === subject.id)?.passable &&
-        window.electron.ipcRenderer.sendMessage('update-subject', subject),
-    );
-  };
   const handleAddSubject = (data: any) => {
     window.electron.ipcRenderer.sendMessage('add-subject', data);
   };
@@ -93,16 +77,22 @@ export const Subjects = () => {
       cancelText: 'رجوع',
     });
   };
+  const handlePassableChange = (checked: boolean, id: number) => {
+    window.electron.ipcRenderer.sendMessage('change-subject-passable', {
+      LevelSubjectId: id,
+      passable: checked,
+    });
+  };
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-subjects');
     window.electron.ipcRenderer.sendMessage('fetch-levels');
-    window.electron.ipcRenderer.on('fetched-subjects', (arg: any) => {
-      setSubjects(arg.data);
-      setUpdatedSubjects(arg.data);
+    window.electron.ipcRenderer.on('fetched-subjects', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+      setSubjects(res.data);
     });
     window.electron.ipcRenderer.on('fetched-levels', (data: any) => {
       setLevelsOptions(
-        data.map((lvl: Level) => ({
+        data.levels.map((lvl: Level) => ({
           label: lvl.name,
           value: lvl.id,
         })),
@@ -111,9 +101,7 @@ export const Subjects = () => {
     window.electron.ipcRenderer.on('added-subject', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
       else {
-        setSubjects((prev) => [...prev, res.subject]);
-        setUpdatedSubjects((prev) => [...prev, res.subject]);
-
+        window.electron.ipcRenderer.sendMessage('fetch-subjects');
         notifications.success({ message: 'تم إضافة المادة' });
         setOpenAddModal(false);
       }
@@ -123,23 +111,17 @@ export const Subjects = () => {
       if (res.error) notifications.error({ message: res.error, duration: 10 });
       else {
         setSubjects((prev) => prev.filter((subject) => subject.id !== res.id));
-        setUpdatedSubjects((prev) =>
-          prev.filter((subject) => subject.id !== res.id),
-        );
         notifications.success({ message: 'تم حذف المادة' });
       }
     });
-  }, []);
-  useEffect(() => {
-    window.electron.ipcRenderer.on('updated-subject', (res: any) => {
+    window.electron.ipcRenderer.on('changed-subject-passable', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
       else {
-        notifications.success({ message: 'تم حفظ المواد' });
-        //todo make event return updated id and update only that subject (use .find on updatedSubjects)
-        setSubjects([...updatedSubjects]);
+        notifications.success({ message: 'تم الحفظ بنجاح' });
+        window.electron.ipcRenderer.sendMessage('fetch-subjects');
       }
     });
-  }, [updatedSubjects]);
+  }, []);
 
   return (
     <div className={'subjectsWrapper'}>
@@ -157,13 +139,6 @@ export const Subjects = () => {
                 `${total} ${total === 1 || total > 10 ? 'مادة' : 'مواد'}`,
             }}
           />
-          <Button
-            type="primary"
-            disabled={!didSubjectsChange}
-            onClick={handleUpdateSubjects}
-          >
-            حفظ
-          </Button>
         </Col>
         <Col xs={24} md={8} className="addWrapper">
           <Button
@@ -188,7 +163,7 @@ export const Subjects = () => {
         <Form
           form={form}
           onFinish={handleAddSubject}
-          initialValues={{ passable: true }}
+          initialValues={{ studiedBy: [] }}
         >
           <Form.Item
             name={'name'}
@@ -202,13 +177,7 @@ export const Subjects = () => {
           >
             <Input placeholder="إسم المادة" />
           </Form.Item>
-          <Form.Item
-            name="passable"
-            valuePropName="checked"
-            label="تختبر في الأسبوع المغلق"
-          >
-            <Checkbox> </Checkbox>
-          </Form.Item>
+
           <Form.Item
             name="studiedBy"
             required
@@ -224,7 +193,20 @@ export const Subjects = () => {
               allowClear
               mode="multiple"
               showSearch
+              value={studiedBy}
               options={levelsOptions}
+              onDeselect={(_, option) =>
+                form.setFieldValue(
+                  'studiedBy',
+                  studiedBy.filter((item: any) => item.id !== option.value),
+                )
+              }
+              onSelect={(value) =>
+                form.setFieldValue('studiedBy', [
+                  ...studiedBy,
+                  { id: value, value, passable: false },
+                ])
+              }
               filterOption={(inputValue, option) =>
                 option?.name
                   ?.toString()
@@ -233,9 +215,75 @@ export const Subjects = () => {
               }
             />
           </Form.Item>
+          <Table
+            columns={[
+              {
+                title: 'المستوى',
+                render: (_, record) =>
+                  levelsOptions.find((lvl) => lvl.value === record.id)?.label,
+              },
+              {
+                title: 'تختبر في الأسبوع المغلق',
+                render: (_, record: any) => (
+                  <Checkbox
+                    defaultChecked={record.passable}
+                    onChange={(e) =>
+                      form.setFieldValue(
+                        'studiedBy',
+                        studiedBy.map((item: any) =>
+                          item.id === record.id
+                            ? { ...item, passable: e.target.checked }
+                            : item,
+                        ),
+                      )
+                    }
+                  ></Checkbox>
+                ),
+              },
+            ]}
+            dataSource={studiedBy}
+          />
           <Form.Item name={'deletable'} hidden initialValue={true} />
         </Form>
       </Modal>
+      {openEditPassableModal && (
+        <Modal
+          className="passable-edit-modal"
+          open={openEditPassableModal}
+          title="تحديث المادة"
+          onCancel={() => setOpenEditPassableModal(false)}
+          destroyOnClose
+          footer={false}
+        >
+          <Typography.Title level={5}>
+            اسم المادة:
+            <Typography.Text className="subject-name">
+              {`  ${subjectToUpdate?.name} `}
+            </Typography.Text>
+          </Typography.Title>
+          <Typography.Text>تدرس ل:</Typography.Text>
+          <Table
+            columns={[
+              { title: 'المستوى', render: (_, record) => record.name },
+              {
+                title: 'تختبر في الأسبوع المغلق',
+                render: (_, record: any) => (
+                  <Checkbox
+                    defaultChecked={record.LevelSubject?.passable}
+                    onChange={(e) =>
+                      handlePassableChange(
+                        e.target.checked,
+                        record.LevelSubject.id,
+                      )
+                    }
+                  ></Checkbox>
+                ),
+              },
+            ]}
+            dataSource={subjectToUpdate?.studiedBy}
+          />
+        </Modal>
+      )}
       {contextHolder}
     </div>
   );

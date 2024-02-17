@@ -44,6 +44,11 @@ const Layout: React.FC<any> = (props: any) => {
           label: 'التوزيع البيداغوجي',
           onClick: () => navigate('/prof-distribution'),
         },
+        {
+          key: 'رزنامة الأسبوع المغلق',
+          label: 'رزنامة الأسبوع المغلق',
+          onClick: () => navigate('/calendar'),
+        },
       ],
     },
   ];

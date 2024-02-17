@@ -13,7 +13,6 @@ interface SubjectModel
   > {
   id: CreationOptional<number>;
   name: string;
-  passable: boolean;
   deletable: boolean;
 }
 export const Subject = sequelize.define<SubjectModel>(
@@ -27,11 +26,6 @@ export const Subject = sequelize.define<SubjectModel>(
     name: {
       type: DataTypes.STRING,
       allowNull: false,
-    },
-    passable: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true,
     },
     deletable: {
       type: DataTypes.BOOLEAN,

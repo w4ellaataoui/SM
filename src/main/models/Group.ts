@@ -41,7 +41,6 @@ export const Group = sequelize.define<GroupModel>(
     freezeTableName: true,
   },
 );
-Group.belongsTo(Class);
 Class.hasMany(Group, {
   as: 'groups',
   foreignKey: 'classId',
