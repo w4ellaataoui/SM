@@ -1,8 +1,10 @@
 .calendar-page {
   .settings-section {
     width: 100%;
-    // justify-content: center;
     margin-bottom: 20px;
+    .submit-btn {
+      margin-inline-end: auto;
+    }
   }
   .subjects-panel {
     height: 100vh;

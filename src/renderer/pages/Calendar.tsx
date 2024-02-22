@@ -1,4 +1,5 @@
 import {
+  Button,
   DatePicker,
   Flex,
   Select,
@@ -10,7 +11,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Level, Subject } from '../utils/types';
 import FullCalendar from '@fullcalendar/react';
-// import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
@@ -30,19 +30,24 @@ const Calendar = () => {
   const examsContainer = useRef<any>();
   const [subjectsToPass, setSubjectsToPass] = useState<SubjectToPass[]>();
   const [trimester, setTrimester] = useState(1);
-  const [examsRange, setExamsRange] = useState<[Dayjs, Dayjs]>([
-    dayjs().startOf('week'),
-    dayjs().endOf('week'),
-  ]);
+  const storedExamsRange: any = window.electron.store.get('exams-range');
+  const [examsRange, setExamsRange] = useState<[Dayjs, Dayjs]>(
+    storedExamsRange
+      ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
+      : [dayjs().startOf('week'), dayjs().endOf('week')],
+  );
   const [selectedLevel, setSelectedLevel] = useState<number>(1);
   const [levels, setLevels] = useState<Level[]>([]);
   //init after fetching stored calendar
-  const [plannedExams, setPlannedExams] = useState<number[]>([]);
+
+  const [storedCalendar, setStoredCalendar] = useState<any>();
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
   });
+  const [plannedExams, setPlannedExams] = useState<number[]>([]);
   useEffect(() => {
+    window.electron.ipcRenderer.sendMessage('fetch-calendar');
     window.electron.ipcRenderer.sendMessage('fetch-levels', {
       activeOnly: true,
     });
@@ -55,22 +60,26 @@ const Calendar = () => {
       if (res.error) return notifications.error({ message: res.error });
       setSubjectsToPass(res.data);
     });
+    window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level');
+    window.electron.ipcRenderer.on('fetched-calendar', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+      setStoredCalendar(res.calendar);
+      setPlannedExams(
+        res.calendar.map((exam: any) => exam.extendedProps.LevelSubjectId),
+      );
+    });
+    new Draggable(examsContainer.current, {
+      itemSelector: '.subject',
+    });
   }, []);
-  console.log(subjectsToPass);
   useEffect(() => {
     if (selectedLevel !== undefined)
       window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level', {
         levelId: selectedLevel,
       });
   }, [selectedLevel]);
-  useEffect(() => {
-    new Draggable(examsContainer.current, {
-      itemSelector: '.subject',
-    });
-  }, []);
 
   const handleDrop = (args: any) => {
-    console.log(args.event.toPlainObject().extendedProps.LevelSubjectId);
     setPlannedExams([
       ...plannedExams,
       args.event.toPlainObject().extendedProps.LevelSubjectId,
@@ -78,6 +87,7 @@ const Calendar = () => {
   };
 
   const getDuration = (duration: number) => {
+    if (!duration) return '01:00';
     const hours = Math.floor(duration);
     const mins = 60 * (duration - hours);
     return dayjs
@@ -87,7 +97,15 @@ const Calendar = () => {
       })
       .format('HH:mm');
   };
-
+  const handleSaveCalendar = () => {
+    const calendarEvents = calendarRef.current
+      ?.getApi()
+      .getEvents()
+      .map((e: EventApi) => e.toPlainObject());
+    window.electron.ipcRenderer.sendMessage('generate-exams', {
+      calendar: calendarEvents,
+    });
+  };
   return (
     <div className="calendar-page">
       <Flex className="settings-section" vertical gap={20}>
@@ -111,25 +129,25 @@ const Calendar = () => {
             ]}
             onChange={(val) => setTrimester(val)}
           />
-          <button
-            onClick={() =>
-              console.log(
-                calendarRef.current
-                  ?.getApi()
-                  .getEvents()
-                  .map((e: EventApi) => e.toPlainObject()),
-              )
-            }
+          <Button
+            className="submit-btn"
+            type="primary"
+            onClick={handleSaveCalendar}
           >
             ok
-          </button>
+          </Button>
         </Space>
         <Space>
           <Typography.Text> أيام الاسبوع المغلق:</Typography.Text>
           <DatePicker.RangePicker
             onChange={(range) => {
-              if (range && range[0] && range[1])
+              if (range && range[0] && range[1]) {
                 setExamsRange(range as [Dayjs, Dayjs]);
+                window.electron.store.set('exams-range', [
+                  range[0].toISOString(),
+                  range[1].toISOString(),
+                ]);
+              }
             }}
             value={examsRange}
           />
@@ -159,7 +177,10 @@ const Calendar = () => {
                       subjectToPass[`examDuration${trimester}`],
                     ),
                     backgroundColor: colors[selectedLevel],
-                    extendedProps: { LevelSubjectId: subjectToPass.id },
+                    extendedProps: {
+                      LevelSubjectId: subjectToPass.id,
+                      levelId: selectedLevel,
+                    },
                   })}
                   className="subject"
                   color={colors[selectedLevel]}
@@ -172,6 +193,7 @@ const Calendar = () => {
         <div className="calendar-wrapper">
           <FullCalendar
             ref={calendarRef}
+            events={storedCalendar}
             direction="rtl"
             titleFormat={{ month: '2-digit', day: '2-digit' }}
             headerToolbar={{

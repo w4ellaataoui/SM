@@ -72,6 +72,7 @@ ipcMain.on('add-subject', async function (event, { studiedBy, ...payload }) {
       subject: subject.toJSON(),
     });
   } catch (error) {
+    console.error(error);
     event.sender.send('add-subject', {
       error: 'لقد حدث خطأ في حفظ المادة!',
     });
@@ -109,7 +110,7 @@ ipcMain.on('delete-subject', async function (event, id) {
     });
   } catch (error) {
     console.log('err', error);
-    event.sender.send('add-subject', {
+    event.sender.send('deleted-subject', {
       error: 'لقد حدث خطأ في حذف المادة!',
     });
   }
@@ -118,7 +119,7 @@ ipcMain.on('fetch-subjects-by-level', async function (event, query) {
   try {
     const data = await LevelSubject.findAll({
       nest: true,
-      where: { levelId: query.levelId, passable: true },
+      where: { levelId: query?.levelId, passable: true },
       include: [
         {
           model: Subject,
