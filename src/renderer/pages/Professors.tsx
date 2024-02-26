@@ -318,7 +318,6 @@ export const Professors = () => {
     window.electron.ipcRenderer.on('fetched-profs', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       setProfs(JSON.parse(res));
-      console.log(JSON.parse(res));
     });
     window.electron.ipcRenderer.on('prof-added', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -347,8 +346,6 @@ export const Professors = () => {
       setProfClasses(res.data);
       setOpenProfClassesModal(true);
       if (res.error) return notification.error({ message: res.error });
-
-      console.log(res);
     });
     window.electron.ipcRenderer.sendMessage('fetch-subjects');
   }, []);

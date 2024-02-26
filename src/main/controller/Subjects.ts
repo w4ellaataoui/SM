@@ -7,9 +7,7 @@ ipcMain.on('fetch-subjects', async function (event, query) {
       nest: true,
       include: [
         {
-          model: LevelSubject,
           association: 'studiedBy',
-          through: { attributes: ['id', 'passable'] },
         },
       ],
     });
@@ -21,35 +19,28 @@ ipcMain.on('fetch-subjects', async function (event, query) {
     event.sender.send('fetched-subjects', {});
   }
 });
-ipcMain.on('change-subject-passable', async function (event, query) {
+ipcMain.on('update-subject', async function (event, query) {
   try {
-    let include: any = [
-      {
-        model: LevelSubject,
-        association: 'studiedBy',
-        through: { attributes: ['id', 'passable', 'levelId'] },
-      },
-    ];
-
-    if (query?.levelId) {
-      include[0].where = { levelId: query.levelId };
-    }
-
-    await LevelSubject.update(
-      {
-        passable: query.passable,
-      },
-      {
-        where: {
-          id: query.LevelSubjectId,
+    query.studiedBy.map(async (LS: any) => {
+      await LevelSubject.update(
+        {
+          passable: LS.passable,
+          examDuration1: LS.examDuration1,
+          examDuration2: LS.examDuration2,
+          examDuration3: LS.examDuration3,
         },
-      },
-    );
-    event.sender.send('changed-subject-passable', {
+        {
+          where: {
+            id: LS.LevelSubject.id,
+          },
+        },
+      );
+    });
+    event.sender.send('updated-subject', {
       error: false,
     });
   } catch (error) {
-    event.sender.send('change-subject-passable', {
+    event.sender.send('updated-subject', {
       error: 'لقد حدث خطأ !',
     });
   }
@@ -61,10 +52,13 @@ ipcMain.on('add-subject', async function (event, { studiedBy, ...payload }) {
     });
     await subject.save();
     const studiedByPayload = studiedBy.map(
-      ({ id, passable }: { id: number; passable: boolean }) => ({
+      ({ id, passable, examDuration1, examDuration2, examDuration3 }: any) => ({
         subjectId: subject.getDataValue('id'),
         levelId: id,
         passable,
+        examDuration1,
+        examDuration2,
+        examDuration3,
       }),
     );
     await LevelSubject.bulkCreate(studiedByPayload);
@@ -116,6 +110,10 @@ ipcMain.on('delete-subject', async function (event, id) {
   }
 });
 ipcMain.on('fetch-subjects-by-level', async function (event, query) {
+  if (!query.levelId)
+    return event.sender.send('fetched-subjects', {
+      error: 'لقد حدث خطأ !',
+    });
   try {
     const data = await LevelSubject.findAll({
       nest: true,
@@ -132,6 +130,8 @@ ipcMain.on('fetch-subjects-by-level', async function (event, query) {
     });
   } catch (error) {
     console.log('errr', error);
-    event.sender.send('fetched-subjects', {});
+    event.sender.send('fetched-subjects', {
+      error: 'لقد حدث خطأ !',
+    });
   }
 });

@@ -2,6 +2,7 @@ import {
   Button,
   DatePicker,
   Flex,
+  Modal,
   Select,
   Space,
   Tag,
@@ -11,12 +12,18 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Level, Subject } from '../utils/types';
 import FullCalendar from '@fullcalendar/react';
-import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
+import interactionPlugin, {
+  Draggable,
+  EventDragStopArg,
+} from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
 import dayjs, { Dayjs } from 'dayjs';
 import { colors } from '../utils/constants';
 import { EventApi } from '@fullcalendar/core';
+import { DeleteOutlined } from '@ant-design/icons';
+import { DisabledWrapper } from '../components';
+import { useNavigate } from 'react-router-dom';
 
 type SubjectToPass = {
   id: number; //levelSubjectId (to create exams)
@@ -26,6 +33,7 @@ type SubjectToPass = {
   examDuration3: number;
 };
 const Calendar = () => {
+  const navigate = useNavigate();
   const calendarRef = useRef<any>(null);
   const examsContainer = useRef<any>();
   const [subjectsToPass, setSubjectsToPass] = useState<SubjectToPass[]>();
@@ -46,6 +54,29 @@ const Calendar = () => {
     rtl: true,
   });
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
+  const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
+    const calendarContainer = calendarRef.current.elRef.current;
+    const calendarView = calendarContainer.querySelector(
+      '.fc-view-harness-active',
+    );
+    if (!calendarView) return;
+    const divRect = calendarView.getBoundingClientRect();
+    const mouseX = jsEvent.clientX;
+    const mouseY = jsEvent.clientY;
+    if (
+      mouseX < divRect.left ||
+      mouseX > divRect.right ||
+      mouseY < divRect.top ||
+      mouseY > divRect.bottom
+    ) {
+      event.remove();
+      setPlannedExams(
+        plannedExams.filter(
+          (exam) => exam !== event.toPlainObject().extendedProps.LevelSubjectId,
+        ),
+      );
+    }
+  };
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
     window.electron.ipcRenderer.sendMessage('fetch-levels', {
@@ -56,14 +87,28 @@ const Calendar = () => {
       setLevels(res.levels);
       if (res.levels.length) setSelectedLevel(res.levels[0].id);
     });
+    window.electron.ipcRenderer.on('removed-calendar', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+      else {
+        setPlannedExams([]);
+        const calendarApi = calendarRef.current.getApi();
+        calendarApi.removeAllEvents();
+        notification.info({ message: 'لقد تم حذف الرزنامة	' });
+      }
+    });
+
     window.electron.ipcRenderer.on('fetched-subjects-by-level', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       setSubjectsToPass(res.data);
     });
-    window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level');
+    window.electron.ipcRenderer.on('generated-exams', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+      notifications.success({ message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!' });
+    });
     window.electron.ipcRenderer.on('fetched-calendar', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       setStoredCalendar(res.calendar);
+      if (res.trimester) setTrimester(res.trimester);
       setPlannedExams(
         res.calendar.map((exam: any) => exam.extendedProps.LevelSubjectId),
       );
@@ -104,143 +149,176 @@ const Calendar = () => {
       .map((e: EventApi) => e.toPlainObject());
     window.electron.ipcRenderer.sendMessage('generate-exams', {
       calendar: calendarEvents,
+      trimester,
     });
   };
+  const handleResetCalendar = () => {
+    window.electron.ipcRenderer.sendMessage('reset-calendar');
+  };
   return (
-    <div className="calendar-page">
-      <Flex className="settings-section" vertical gap={20}>
-        <Space>
-          <Typography.Text> رزنامة:</Typography.Text>
-          <Select
-            value={trimester}
-            options={[
-              {
-                label: 'الثلاثي الأول',
-                value: 1,
-              },
-              {
-                label: 'الثلاثي الثاني',
-                value: 2,
-              },
-              {
-                label: 'الثلاثي الثالث',
-                value: 3,
-              },
-            ]}
-            onChange={(val) => setTrimester(val)}
-          />
-          <Button
-            className="submit-btn"
-            type="primary"
-            onClick={handleSaveCalendar}
-          >
-            ok
-          </Button>
-        </Space>
-        <Space>
-          <Typography.Text> أيام الاسبوع المغلق:</Typography.Text>
-          <DatePicker.RangePicker
-            onChange={(range) => {
-              if (range && range[0] && range[1]) {
-                setExamsRange(range as [Dayjs, Dayjs]);
-                window.electron.store.set('exams-range', [
-                  range[0].toISOString(),
-                  range[1].toISOString(),
-                ]);
+    <DisabledWrapper
+      disabled={!levels.length}
+      action={() => navigate('/levels')}
+    >
+      <div className="calendar-page">
+        <Flex className="settings-section" vertical gap={20}>
+          <Space>
+            <Typography.Text> رزنامة:</Typography.Text>
+            <Select
+              value={trimester}
+              options={[
+                {
+                  label: 'الثلاثي الأول',
+                  value: 1,
+                },
+                {
+                  label: 'الثلاثي الثاني',
+                  value: 2,
+                },
+                {
+                  label: 'الثلاثي الثالث',
+                  value: 3,
+                },
+              ]}
+              onChange={(val) => setTrimester(val)}
+            />
+            <Button
+              className="submit-btn"
+              type="primary"
+              size="large"
+              disabled={plannedExams.length === 0}
+              onClick={handleSaveCalendar}
+            >
+              برمجة الاسبوع المغلق
+            </Button>
+          </Space>
+          <Space>
+            <Typography.Text> أيام الاسبوع المغلق:</Typography.Text>
+            <DatePicker.RangePicker
+              onChange={(range) => {
+                if (range && range[0] && range[1]) {
+                  setExamsRange(range as [Dayjs, Dayjs]);
+                  window.electron.store.set('exams-range', [
+                    range[0].toISOString(),
+                    range[1].toISOString(),
+                  ]);
+                }
+              }}
+              value={examsRange}
+            />
+            <Button
+              className="reset-btn"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() =>
+                Modal.confirm({
+                  title: ' هل أنت متأكد؟ ',
+                  type: 'warn',
+                  onOk: handleResetCalendar,
+                  okButtonProps: { danger: true, icon: <DeleteOutlined /> },
+                  okText: 'حذف',
+                  cancelText: 'رجوع',
+                  maskClosable: true,
+                })
               }
-            }}
-            value={examsRange}
-          />
-        </Space>
-      </Flex>
-      <Flex gap={20}>
-        <div className="subjects-panel">
-          <Select
-            value={selectedLevel}
-            onChange={(value) => setSelectedLevel(value)}
-            options={levels.map((level) => ({
-              value: level.id,
-              label: level.name,
-            }))}
-          />
-          <Flex vertical gap={10} ref={examsContainer}>
-            {subjectsToPass
-              ?.filter((subject) => !plannedExams.includes(subject.id))
-              .map((subjectToPass) => (
-                <Tag
-                  key={subjectToPass.id}
-                  data-event={JSON.stringify({
-                    title: `‎ ${levels.find((lvl) => lvl.id === selectedLevel)
-                      ?.abbrev} /${subjectToPass.Subject.name}`,
-                    duration: getDuration(
-                      //@ts-ignore
-                      subjectToPass[`examDuration${trimester}`],
-                    ),
-                    backgroundColor: colors[selectedLevel],
-                    extendedProps: {
-                      LevelSubjectId: subjectToPass.id,
-                      levelId: selectedLevel,
-                    },
-                  })}
-                  className="subject"
-                  color={colors[selectedLevel]}
-                >
-                  {subjectToPass.Subject.name}
-                </Tag>
-              ))}
-          </Flex>
-        </div>
-        <div className="calendar-wrapper">
-          <FullCalendar
-            ref={calendarRef}
-            events={storedCalendar}
-            direction="rtl"
-            titleFormat={{ month: '2-digit', day: '2-digit' }}
-            headerToolbar={{
-              left: 'prev,next',
-              center: 'title',
-              right: 'timeGridWeek,timeGridDay',
-            }}
-            locale="ar-tn"
-            validRange={{
-              start: examsRange[0].toISOString(),
-              end: examsRange[1].endOf('day').toISOString(),
-            }}
-            locales={[arLocale]}
-            plugins={[interactionPlugin, timeGridPlugin]}
-            droppable={true}
-            editable={true}
-            eventReceive={handleDrop}
-            slotLabelFormat={{
-              hour: 'numeric',
-              minute: '2-digit',
-              hour12: false,
-            }}
-            eventTimeFormat={{
-              hour: 'numeric',
-              minute: '2-digit',
-              hour12: false,
-            }}
-            slotMinTime={'08:00:00'}
-            slotMaxTime={'18:30:00'}
-            initialView="timeGridWeek"
-            views={{
-              timeGridWeek: {
-                type: 'timeGridWeek',
-                buttonText: 'عرض الأسبوع', // Customize the text for the timeGridWeek button
-              },
-              timeGridDay: {
-                type: 'timeGridDay',
-                buttonText: 'عرض اليوم', // Customize the text for the timeGridWeek button
-              },
-            }}
-            navLinks={true}
-            allDaySlot={false}
-          />
-        </div>
-      </Flex>
-      {contextHolder}
-    </div>
+            >
+              حذف الرزنامة
+            </Button>
+          </Space>
+        </Flex>
+        <Flex gap={20}>
+          <div className="subjects-panel">
+            <Select
+              value={selectedLevel}
+              onChange={(value) => setSelectedLevel(value)}
+              options={levels.map((level) => ({
+                value: level.id,
+                label: level.name,
+              }))}
+            />
+            <Flex vertical gap={10} ref={examsContainer}>
+              {subjectsToPass
+                ?.filter((subject) => !plannedExams.includes(subject.id))
+                .map((subjectToPass) => (
+                  <Tag
+                    key={subjectToPass.id}
+                    data-event={JSON.stringify({
+                      title: `‎ ${levels.find((lvl) => lvl.id === selectedLevel)
+                        ?.abbrev} /${subjectToPass.Subject.name}`,
+                      duration: getDuration(
+                        //@ts-ignore
+                        subjectToPass[`examDuration${trimester}`],
+                      ),
+                      backgroundColor: colors[selectedLevel],
+                      extendedProps: {
+                        LevelSubjectId: subjectToPass.id,
+                        levelId: selectedLevel,
+                      },
+                    })}
+                    className="subject"
+                    color={colors[selectedLevel]}
+                  >
+                    {subjectToPass.Subject.name}
+                  </Tag>
+                ))}
+            </Flex>
+          </div>
+          <div className="calendar-wrapper">
+            <FullCalendar
+              ref={calendarRef}
+              events={storedCalendar}
+              timeZone="UTC"
+              direction="rtl"
+              titleFormat={{ month: '2-digit', day: '2-digit' }}
+              headerToolbar={{
+                left: 'prev,next',
+                center: 'title',
+                right: 'timeGridWeek,timeGridDay',
+              }}
+              locale="ar-tn"
+              validRange={{
+                start: examsRange[0].endOf('day').toISOString(),
+                end: examsRange[1].endOf('day').toISOString(),
+              }}
+              locales={[arLocale]}
+              plugins={[interactionPlugin, timeGridPlugin]}
+              droppable={true}
+              editable={true}
+              eventReceive={handleDrop}
+              eventDragStop={handleEventRemove}
+              slotLabelFormat={{
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: false,
+              }}
+              eventTimeFormat={{
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: false,
+              }}
+              slotMinTime={'08:00:00'}
+              slotMaxTime={'18:30:00'}
+              slotDuration={'00:05:00'}
+              initialView="timeGridWeek"
+              views={{
+                timeGridWeek: {
+                  type: 'timeGridWeek',
+                  buttonText: 'عرض الأسبوع', // Customize the text for the timeGridWeek button
+                },
+                timeGridDay: {
+                  type: 'timeGridDay',
+                  buttonText: 'عرض اليوم', // Customize the text for the timeGridWeek button
+                },
+              }}
+              navLinks={true}
+              allDaySlot={false}
+            />
+          </div>
+        </Flex>
+
+        {contextHolder}
+      </div>
+    </DisabledWrapper>
   );
 };
 

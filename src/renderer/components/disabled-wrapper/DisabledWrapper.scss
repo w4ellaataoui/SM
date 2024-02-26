@@ -1,0 +1,18 @@
+.disabled-container {
+  position: relative;
+  > :not(.notice-message) {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .notice-message {
+    pointer-events: all;
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+    .ant-alert {
+      width: 400px;
+      height: 70px;
+    }
+  }
+}

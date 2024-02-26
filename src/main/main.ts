@@ -120,7 +120,27 @@ const createWindow = async () => {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+  // Handle the before-quit event
+  //todo uncomment on prod
+  // mainWindow.on('close', function (event) {
+  //   if (mainWindow && !mainWindow.isDestroyed()) {
+  //     event.preventDefault(); // Prevent the window from closing immediately
 
+  //     // Display a confirmation dialog
+  //     const choice = dialog.showMessageBoxSync(mainWindow, {
+  //       type: 'question',
+  //       buttons: ['نعم ', 'لا'],
+  //       title: 'تأكيد الخروج',
+  //       message: 'هل أنت متأكد من رغبتك في الخروج?',
+  //     });
+
+  //     // If the user chooses 'Yes', close the window and quit the app
+  //     if (choice === 0) {
+  //       mainWindow.destroy();
+  //       app.quit();
+  //     }
+  //   }
+  // });
   const menuBuilder = new MenuBuilder(mainWindow);
   menuBuilder.buildMenu();
 

@@ -59,7 +59,6 @@ const ProfDistribution = () => {
       subjectProfId: selectedProf,
       classes: selectedClasses,
     });
-    console.log('assigning', selectedProf, selectedClasses);
   };
   const assignedProfHandler = (res: any) => {
     if (res.error) return notifications.error({ message: res.error });
@@ -69,7 +68,6 @@ const ProfDistribution = () => {
       subjectId: selectedSubject,
     });
     setSelectedClasses([]);
-    console.log('ass', res);
   };
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-subjects', (res: any) => {
@@ -84,11 +82,9 @@ const ProfDistribution = () => {
     window.electron.ipcRenderer.on('fetched-profs-by-subject', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       setProfs(res.data);
-      console.log('hii', res);
     });
     window.electron.ipcRenderer.on('fetched-unassigned-classes', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      console.log('fetched', res.data);
       setClasses(res.data.sort(reversedSort));
     });
 

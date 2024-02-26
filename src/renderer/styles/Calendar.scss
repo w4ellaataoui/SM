@@ -2,8 +2,8 @@
   .settings-section {
     width: 100%;
     margin-bottom: 20px;
-    .submit-btn {
-      margin-inline-end: auto;
+    .ant-space-item:has(.submit-btn, .reset-btn) {
+      margin-right: auto;
     }
   }
   .subjects-panel {
@@ -26,6 +26,9 @@
       }
     }
     .fc-day-sun {
+      display: none;
+    }
+    .fc-day-disabled {
       display: none;
     }
     .fc-v-event {

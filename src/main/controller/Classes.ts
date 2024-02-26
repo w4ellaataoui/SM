@@ -9,6 +9,8 @@ import {
   Teaches,
 } from './../models';
 import { ipcMain } from 'electron';
+import { store } from '../store';
+import { generateExams } from './Exams';
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
     const { count, rows: data } = await Class.findAndCountAll({
@@ -186,6 +188,9 @@ ipcMain.on('toggle-class-groups', async function (event, query) {
       });
     }
     await classToUpdate.save();
+    const calendar = store.get('calendar');
+    //if the calendar is programmed regenerate exams
+    if (calendar) generateExams(calendar);
   } catch (error) {
     event.sender.send('toggled-class-groups', { error: 'لقد حدث خطأ!' });
     console.log('err', error);

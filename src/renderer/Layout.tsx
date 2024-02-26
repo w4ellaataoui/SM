@@ -1,29 +1,43 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Layout as AntLayout,
   Menu,
   ConfigProvider,
   App,
   MenuProps,
+  Modal,
+  Typography,
 } from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import locale from 'antd/es/locale/fr_FR';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
+import { WarningOutlined } from '@ant-design/icons';
 
-require('dayjs/locale/fr');
-dayjs.locale('fr');
+require('dayjs/locale/ar-tn');
+dayjs.locale('ar-tn');
 dayjs.extend(duration);
 dayjs.extend(updateLocale);
-dayjs.updateLocale('fr', {
+dayjs.updateLocale('ar-tn', {
   weekStart: 1,
 });
 const { Header, Content, Footer } = AntLayout;
 
 const Layout: React.FC<any> = (props: any) => {
+  const location = useLocation();
+  const [nextRoute, setNextRoute] = useState<string>();
   const navigate = useNavigate();
+  const [openWarnModal, setOpenWarnModal] = useState(false);
+  const shouldNavigate = (route: string) => {
+    if (location.pathname === '/calendar') {
+      setNextRoute(route);
+      setOpenWarnModal(true);
+    } else {
+      navigate(route);
+    }
+  };
   const items: MenuProps['items'] = [
     {
       key: 'matieres',
@@ -32,27 +46,27 @@ const Layout: React.FC<any> = (props: any) => {
         {
           key: 'المستوايات',
           label: 'المستوايات',
-          onClick: () => navigate('/levels'),
+          onClick: () => shouldNavigate('/levels'),
         },
         {
           key: 'اللأقسام',
           label: 'اللأقسام',
-          onClick: () => navigate('/classes'),
+          onClick: () => shouldNavigate('/classes'),
         },
         {
           key: 'المواد',
           label: 'المواد',
-          onClick: () => navigate('/subjects'),
+          onClick: () => shouldNavigate('/subjects'),
         },
         {
           key: 'الأساتذة',
           label: 'الأساتذة',
-          onClick: () => navigate('/professors'),
+          onClick: () => shouldNavigate('/professors'),
         },
         {
           key: 'التوزيع البيداغوجي',
           label: 'التوزيع البيداغوجي',
-          onClick: () => navigate('/prof-distribution'),
+          onClick: () => shouldNavigate('/prof-distribution'),
         },
         {
           key: 'رزنامة الأسبوع المغلق',
@@ -97,8 +111,21 @@ const Layout: React.FC<any> = (props: any) => {
     hashed: false,
   };
   return (
-    <ConfigProvider theme={theme} direction="rtl" locale={locale}>
-      <App message={{ rtl: true }} notification={{ rtl: true }}>
+    <ConfigProvider
+      theme={theme}
+      direction="rtl"
+      locale={{
+        ...locale,
+        Calendar: {
+          ...locale.DatePicker,
+          lang: {
+            ...locale.DatePicker?.lang,
+            shortWeekDays: ['أحد', 'إث', 'ث', 'إر', 'خم', 'جم', 'سب'],
+          },
+        },
+      }}
+    >
+      <App message={{ rtl: true }} notification={{ rtl: true, maxCount: 1 }}>
         <AntLayout>
           <Header style={{ display: 'flex', alignItems: 'center' }}>
             <Menu
@@ -109,7 +136,7 @@ const Layout: React.FC<any> = (props: any) => {
                 flex: 1,
               }}
             />
-            <div onClick={() => navigate('/')} className="logo">
+            <div onClick={() => shouldNavigate('/')} className="logo">
               logo
             </div>
           </Header>
@@ -117,6 +144,28 @@ const Layout: React.FC<any> = (props: any) => {
             <div>{props.children}</div>
           </Content>
           <Footer style={{ textAlign: 'center' }}> الأسبوع المغلق ©</Footer>
+          <Modal
+            className="warn-modal"
+            open={openWarnModal}
+            title={
+              <Typography.Title level={3}>
+                هل أنت متأكد؟ <WarningOutlined />
+              </Typography.Title>
+            }
+            destroyOnClose
+            okButtonProps={{ danger: true, type: 'primary' }}
+            okText="اقبل"
+            cancelText="رجوع"
+            onCancel={() => setOpenWarnModal(false)}
+            onOk={() => {
+              navigate(nextRoute || '/');
+              setOpenWarnModal(false);
+            }}
+          >
+            <Typography.Title level={5}>
+              ستفقد التغييرات التي أجريتها إذا لم تقم بحفظها!
+            </Typography.Title>
+          </Modal>
         </AntLayout>
       </App>
     </ConfigProvider>

@@ -55,8 +55,18 @@ h5 {
   white-space: pre-line;
   direction: rtl;
 }
+.warn-modal {
+  .anticon-warning {
+    color: #f6c300;
+  }
+
+  .ant-modal-footer {
+    text-align: start;
+  }
+}
 @import './styles/Classes.scss';
 @import './styles/Subjects.scss';
 @import './styles/Professors.scss';
 @import './styles/ProfDistribution.scss';
 @import './styles/Calendar.scss';
+@import './components/disabled-wrapper/DisabledWrapper.scss';

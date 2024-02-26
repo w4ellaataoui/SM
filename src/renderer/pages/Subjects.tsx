@@ -6,6 +6,7 @@ import {
   Col,
   Form,
   Input,
+  InputNumber,
   Modal,
   Row,
   Select,
@@ -20,19 +21,19 @@ import {
   PlusCircleOutlined,
 } from '@ant-design/icons';
 import { DefaultOptionType } from 'antd/es/select';
+import { duration } from 'dayjs';
 export const Subjects = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [levelsOptions, setLevelsOptions] = useState<DefaultOptionType[]>([]);
   const [openAddModal, setOpenAddModal] = useState(false);
   const [subjectToUpdate, setSubjectToUpdate] = useState<Subject>();
-  const [openEditPassableModal, setOpenEditPassableModal] = useState(false);
+  const [openEditSubjectModal, setOpenEditSubjectModal] = useState(false);
   const [form] = Form.useForm();
   const studiedBy = Form.useWatch('studiedBy', form);
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
   });
-
   const columns: ColumnsType<Subject> = [
     {
       key: 'name',
@@ -47,7 +48,7 @@ export const Subjects = () => {
           <Button
             onClick={() => {
               setSubjectToUpdate(record);
-              setOpenEditPassableModal(true);
+              setOpenEditSubjectModal(true);
             }}
             icon={<EditOutlined />}
           />
@@ -63,7 +64,15 @@ export const Subjects = () => {
     },
   ];
   const handleAddSubject = (data: any) => {
-    window.electron.ipcRenderer.sendMessage('add-subject', data);
+    window.electron.ipcRenderer.sendMessage('add-subject', {
+      ...data,
+      studiedBy: data.studiedBy.map((levelSubject: any) => ({
+        ...levelSubject,
+        examDuration1: levelSubject.examDuration1 || 1,
+        examDuration2: levelSubject.examDuration2 || 1,
+        examDuration3: levelSubject.examDuration3 || 1,
+      })),
+    });
   };
   const handleDeleteSubject = (id: number) => {
     Modal.confirm({
@@ -77,10 +86,9 @@ export const Subjects = () => {
       cancelText: 'رجوع',
     });
   };
-  const handlePassableChange = (checked: boolean, id: number) => {
-    window.electron.ipcRenderer.sendMessage('change-subject-passable', {
-      LevelSubjectId: id,
-      passable: checked,
+  const handleSubjectChange = (values: any) => {
+    window.electron.ipcRenderer.sendMessage('update-subject', {
+      studiedBy: values.studiedBy,
     });
   };
   useEffect(() => {
@@ -103,6 +111,7 @@ export const Subjects = () => {
       else {
         window.electron.ipcRenderer.sendMessage('fetch-subjects');
         notifications.success({ message: 'تم إضافة المادة' });
+        form.resetFields();
         setOpenAddModal(false);
       }
     });
@@ -114,10 +123,12 @@ export const Subjects = () => {
         notifications.success({ message: 'تم حذف المادة' });
       }
     });
-    window.electron.ipcRenderer.on('changed-subject-passable', (res: any) => {
+    window.electron.ipcRenderer.on('updated-subject', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
       else {
         notifications.success({ message: 'تم الحفظ بنجاح' });
+        form.resetFields();
+        setOpenEditSubjectModal(false);
         window.electron.ipcRenderer.sendMessage('fetch-subjects');
       }
     });
@@ -150,6 +161,7 @@ export const Subjects = () => {
         </Col>
       </Row>
       <Modal
+        width={'65%'}
         open={openAddModal}
         title="إضافة مادة"
         onCancel={() => setOpenAddModal(false)}
@@ -240,20 +252,135 @@ export const Subjects = () => {
                   ></Checkbox>
                 ),
               },
+              {
+                title: 'مدة الاختبار' + ' (الثلاثي الأول)',
+                render: (_, record: any) => (
+                  <InputNumber
+                    size="small"
+                    //@ts-ignore
+                    defaultValue={1}
+                    step={0.5}
+                    //@ts-ignore
+                    parser={(value) => {
+                      if (!value) return '';
+                      if (
+                        [
+                          0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                        ].includes(parseFloat(value))
+                      ) {
+                        return value;
+                      }
+                      return (Math.round(parseFloat(value) * 2) / 2).toString();
+                    }}
+                    //@ts-ignore
+                    min={0.5}
+                    //@ts-ignore
+                    max={6}
+                    suffix="ساعة"
+                    onChange={(value) =>
+                      form.setFieldValue(
+                        'studiedBy',
+                        studiedBy.map((item: any) =>
+                          item.id === record.id
+                            ? { ...item, examDuration1: value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                ),
+              },
+              {
+                title: 'مدة الاختبار' + ' (الثلاثي الثاني)',
+                render: (_, record: any) => (
+                  <InputNumber
+                    size="small"
+                    //@ts-ignore
+                    defaultValue={1}
+                    step={0.5}
+                    //@ts-ignore
+                    parser={(value) => {
+                      if (!value) return '';
+                      if (
+                        [
+                          0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                        ].includes(parseFloat(value))
+                      ) {
+                        return value;
+                      }
+                      return (Math.round(parseFloat(value) * 2) / 2).toString();
+                    }}
+                    //@ts-ignore
+                    min={0.5}
+                    //@ts-ignore
+                    max={6}
+                    suffix="ساعة"
+                    onChange={(value) =>
+                      form.setFieldValue(
+                        'studiedBy',
+                        studiedBy.map((item: any) =>
+                          item.id === record.id
+                            ? { ...item, examDuration2: value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                ),
+              },
+              {
+                title: 'مدة الاختبار' + ' (الثلاثي الثالث)',
+                render: (_, record: any) => (
+                  <InputNumber
+                    size="small"
+                    //@ts-ignore
+                    defaultValue={1}
+                    step={0.5}
+                    //@ts-ignore
+                    parser={(value) => {
+                      if (!value) return '';
+                      if (
+                        [
+                          0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                        ].includes(parseFloat(value))
+                      ) {
+                        return value;
+                      }
+                      return (Math.round(parseFloat(value) * 2) / 2).toString();
+                    }}
+                    //@ts-ignore
+                    min={0.5}
+                    //@ts-ignore
+                    max={6}
+                    suffix="ساعة"
+                    onChange={(value) =>
+                      form.setFieldValue(
+                        'studiedBy',
+                        studiedBy.map((item: any) =>
+                          item.id === record.id
+                            ? { ...item, examDuration3: value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                ),
+              },
             ]}
             dataSource={studiedBy}
           />
           <Form.Item name={'deletable'} hidden initialValue={true} />
         </Form>
       </Modal>
-      {openEditPassableModal && (
+      {openEditSubjectModal && (
         <Modal
+          width={'65%'}
           className="passable-edit-modal"
-          open={openEditPassableModal}
+          open={openEditSubjectModal}
           title="تحديث المادة"
-          onCancel={() => setOpenEditPassableModal(false)}
+          onCancel={() => setOpenEditSubjectModal(false)}
           destroyOnClose
-          footer={false}
+          footer={<Button onClick={(e) => form.submit()}> ok</Button>}
         >
           <Typography.Title level={5}>
             اسم المادة:
@@ -262,26 +389,162 @@ export const Subjects = () => {
             </Typography.Text>
           </Typography.Title>
           <Typography.Text>تدرس ل:</Typography.Text>
-          <Table
-            columns={[
-              { title: 'المستوى', render: (_, record) => record.name },
-              {
-                title: 'تختبر في الأسبوع المغلق',
-                render: (_, record: any) => (
-                  <Checkbox
-                    defaultChecked={record.LevelSubject?.passable}
-                    onChange={(e) =>
-                      handlePassableChange(
-                        e.target.checked,
-                        record.LevelSubject.id,
-                      )
-                    }
-                  ></Checkbox>
-                ),
-              },
-            ]}
-            dataSource={subjectToUpdate?.studiedBy}
-          />
+          <Form
+            form={form}
+            onFinish={handleSubjectChange}
+            initialValues={{ studiedBy: subjectToUpdate?.studiedBy }}
+          >
+            <Form.Item name={'studiedBy'}>
+              <Table
+                pagination={false}
+                columns={[
+                  {
+                    title: 'المستوى',
+                    render: (_, record) => record.name,
+                  },
+                  {
+                    title: 'تختبر في الأسبوع المغلق',
+                    render: (_, record: any) => (
+                      <Checkbox
+                        defaultChecked={record.LevelSubject.passable}
+                        onChange={(e) =>
+                          form.setFieldValue(
+                            'studiedBy',
+                            studiedBy.map((item: any) =>
+                              item.id === record.id
+                                ? { ...item, passable: e.target.checked }
+                                : item,
+                            ),
+                          )
+                        }
+                      ></Checkbox>
+                    ),
+                  },
+                  {
+                    title: 'مدة الاختبار' + ' (الثلاثي الأول)',
+                    render: (_, record: any) => (
+                      <InputNumber
+                        size="small"
+                        //@ts-ignore
+                        defaultValue={record.LevelSubject.examDuration1}
+                        step={0.5}
+                        //@ts-ignore
+                        parser={(value) => {
+                          if (!value) return '';
+                          if (
+                            [
+                              0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                            ].includes(parseFloat(value))
+                          ) {
+                            return value;
+                          }
+                          return (
+                            Math.round(parseFloat(value) * 2) / 2
+                          ).toString();
+                        }}
+                        //@ts-ignore
+                        min={0.5}
+                        //@ts-ignore
+                        max={6}
+                        suffix="ساعة"
+                        onChange={(value) =>
+                          form.setFieldValue(
+                            'studiedBy',
+                            studiedBy.map((item: any) =>
+                              item.id === record.id
+                                ? { ...item, examDuration1: value }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                    ),
+                  },
+                  {
+                    title: 'مدة الاختبار' + ' (الثلاثي الثاني)',
+                    render: (_, record: any) => (
+                      <InputNumber
+                        size="small"
+                        //@ts-ignore
+                        defaultValue={record.LevelSubject.examDuration2}
+                        step={0.5}
+                        //@ts-ignore
+                        parser={(value) => {
+                          if (!value) return '';
+                          if (
+                            [
+                              0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                            ].includes(parseFloat(value))
+                          ) {
+                            return value;
+                          }
+                          return (
+                            Math.round(parseFloat(value) * 2) / 2
+                          ).toString();
+                        }}
+                        //@ts-ignore
+                        min={0.5}
+                        //@ts-ignore
+                        max={6}
+                        suffix="ساعة"
+                        onChange={(value) =>
+                          form.setFieldValue(
+                            'studiedBy',
+                            studiedBy.map((item: any) =>
+                              item.id === record.id
+                                ? { ...item, examDuration2: value }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                    ),
+                  },
+                  {
+                    title: 'مدة الاختبار' + ' (الثلاثي الثالث)',
+                    render: (_, record: any) => (
+                      <InputNumber
+                        size="small"
+                        //@ts-ignore
+                        defaultValue={record.LevelSubject.examDuration3}
+                        step={0.5}
+                        //@ts-ignore
+                        parser={(value) => {
+                          if (!value) return '';
+                          if (
+                            [
+                              0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                            ].includes(parseFloat(value))
+                          ) {
+                            return value;
+                          }
+                          return (
+                            Math.round(parseFloat(value) * 2) / 2
+                          ).toString();
+                        }}
+                        //@ts-ignore
+                        min={0.5}
+                        //@ts-ignore
+                        max={6}
+                        suffix="ساعة"
+                        onChange={(value) =>
+                          form.setFieldValue(
+                            'studiedBy',
+                            studiedBy.map((item: any) =>
+                              item.id === record.id
+                                ? { ...item, examDuration3: value }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                    ),
+                  },
+                ]}
+                dataSource={subjectToUpdate?.studiedBy}
+              />
+            </Form.Item>
+          </Form>
         </Modal>
       )}
       {contextHolder}

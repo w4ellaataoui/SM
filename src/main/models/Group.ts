@@ -8,7 +8,7 @@ import {
 import { sequelize } from '../db';
 import { Class } from './Class';
 
-interface GroupModel
+export interface GroupModel
   extends Model<
     InferAttributes<GroupModel>,
     InferCreationAttributes<GroupModel>

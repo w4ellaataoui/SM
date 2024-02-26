@@ -2,7 +2,7 @@ import { ipcMain } from 'electron';
 
 import Store from 'electron-store';
 
-export const store = new Store({ defaults: { test: 'bye' } });
+export const store = new Store({ defaults: {} });
 
 // IPC listener
 ipcMain.on('electron-store-get', async (event, val) => {

@@ -826,5 +826,19 @@
       "examDuration2": "1.5",
       "examDuration3": "2"
     }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "15",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
   }
 ]

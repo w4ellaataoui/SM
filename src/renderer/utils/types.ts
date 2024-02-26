@@ -22,7 +22,7 @@ export type Subject = {
   id: number;
   name: string;
   deletable: boolean;
-  studiedBy?: Level[];
+  studiedBy?: any[];
 };
 export type Professor = {
   id: number;

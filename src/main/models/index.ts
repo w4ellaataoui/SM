@@ -7,3 +7,4 @@ export * from './LevelProf';
 export * from './SubjectProf';
 export * from './Teaches';
 export * from './Group';
+export * from './Exam';

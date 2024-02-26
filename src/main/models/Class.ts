@@ -8,7 +8,7 @@ import {
 import { sequelize } from '../db';
 import { Level } from './Level';
 
-interface ClassModel
+export interface ClassModel
   extends Model<
     InferAttributes<ClassModel>,
     InferCreationAttributes<ClassModel>
