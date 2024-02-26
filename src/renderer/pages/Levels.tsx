@@ -98,6 +98,7 @@ export const Levels = () => {
                     <>
                       <ArrowLeftOutlined />
                       <InputNumber
+                        parser={(value) => value && Math.floor(parseInt(value))}
                         suffix={levelClassses[level.id] > 1 ? 'أقسام' : 'قسم'}
                         onChange={(value) => {
                           setLevelClassses((prev: any) => ({

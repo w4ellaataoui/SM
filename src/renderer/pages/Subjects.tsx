@@ -21,7 +21,6 @@ import {
   PlusCircleOutlined,
 } from '@ant-design/icons';
 import { DefaultOptionType } from 'antd/es/select';
-import { duration } from 'dayjs';
 export const Subjects = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [levelsOptions, setLevelsOptions] = useState<DefaultOptionType[]>([]);
@@ -29,7 +28,10 @@ export const Subjects = () => {
   const [subjectToUpdate, setSubjectToUpdate] = useState<Subject>();
   const [openEditSubjectModal, setOpenEditSubjectModal] = useState(false);
   const [form] = Form.useForm();
+  const [editForm] = Form.useForm();
+
   const studiedBy = Form.useWatch('studiedBy', form);
+  const studiedByEdit = Form.useWatch('studiedBy', editForm);
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
@@ -141,11 +143,12 @@ export const Subjects = () => {
       <Row gutter={[15, 15]}>
         <Col xs={24} md={16} className="tableWrapper">
           <Table
+            size="small"
             rootClassName={'subjectsTable'}
             columns={columns}
             dataSource={subjects}
             pagination={{
-              pageSize: 8,
+              pageSize: 13,
               showTotal: (total) =>
                 `${total} ${total === 1 || total > 10 ? 'مادة' : 'مواد'}`,
             }}
@@ -160,227 +163,242 @@ export const Subjects = () => {
           </Button>
         </Col>
       </Row>
-      <Modal
-        width={'65%'}
-        open={openAddModal}
-        title="إضافة مادة"
-        onCancel={() => setOpenAddModal(false)}
-        destroyOnClose
-        footer={
-          <Button onClick={() => form.submit()} type="primary">
-            إضافة
-          </Button>
-        }
-      >
-        <Form
-          form={form}
-          onFinish={handleAddSubject}
-          initialValues={{ studiedBy: [] }}
+      {openAddModal && (
+        <Modal
+          width={'65%'}
+          open={openAddModal}
+          title="إضافة مادة"
+          onCancel={() => {
+            form.resetFields();
+            setOpenAddModal(false);
+          }}
+          destroyOnClose
+          footer={
+            <Button onClick={() => form.submit()} type="primary">
+              إضافة
+            </Button>
+          }
         >
-          <Form.Item
-            name={'name'}
-            required
-            rules={[
-              {
-                required: true,
-                message: 'الرجاء إدخال إسم المادة',
-              },
-            ]}
+          <Form
+            form={form}
+            onFinish={handleAddSubject}
+            initialValues={{ studiedBy: [] }}
           >
-            <Input placeholder="إسم المادة" />
-          </Form.Item>
+            <Form.Item
+              name={'name'}
+              required
+              rules={[
+                {
+                  required: true,
+                  message: 'الرجاء إدخال إسم المادة',
+                },
+              ]}
+            >
+              <Input placeholder="إسم المادة" />
+            </Form.Item>
 
-          <Form.Item
-            name="studiedBy"
-            required
-            rules={[
-              {
-                required: true,
-                message: 'الرجاء إدخال المستويات',
-              },
-            ]}
-          >
-            <Select
-              placeholder="تدرس للمستويات"
-              allowClear
-              mode="multiple"
-              showSearch
-              value={studiedBy}
-              options={levelsOptions}
-              onDeselect={(_, option) =>
-                form.setFieldValue(
-                  'studiedBy',
-                  studiedBy.filter((item: any) => item.id !== option.value),
-                )
-              }
-              onSelect={(value) =>
-                form.setFieldValue('studiedBy', [
-                  ...studiedBy,
-                  { id: value, value, passable: false },
-                ])
-              }
-              filterOption={(inputValue, option) =>
-                option?.name
-                  ?.toString()
-                  ?.toUpperCase()
-                  .indexOf(inputValue.toUpperCase()) !== -1
-              }
+            <Form.Item
+              name="studiedBy"
+              required
+              rules={[
+                {
+                  required: true,
+                  message: 'الرجاء إدخال المستويات',
+                },
+              ]}
+            >
+              <Select
+                placeholder="تدرس للمستويات"
+                allowClear
+                mode="multiple"
+                showSearch
+                value={studiedBy}
+                options={levelsOptions}
+                onDeselect={(_, option) =>
+                  form.setFieldValue(
+                    'studiedBy',
+                    studiedBy.filter((item: any) => item.id !== option.value),
+                  )
+                }
+                onSelect={(value) =>
+                  form.setFieldValue('studiedBy', [
+                    ...studiedBy,
+                    { id: value, value, passable: false },
+                  ])
+                }
+                filterOption={(inputValue, option) =>
+                  option?.name
+                    ?.toString()
+                    ?.toUpperCase()
+                    .indexOf(inputValue.toUpperCase()) !== -1
+                }
+              />
+            </Form.Item>
+            <Table
+              pagination={false}
+              columns={[
+                {
+                  title: 'المستوى',
+                  render: (_, record) =>
+                    levelsOptions.find((lvl) => lvl.value === record.id)?.label,
+                },
+                {
+                  title: 'تختبر في الأسبوع المغلق',
+                  render: (_, record: any) => (
+                    <Checkbox
+                      defaultChecked={record.passable}
+                      onChange={(e) =>
+                        form.setFieldValue(
+                          'studiedBy',
+                          studiedBy.map((item: any) =>
+                            item.id === record.id
+                              ? { ...item, passable: e.target.checked }
+                              : item,
+                          ),
+                        )
+                      }
+                    ></Checkbox>
+                  ),
+                },
+                {
+                  title: 'مدة الاختبار' + ' (الثلاثي الأول)',
+                  render: (_, record: any) => (
+                    <InputNumber
+                      size="small"
+                      //@ts-ignore
+                      defaultValue={1}
+                      step={0.5}
+                      //@ts-ignore
+                      parser={(value) => {
+                        if (!value) return '';
+                        if (
+                          [
+                            0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                          ].includes(parseFloat(value))
+                        ) {
+                          return value;
+                        }
+                        return (
+                          Math.round(parseFloat(value) * 2) / 2
+                        ).toString();
+                      }}
+                      //@ts-ignore
+                      min={0.5}
+                      //@ts-ignore
+                      max={6}
+                      suffix="ساعة"
+                      onChange={(value) =>
+                        form.setFieldValue(
+                          'studiedBy',
+                          studiedBy.map((item: any) =>
+                            item.id === record.id
+                              ? { ...item, examDuration1: value }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  ),
+                },
+                {
+                  title: 'مدة الاختبار' + ' (الثلاثي الثاني)',
+                  render: (_, record: any) => (
+                    <InputNumber
+                      size="small"
+                      //@ts-ignore
+                      defaultValue={1}
+                      step={0.5}
+                      //@ts-ignore
+                      parser={(value) => {
+                        if (!value) return '';
+                        if (
+                          [
+                            0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                          ].includes(parseFloat(value))
+                        ) {
+                          return value;
+                        }
+                        return (
+                          Math.round(parseFloat(value) * 2) / 2
+                        ).toString();
+                      }}
+                      //@ts-ignore
+                      min={0.5}
+                      //@ts-ignore
+                      max={6}
+                      suffix="ساعة"
+                      onChange={(value) =>
+                        form.setFieldValue(
+                          'studiedBy',
+                          studiedBy.map((item: any) =>
+                            item.id === record.id
+                              ? { ...item, examDuration2: value }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  ),
+                },
+                {
+                  title: 'مدة الاختبار' + ' (الثلاثي الثالث)',
+                  render: (_, record: any) => (
+                    <InputNumber
+                      size="small"
+                      //@ts-ignore
+                      defaultValue={1}
+                      step={0.5}
+                      //@ts-ignore
+                      parser={(value) => {
+                        if (!value) return '';
+                        if (
+                          [
+                            0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
+                          ].includes(parseFloat(value))
+                        ) {
+                          return value;
+                        }
+                        return (
+                          Math.round(parseFloat(value) * 2) / 2
+                        ).toString();
+                      }}
+                      //@ts-ignore
+                      min={0.5}
+                      //@ts-ignore
+                      max={6}
+                      suffix="ساعة"
+                      onChange={(value) =>
+                        form.setFieldValue(
+                          'studiedBy',
+                          studiedBy.map((item: any) =>
+                            item.id === record.id
+                              ? { ...item, examDuration3: value }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  ),
+                },
+              ]}
+              dataSource={studiedBy}
             />
-          </Form.Item>
-          <Table
-            columns={[
-              {
-                title: 'المستوى',
-                render: (_, record) =>
-                  levelsOptions.find((lvl) => lvl.value === record.id)?.label,
-              },
-              {
-                title: 'تختبر في الأسبوع المغلق',
-                render: (_, record: any) => (
-                  <Checkbox
-                    defaultChecked={record.passable}
-                    onChange={(e) =>
-                      form.setFieldValue(
-                        'studiedBy',
-                        studiedBy.map((item: any) =>
-                          item.id === record.id
-                            ? { ...item, passable: e.target.checked }
-                            : item,
-                        ),
-                      )
-                    }
-                  ></Checkbox>
-                ),
-              },
-              {
-                title: 'مدة الاختبار' + ' (الثلاثي الأول)',
-                render: (_, record: any) => (
-                  <InputNumber
-                    size="small"
-                    //@ts-ignore
-                    defaultValue={1}
-                    step={0.5}
-                    //@ts-ignore
-                    parser={(value) => {
-                      if (!value) return '';
-                      if (
-                        [
-                          0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
-                        ].includes(parseFloat(value))
-                      ) {
-                        return value;
-                      }
-                      return (Math.round(parseFloat(value) * 2) / 2).toString();
-                    }}
-                    //@ts-ignore
-                    min={0.5}
-                    //@ts-ignore
-                    max={6}
-                    suffix="ساعة"
-                    onChange={(value) =>
-                      form.setFieldValue(
-                        'studiedBy',
-                        studiedBy.map((item: any) =>
-                          item.id === record.id
-                            ? { ...item, examDuration1: value }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
-                ),
-              },
-              {
-                title: 'مدة الاختبار' + ' (الثلاثي الثاني)',
-                render: (_, record: any) => (
-                  <InputNumber
-                    size="small"
-                    //@ts-ignore
-                    defaultValue={1}
-                    step={0.5}
-                    //@ts-ignore
-                    parser={(value) => {
-                      if (!value) return '';
-                      if (
-                        [
-                          0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
-                        ].includes(parseFloat(value))
-                      ) {
-                        return value;
-                      }
-                      return (Math.round(parseFloat(value) * 2) / 2).toString();
-                    }}
-                    //@ts-ignore
-                    min={0.5}
-                    //@ts-ignore
-                    max={6}
-                    suffix="ساعة"
-                    onChange={(value) =>
-                      form.setFieldValue(
-                        'studiedBy',
-                        studiedBy.map((item: any) =>
-                          item.id === record.id
-                            ? { ...item, examDuration2: value }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
-                ),
-              },
-              {
-                title: 'مدة الاختبار' + ' (الثلاثي الثالث)',
-                render: (_, record: any) => (
-                  <InputNumber
-                    size="small"
-                    //@ts-ignore
-                    defaultValue={1}
-                    step={0.5}
-                    //@ts-ignore
-                    parser={(value) => {
-                      if (!value) return '';
-                      if (
-                        [
-                          0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6,
-                        ].includes(parseFloat(value))
-                      ) {
-                        return value;
-                      }
-                      return (Math.round(parseFloat(value) * 2) / 2).toString();
-                    }}
-                    //@ts-ignore
-                    min={0.5}
-                    //@ts-ignore
-                    max={6}
-                    suffix="ساعة"
-                    onChange={(value) =>
-                      form.setFieldValue(
-                        'studiedBy',
-                        studiedBy.map((item: any) =>
-                          item.id === record.id
-                            ? { ...item, examDuration3: value }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
-                ),
-              },
-            ]}
-            dataSource={studiedBy}
-          />
-          <Form.Item name={'deletable'} hidden initialValue={true} />
-        </Form>
-      </Modal>
+            <Form.Item name={'deletable'} hidden initialValue={true} />
+          </Form>
+        </Modal>
+      )}
       {openEditSubjectModal && (
         <Modal
           width={'65%'}
           className="passable-edit-modal"
           open={openEditSubjectModal}
           title="تحديث المادة"
-          onCancel={() => setOpenEditSubjectModal(false)}
+          onCancel={() => {
+            editForm.resetFields();
+            setOpenEditSubjectModal(false);
+          }}
           destroyOnClose
-          footer={<Button onClick={(e) => form.submit()}> ok</Button>}
+          footer={<Button onClick={(e) => editForm.submit()}> حفظ</Button>}
         >
           <Typography.Title level={5}>
             اسم المادة:
@@ -390,7 +408,7 @@ export const Subjects = () => {
           </Typography.Title>
           <Typography.Text>تدرس ل:</Typography.Text>
           <Form
-            form={form}
+            form={editForm}
             onFinish={handleSubjectChange}
             initialValues={{ studiedBy: subjectToUpdate?.studiedBy }}
           >
@@ -408,9 +426,9 @@ export const Subjects = () => {
                       <Checkbox
                         defaultChecked={record.LevelSubject.passable}
                         onChange={(e) =>
-                          form.setFieldValue(
+                          editForm.setFieldValue(
                             'studiedBy',
-                            studiedBy.map((item: any) =>
+                            studiedByEdit.map((item: any) =>
                               item.id === record.id
                                 ? { ...item, passable: e.target.checked }
                                 : item,
@@ -448,9 +466,9 @@ export const Subjects = () => {
                         max={6}
                         suffix="ساعة"
                         onChange={(value) =>
-                          form.setFieldValue(
+                          editForm.setFieldValue(
                             'studiedBy',
-                            studiedBy.map((item: any) =>
+                            studiedByEdit.map((item: any) =>
                               item.id === record.id
                                 ? { ...item, examDuration1: value }
                                 : item,
@@ -488,9 +506,9 @@ export const Subjects = () => {
                         max={6}
                         suffix="ساعة"
                         onChange={(value) =>
-                          form.setFieldValue(
+                          editForm.setFieldValue(
                             'studiedBy',
-                            studiedBy.map((item: any) =>
+                            studiedByEdit.map((item: any) =>
                               item.id === record.id
                                 ? { ...item, examDuration2: value }
                                 : item,
@@ -528,9 +546,9 @@ export const Subjects = () => {
                         max={6}
                         suffix="ساعة"
                         onChange={(value) =>
-                          form.setFieldValue(
+                          editForm.setFieldValue(
                             'studiedBy',
-                            studiedBy.map((item: any) =>
+                            studiedByEdit.map((item: any) =>
                               item.id === record.id
                                 ? { ...item, examDuration3: value }
                                 : item,
