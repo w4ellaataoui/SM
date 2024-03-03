@@ -9,17 +9,20 @@ import { sequelize } from '../db';
 import { LevelSubject } from './LevelSubject';
 import { Class } from './Class';
 import { Group } from './Group';
+import { Prof } from './Prof';
 interface ExamModel
   extends Model<
     InferAttributes<ExamModel>,
     InferCreationAttributes<ExamModel>
   > {
   id: CreationOptional<number>;
-  date: string;
+  startDate: string;
+  endDate: string;
   duration: number;
   levelSubjectId?: number;
   classId?: number;
   groupId?: number;
+  observerId?: number;
 }
 
 export const Exam = sequelize.define<ExamModel>(
@@ -31,13 +34,20 @@ export const Exam = sequelize.define<ExamModel>(
       primaryKey: true,
     },
 
-    date: {
+    startDate: {
+      type: DataTypes.DATE,
+    },
+    endDate: {
       type: DataTypes.DATE,
     },
     duration: {
       type: DataTypes.FLOAT,
     },
     groupId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    observerId: {
       type: DataTypes.INTEGER,
       allowNull: true,
     },
@@ -55,6 +65,13 @@ Exam.belongsTo(Class, {
   foreignKey: 'classId',
 });
 Exam.belongsTo(Group, {
-  //   foreignKeyConstraint: false,
   foreignKey: 'groupId',
+});
+Exam.belongsTo(Prof, {
+  as: 'observer',
+  foreignKey: 'observerId',
+});
+Prof.hasMany(Exam, {
+  as: 'surveillance',
+  foreignKey: 'observerId',
 });

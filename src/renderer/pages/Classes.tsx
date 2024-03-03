@@ -16,7 +16,7 @@ import { debounce, reversedSort } from '../utils/helpers';
 import Icon from '@ant-design/icons/lib/components/Icon';
 import dayjs from 'dayjs';
 import Title from 'antd/es/typography/Title';
-const Classes = () => {
+export const Classes = () => {
   const [classes, setClasses] = useState<Class[]>([]);
   const [classDetails, setClassDetails] = useState<any>(null);
   const [openClassDetailsModal, setOpenClassDetailsModal] = useState(false);

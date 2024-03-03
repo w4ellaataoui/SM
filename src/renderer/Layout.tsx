@@ -40,7 +40,7 @@ const Layout: React.FC<any> = (props: any) => {
   };
   const items: MenuProps['items'] = [
     {
-      key: 'matieres',
+      key: 'data',
       label: 'معطيات عامة',
       children: [
         {
@@ -72,6 +72,17 @@ const Layout: React.FC<any> = (props: any) => {
           key: 'رزنامة الأسبوع المغلق',
           label: 'رزنامة الأسبوع المغلق',
           onClick: () => navigate('/calendar'),
+        },
+      ],
+    },
+    {
+      key: 'program',
+      label: 'برمجة الأسبوع المغلق',
+      children: [
+        {
+          key: 'حصص المراقبة',
+          label: 'برمجة حصص المراقبة',
+          onClick: () => shouldNavigate('/surveillance'),
         },
       ],
     },

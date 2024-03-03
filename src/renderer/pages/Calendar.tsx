@@ -32,7 +32,7 @@ type SubjectToPass = {
   examDuration2: number;
   examDuration3: number;
 };
-const Calendar = () => {
+export const Calendar = () => {
   const navigate = useNavigate();
   const calendarRef = useRef<any>(null);
   const examsContainer = useRef<any>();
@@ -47,7 +47,6 @@ const Calendar = () => {
   const [selectedLevel, setSelectedLevel] = useState<number>(1);
   const [levels, setLevels] = useState<Level[]>([]);
   //init after fetching stored calendar
-
   const [storedCalendar, setStoredCalendar] = useState<any>();
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
@@ -77,6 +76,8 @@ const Calendar = () => {
       );
     }
   };
+  console.log(storedCalendar);
+
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
     window.electron.ipcRenderer.sendMessage('fetch-levels', {
@@ -113,10 +114,13 @@ const Calendar = () => {
         res.calendar.map((exam: any) => exam.extendedProps.LevelSubjectId),
       );
     });
+  }, []);
+  useEffect(() => {
+    //to make sure items are draggable
     new Draggable(examsContainer.current, {
       itemSelector: '.subject',
     });
-  }, []);
+  }, [levels]);
   useEffect(() => {
     if (selectedLevel !== undefined)
       window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level', {

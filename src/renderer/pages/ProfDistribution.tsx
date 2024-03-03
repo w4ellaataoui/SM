@@ -5,7 +5,7 @@ import { Key, useEffect, useState } from 'react';
 import { Class, Level, Professor, Subject } from '../utils/types';
 import { reversedSort } from '../utils/helpers';
 
-const ProfDistribution = () => {
+export const ProfDistribution = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
   });

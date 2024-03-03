@@ -27,6 +27,7 @@ import './controller/Classes';
 import './controller/Profs';
 import './controller/Groups';
 import './controller/Exams';
+import './controller/Surveillance';
 
 class AppUpdater {
   constructor() {

@@ -15,7 +15,7 @@ import { comissionsList, tunisiaGovernorates } from '../utils/constants';
 import dayjs from 'dayjs';
 import { EditOutlined } from '@ant-design/icons';
 
-const Home = () => {
+export const Home = () => {
   const [openSchoolModal, setOpenSchoolModal] = useState(false);
   const [comission, setComission] = useState('');
 

@@ -8,3 +8,4 @@ export * from './SubjectProf';
 export * from './Teaches';
 export * from './Group';
 export * from './Exam';
+export * from './Backup';

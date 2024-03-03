@@ -72,7 +72,8 @@ export const generateExams = async (calendar: any) => {
             if (!classData.divided)
               exams.push({
                 levelSubjectId,
-                date: examToPlan.start,
+                startDate: examToPlan.start,
+                endDate: examToPlan.end,
                 duration: dayjs(examToPlan.end).diff(
                   dayjs(examToPlan.start),
                   'minutes',
@@ -83,7 +84,8 @@ export const generateExams = async (calendar: any) => {
               classData.groups.forEach((group) =>
                 exams.push({
                   levelSubjectId,
-                  date: examToPlan.start,
+                  startDate: examToPlan.start,
+                  endDate: examToPlan.end,
                   duration: dayjs(examToPlan.end).diff(
                     dayjs(examToPlan.start),
                     'minutes',
