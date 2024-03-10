@@ -2,7 +2,7 @@ import { Button, Flex, InputNumber, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 
 export const Surveillance = () => {
-  const [backupPercentage, setBackupPercentage] = useState<number | null>();
+  const [backupPercentage, setBackupPercentage] = useState<number | null>(40);
   const handleBackupPercentageChange = () => {
     if (backupPercentage) {
       setBackupPercentage(backupPercentage);

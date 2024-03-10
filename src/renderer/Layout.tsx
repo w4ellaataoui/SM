@@ -136,7 +136,10 @@ const Layout: React.FC<any> = (props: any) => {
         },
       }}
     >
-      <App message={{ rtl: true }} notification={{ rtl: true, maxCount: 1 }}>
+      <App
+        message={{ rtl: true }}
+        notification={{ rtl: true, maxCount: 1, placement: 'topLeft' }}
+      >
         <AntLayout>
           <Header style={{ display: 'flex', alignItems: 'center' }}>
             <Menu

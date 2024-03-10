@@ -3,12 +3,13 @@ import { Backup, BackupModel, Exam } from '../models';
 import sequelize from 'sequelize';
 import { store } from '../store';
 import { mainWindow } from '../main';
+import dayjs from 'dayjs';
 
 ipcMain.on('generate-backups', async function (event, query) {
   const storedbackupPercentage = store.get('backupPercentage');
   let backupsToCreate: any[] = [];
   if (storedbackupPercentage) {
-    //delete all backups rows and continue logic
+    await Backup.destroy({ where: {} });
   }
   try {
     const data = await Exam.findAll({
@@ -40,11 +41,21 @@ ipcMain.on('generate-backups', async function (event, query) {
     });
     const options: MessageBoxOptions = {
       type: 'question',
-      buttons: ['Yes', 'No'],
+      buttons: ['موافق', 'رجوع'],
       defaultId: 0,
-      title: 'Confirm',
-      message: 'Are you sure you want to proceed?',
-      detail: 'This action cannot be undone.',
+      title: 'تأكيد',
+      message: 'التثبت من البيانات',
+      detail: `الرجاء التثبت من عدد حصص المراقبة التي سيتم اضافتها:\n
+          ${data
+            .map(
+              (
+                sessionGroup: any,
+              ) => `${dayjs(sessionGroup.startDate).format('يوم MM/DD الساعة: hh:mm')} : ${sessionGroup.toJSON().examCount} حصص \u2190 حصص الاحتياط : ${Math.floor((sessionGroup.toJSON().examCount * query.backupPercentage) / 100)}     
+      
+          `,
+            )
+            .join('')}
+      `,
     };
 
     dialog.showMessageBox(mainWindow!, options).then(async (response) => {
