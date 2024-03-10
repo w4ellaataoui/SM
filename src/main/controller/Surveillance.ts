@@ -1,10 +1,12 @@
-import { ipcMain } from 'electron';
-import { Exam } from '../models';
+import { MessageBoxOptions, dialog, ipcMain } from 'electron';
+import { Backup, BackupModel, Exam } from '../models';
 import sequelize from 'sequelize';
 import { store } from '../store';
+import { mainWindow } from '../main';
 
 ipcMain.on('generate-backups', async function (event, query) {
   const storedbackupPercentage = store.get('backupPercentage');
+  let backupsToCreate: any[] = [];
   if (storedbackupPercentage) {
     //delete all backups rows and continue logic
   }
@@ -17,14 +19,44 @@ ipcMain.on('generate-backups', async function (event, query) {
         [sequelize.fn('COUNT', sequelize.col('id')), 'examCount'], // Count the number of exams in each group
       ],
       group: 'startDate',
-
-      //   raw: true,
       nest: true,
       order: [['startDate', 'ASC']],
     });
     store.set('backupPercentage', query.backupPercentage);
-    event.sender.send('generated-backups', {
-      data: JSON.parse(JSON.stringify(data, null, 2)),
+    data.forEach((sessionGroup: any) => {
+      backupsToCreate.push(
+        ...Array(
+          Math.floor(
+            (sessionGroup.toJSON().examCount * query.backupPercentage) / 100,
+          ),
+        ).fill({
+          startDate: sessionGroup.startDate,
+          endDate: sessionGroup.endDate,
+        }),
+
+        //show confirm dialog from ipc (from backend) if possible else from front
+        //and display the total session => total backup to be created for that session
+      );
+    });
+    const options: MessageBoxOptions = {
+      type: 'question',
+      buttons: ['Yes', 'No'],
+      defaultId: 0,
+      title: 'Confirm',
+      message: 'Are you sure you want to proceed?',
+      detail: 'This action cannot be undone.',
+    };
+
+    dialog.showMessageBox(mainWindow!, options).then(async (response) => {
+      if (response.response === 0) {
+        const created = await Backup.bulkCreate(backupsToCreate);
+        event.sender.send('generated-backups', {
+          status: true,
+        });
+      } else {
+        // User clicked No or closed the dialog
+        return;
+      }
     });
   } catch (error) {
     event.sender.send('generated-backups', { error: 'لقد حدث خطأ!' });

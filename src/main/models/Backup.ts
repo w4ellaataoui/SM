@@ -7,7 +7,7 @@ import {
 } from 'sequelize';
 import { sequelize } from '../db';
 import { Prof } from './Prof';
-interface BackupModel
+export interface BackupModel
   extends Model<
     InferAttributes<BackupModel>,
     InferCreationAttributes<BackupModel>

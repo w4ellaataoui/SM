@@ -1,13 +1,13 @@
-import { Flex, InputNumber, Typography } from 'antd';
+import { Button, Flex, InputNumber, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 
 export const Surveillance = () => {
-  const [backupPercentage, setBackupPercentage] = useState<number>();
-  const handleBackupPercentageChange = (value: number | null) => {
-    if (value) {
-      setBackupPercentage(value);
+  const [backupPercentage, setBackupPercentage] = useState<number | null>();
+  const handleBackupPercentageChange = () => {
+    if (backupPercentage) {
+      setBackupPercentage(backupPercentage);
       window.electron.ipcRenderer.sendMessage('generate-backups', {
-        backupPercentage: value,
+        backupPercentage: backupPercentage,
       });
     }
   };
@@ -23,12 +23,15 @@ export const Surveillance = () => {
           <Typography.Text>نسبة الإحتياط:</Typography.Text>
           <InputNumber
             value={backupPercentage}
-            onChange={handleBackupPercentageChange}
+            onChange={(val) => setBackupPercentage(val)}
             min={10}
             max={80}
             precision={0}
             suffix="%"
           />
+          <Button onClick={() => handleBackupPercentageChange()} type="primary">
+            ok
+          </Button>
         </Flex>
       </Flex>
     </div>
