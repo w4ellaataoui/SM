@@ -18,6 +18,8 @@ interface ProfModel
   specialityId?: number | null;
   recruitmentDate: string;
   observation?: string;
+  surveillance?: [];
+  backups?: [];
 }
 
 export const Prof = sequelize.define<ProfModel>(

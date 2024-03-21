@@ -4,6 +4,8 @@ import { Class, ClassModel, Exam, GroupModel } from '../models';
 import dayjs from 'dayjs';
 ipcMain.on('generate-exams', async function (event, query) {
   try {
+    //todo show dialog if there are assigned exams /backups to inform the user
+    //that all programming will be lost
     store.set('calendar', query.calendar);
     store.set('trimester', query.trimester);
 

@@ -1,2 +1,48 @@
 .surveillance-wrapper {
+  .prof-select {
+    min-width: 150px;
+  }
+  .sessions-wrapper {
+    .date {
+      display: inline-block;
+      font-weight: 700;
+      color: blueviolet;
+      margin-block: 10px;
+    }
+
+    .sessions-group {
+      border-inline-end: 1px solid #eaeaea;
+      max-height: 270px;
+      overflow-y: auto;
+      &::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background-color: #f1f1f1;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: #8888889e;
+      }
+
+      .session {
+        padding: 3px 5px;
+        cursor: pointer;
+        .name {
+          white-space: break-spaces;
+          font-weight: 400;
+          font-size: 12px;
+          color: inherit;
+          .class {
+            text-align: right;
+            direction: ltr;
+          }
+        }
+        &:hover {
+          filter: brightness(110%);
+        }
+      }
+    }
+  }
 }

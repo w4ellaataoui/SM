@@ -1,73 +1,127 @@
 import { MessageBoxOptions, dialog, ipcMain } from 'electron';
-import { Backup, BackupModel, Exam } from '../models';
+import {
+  Backup,
+  Class,
+  Exam,
+  Group,
+  LevelSubject,
+  Prof,
+  Subject,
+} from '../models';
 import sequelize from 'sequelize';
 import { store } from '../store';
 import { mainWindow } from '../main';
+import dayjs from 'dayjs';
+import { Op } from 'sequelize';
 
 ipcMain.on('generate-backups', async function (event, query) {
   const storedbackupPercentage = store.get('backupPercentage');
   let backupsToCreate: any[] = [];
-  if (storedbackupPercentage) {
-    //delete all backups rows and continue logic
-  }
+  const createBackups = async () => {
+    try {
+      await Backup.destroy({
+        where: {},
+      });
+      const data = await Exam.findAll({
+        attributes: [
+          'id',
+          'startDate',
+          'endDate',
+          [sequelize.fn('COUNT', sequelize.col('id')), 'examCount'], // Count the number of exams in each group
+        ],
+        group: 'startDate',
+        nest: true,
+        order: [['startDate', 'ASC']],
+      });
+      data.forEach((sessionGroup: any) => {
+        backupsToCreate.push(
+          ...Array(
+            Math.floor(
+              (sessionGroup.toJSON().examCount * query.backupPercentage) / 100,
+            ),
+          ).fill({
+            startDate: sessionGroup.startDate,
+            endDate: sessionGroup.endDate,
+          }),
+        );
+      });
+      const options: MessageBoxOptions = {
+        type: 'question',
+        buttons: ['موافق', 'رجوع'],
+        defaultId: 0,
+        title: 'تأكيد',
+        message: 'التثبت من البيانات',
+        detail: `الرجاء التثبت من عدد حصص المراقبة التي سيتم اضافتها:\n
+            ${data
+              .map(
+                (sessionGroup: any) => `${dayjs(sessionGroup.startDate).format(
+                  'يوم MM/DD الساعة: hh:mm',
+                )} : ${
+                  sessionGroup.toJSON().examCount
+                } حصص \u2190 حصص الاحتياط : ${Math.floor(
+                  (sessionGroup.toJSON().examCount * query.backupPercentage) /
+                    100,
+                )}     
+        
+            `,
+              )
+              .join('')}
+        `,
+      };
+
+      dialog.showMessageBox(mainWindow!, options).then(async (response) => {
+        if (response.response === 0) {
+          const created = await Backup.bulkCreate(backupsToCreate);
+          store.set('backupPercentage', query.backupPercentage);
+          event.sender.send('generated-backups', {
+            status: true,
+          });
+        } else {
+          // User clicked No or closed the dialog
+          return;
+        }
+      });
+    } catch (error) {
+      throw new Error();
+    }
+  };
   try {
-    const data = await Exam.findAll({
-      attributes: [
-        'id',
-        'startDate',
-        'endDate',
-        [sequelize.fn('COUNT', sequelize.col('id')), 'examCount'], // Count the number of exams in each group
-      ],
-      group: 'startDate',
-      nest: true,
-      order: [['startDate', 'ASC']],
+    const assignedBackups: any = await Backup.findAll({
+      //@ts-ignore
+      where: {
+        profId: {
+          [Op.not]: null,
+        },
+      },
     });
-    store.set('backupPercentage', query.backupPercentage);
-    data.forEach((sessionGroup: any) => {
-      backupsToCreate.push(
-        ...Array(
-          Math.floor(
-            (sessionGroup.toJSON().examCount * query.backupPercentage) / 100,
-          ),
-        ).fill({
-          startDate: sessionGroup.startDate,
-          endDate: sessionGroup.endDate,
-        }),
-
-        //show confirm dialog from ipc (from backend) if possible else from front
-        //and display the total session => total backup to be created for that session
-      );
-    });
-    const options: MessageBoxOptions = {
-      type: 'question',
-      buttons: ['Yes', 'No'],
-      defaultId: 0,
-      title: 'Confirm',
-      message: 'Are you sure you want to proceed?',
-      detail: 'This action cannot be undone.',
-    };
-
-    dialog.showMessageBox(mainWindow!, options).then(async (response) => {
-      if (response.response === 0) {
-        const created = await Backup.bulkCreate(backupsToCreate);
-        event.sender.send('generated-backups', {
-          status: true,
-        });
-      } else {
-        // User clicked No or closed the dialog
-        return;
+    if (storedbackupPercentage && !!assignedBackups.length) {
+      //delete all backups rows and continue logic
+      const res = await dialog.showMessageBox(mainWindow!, {
+        type: 'question',
+        buttons: ['نعم ', 'لا'],
+        defaultId: 0,
+        title: 'إحذر!',
+        message: 'هل أنت متأكد؟',
+        detail:
+          ' إن قررت المواصلة ستفقد برمجة حصص المراقبة الموجودة! إذا لا ترغب في هذا، يمكنك إضافة حصص مراقبة يدوياً عبر الواجهة',
+      });
+      if (res.response === 0) {
+        await createBackups();
       }
-    });
+    } else {
+      await createBackups();
+    }
   } catch (error) {
     event.sender.send('generated-backups', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });
-ipcMain.on('fetch-possible-exams', async function (event, query) {
+ipcMain.on('fetch-possible-sessions', async function (event, query) {
+  if (!query.profId) return;
   try {
+    //get all exams
     const exams = await Exam.findAll({
       attributes: [
-        [sequelize.literal('DATE(startDate)'), 'startDate'], // Group by startDate
         'id',
         'startDate',
         'endDate',
@@ -78,23 +132,110 @@ ipcMain.on('fetch-possible-exams', async function (event, query) {
         'observerId',
       ],
       raw: true, // Return raw data instead of Sequelize instances
-      order: [[sequelize.literal('DATE(startDate)'), 'ASC']], // Optionally, order the results by startDate
+      nest: true,
+      //@ts-ignore
+      where: {
+        observerId: null,
+      },
+      include: [
+        { model: Class },
+        {
+          model: Group,
+        },
+        {
+          model: LevelSubject,
+          include: [{ model: Subject }],
+        },
+      ],
     });
+    //get all backups
+    const backups = await Backup.findAll({
+      raw: true, // Return raw data instead of Sequelize instances
+      nest: true,
+      //@ts-ignore
+      where: {
+        profId: null,
+      },
+    });
+    const prof = await Prof.findByPk(query.profId, {
+      rejectOnEmpty: true,
+      nest: true,
+      include: [
+        {
+          association: 'surveillance',
+          attributes: ['startDate', 'endDate'],
+        },
+        {
+          association: 'backups',
+          attributes: ['startDate', 'endDate'],
+        },
+      ],
+    });
+    const allSessions = [...exams, ...backups];
+    const profsAssignedSessions = [
+      ...(prof.get('surveillance') as []),
+      ...(prof.get('backups') as []),
+    ].map((session: any) => session.toJSON());
 
-    // Grouping exams by startDate
-    const groupedExams = exams.reduce((acc: any, exam) => {
-      const startDate = exam.startDate;
-      if (!acc[startDate]) {
-        acc[startDate] = [];
+    const assignableSessions = getProfAssignableSessions(
+      allSessions,
+      profsAssignedSessions,
+    );
+
+    const cleanedAssignableSessions = assignableSessions.map((session: any) => {
+      if (session.Group?.id === null) {
+        delete session.Group;
       }
-      acc[startDate].push(exam);
-      return acc;
-    }, {});
-
-    console.log(groupedExams);
-    return groupedExams;
+      if (!session.levelSubjectId) session['isBackup'] = true;
+      return session;
+    });
+    // Grouping exams by startDate
+    const groupedSessions = cleanedAssignableSessions.reduce(
+      (acc: any, session: any) => {
+        const startDate = dayjs(session.startDate).format('DD/MM');
+        if (!acc[startDate]) {
+          acc[startDate] = [];
+        }
+        acc[startDate].push(session);
+        return acc;
+      },
+      {},
+    );
+    event.sender.send('fetched-possible-sessions', {
+      data: groupedSessions,
+    });
   } catch (error) {
     console.error('Error:', error);
-    throw error;
+    event.sender.send('fetched-possible-sessions', { error: 'لقد حدث خطأ!' });
   }
 });
+const getProfAssignableSessions = (
+  allSessions: Array<any>,
+  assignedSessions: Array<any>,
+) => {
+  const filteredSessions = allSessions.filter(
+    (session) =>
+      assignedSessions.every(
+        (as) =>
+          dayjs(session.endDate).isBefore(dayjs(as.startDate)) ||
+          dayjs(as.endDate).isBefore(dayjs(session.endDate)),
+      ),
+    //filter out duplicate backups
+  );
+  return filteredSessions.reduce((acc, curr) => {
+    const isDuplicate = acc.some(
+      (session: any) =>
+        !session.levelSubjectId &&
+        session.startDate === curr.startDate &&
+        session.endDate === curr.endDate,
+    );
+    if (!isDuplicate) {
+      acc.push(curr);
+    }
+    return acc;
+  }, []);
+};
+//add fetch-profs-surveillance
+// return profs exams and backups as an array : used to load his calendar in the front
+// with correct colors, and on calendar change we update this array to filter
+//displayed sessoion based on prof's availability
