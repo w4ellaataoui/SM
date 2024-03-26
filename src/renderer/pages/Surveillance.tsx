@@ -1,4 +1,6 @@
+import FullCalendar from '@fullcalendar/react';
 import {
+  Alert,
   Button,
   Col,
   Divider,
@@ -11,19 +13,52 @@ import {
   notification,
 } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import arLocale from '@fullcalendar/core/locales/ar-tn';
+import timeGridPlugin from '@fullcalendar/timegrid';
 
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
   });
+  const calendarRef = useRef<any>(null);
+  const [profsAssignedSessions, setProfsAssignedSessions] = useState<any[]>([]);
+  const examsRange = window.electron.store.get('exams-range');
+  const calendar = window.electron.store.get('calendar');
   const [reset, setReset] = useState(false);
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
   const [profs, setProfs] = useState([]);
+  const storedBackupPercentage = window.electron.store.get('backupPercentage');
   const [backupPercentage, setBackupPercentage] = useState<number | null>(
-    window.electron.store.get('backupPercentage'),
+    storedBackupPercentage,
   );
+  const handleAssignSession = (session: any) => {
+    setProfsAssignedSessions((prev) => [
+      ...prev,
+      {
+        backgroundColor: session.isBackup ? '#389e0d' : '#531dab',
+        //textColor
+        title: `${
+          session.levelSubjectId
+            ? `${session.LevelSubject.Subject.name}\n(${
+                session.Group ? session.Group.name : session.Class.name
+              })`
+            : 'إحتياط'
+        } `,
+        start: dayjs(session.startDate).toISOString(),
+        end: dayjs(session.endDate).toISOString(),
+        //added to use the same filter func as controller:
+        startDate: dayjs(session.startDate).toISOString(),
+        endDate: dayjs(session.endDate).toISOString(),
+      },
+    ]);
+    window.electron.ipcRenderer.sendMessage('assign-session', {
+      profId: selectedProf,
+      sessionId: session.id,
+      isBackup: session.isBackup,
+    });
+  };
   const handleBackupPercentageChange = () => {
     if (backupPercentage) {
       setBackupPercentage(backupPercentage);
@@ -32,6 +67,19 @@ export const Surveillance = () => {
       });
     }
   };
+  const getAssignableSessions = (
+    allSessions: Array<any>,
+    assignedSessions: Array<any>,
+  ) => {
+    const filteredSessions = allSessions.filter((session) =>
+      assignedSessions.every(
+        (as) =>
+          dayjs(session.endDate).isBefore(dayjs(as.startDate)) ||
+          dayjs(as.endDate).isBefore(dayjs(session.endDate)),
+      ),
+    );
+    return filteredSessions;
+  };
   useEffect(() => {
     window.electron.ipcRenderer.on('generated-backups', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -39,7 +87,25 @@ export const Surveillance = () => {
       setReset(true);
     });
     window.electron.ipcRenderer.on('fetched-possible-sessions', (res: any) => {
-      setAssignableSessions(res.data);
+      setAssignableSessions(res.possibleSessions);
+      setProfsAssignedSessions(
+        res.profsAssignedSessions.map((session: any) => ({
+          backgroundColor: session.isBackup ? '#389e0d' : '#531dab',
+          //textColor
+          title: `${
+            session.levelSubjectId
+              ? `${session.LevelSubject.Subject.name}\n(${
+                  session.Group ? session.Group.name : session.Class.name
+                })`
+              : 'إحتياط'
+          } `,
+          start: dayjs(session.startDate).toISOString(),
+          end: dayjs(session.endDate).toISOString(),
+          //added to use the same filter func as controller:
+          startDate: dayjs(session.startDate).toISOString(),
+          endDate: dayjs(session.endDate).toISOString(),
+        })),
+      );
       console.log(res);
     });
     window.electron.ipcRenderer.on('fetched-profs', (res: any) => {
@@ -69,15 +135,15 @@ export const Surveillance = () => {
           profId: selectedProf,
         });
       }
-      //todo probably we also reset calendar when backups change beware too much rerenders
     }
   }, [reset]);
-  return (
+  return !!calendar?.length ? (
     <div className="surveillance-wrapper">
       <Flex>
         <Flex align="center" gap={10}>
           <Typography.Text strong>نسبة الإحتياط:</Typography.Text>
           <InputNumber
+            size="small"
             defaultValue={50}
             value={backupPercentage}
             onChange={(val) => setBackupPercentage(val)}
@@ -86,13 +152,17 @@ export const Surveillance = () => {
             precision={0}
             suffix="%"
           />
-          <Button onClick={() => handleBackupPercentageChange()} type="primary">
+          <Button
+            size="small"
+            onClick={() => handleBackupPercentageChange()}
+            type="primary"
+          >
             حفظ
           </Button>
         </Flex>
       </Flex>
       <Divider />
-      {backupPercentage && (
+      {storedBackupPercentage && (
         <>
           <Flex align="center" gap={20}>
             <Typography.Text strong>الأستاذ:</Typography.Text>
@@ -109,47 +179,93 @@ export const Surveillance = () => {
           >
             الحصص المتاحة:
           </Typography.Text>
-          <Row gutter={10} className="sessions-wrapper">
+          <Row gutter={10} wrap={false} className="sessions-wrapper">
             {Object.entries<[]>(assignableSessions).map(([date, sessions]) => (
               <Col lg={3}>
                 <Typography.Text className="date" key={date}>
                   {dayjs(date).format('DD/MM')}
                 </Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
-                  {sessions.map((session: any) => (
-                    <Tag
-                      key={session.id}
-                      color={session.levelSubjectId ? 'purple' : 'green'}
-                      className="session"
-                    >
-                      <Typography.Text className="name">
-                        {`${
-                          session.levelSubjectId
-                            ? `${session.LevelSubject.Subject.name}`
-                            : 'إحتياط'
-                        }`}
-                        {session.levelSubjectId && (
-                          <div className="class">
-                            {` (${
-                              session.LevelSubject.Group
-                                ? session.Group.name
-                                : session.Class.name
-                            })`}
-                          </div>
-                        )}
-                      </Typography.Text>
-                      <Flex>
-                        {`${dayjs(session.startDate).format('HH:mm')}`}
-                        {` إلى ${dayjs(session.endDate).format('HH:mm')}`}
-                      </Flex>
-                    </Tag>
-                  ))}
+                  {/*//? calling this to update the sessions list without having re-fetch data  */}
+                  {getAssignableSessions(sessions, profsAssignedSessions).map(
+                    (session: any) => (
+                      <Tag
+                        key={session.id}
+                        color={session.levelSubjectId ? 'purple' : 'green'}
+                        className="session"
+                        onClick={() => handleAssignSession(session)}
+                      >
+                        <Typography.Text className="name">
+                          {`${
+                            session.levelSubjectId
+                              ? `${session.LevelSubject.Subject.name}`
+                              : 'إحتياط'
+                          }`}
+                          {session.levelSubjectId && (
+                            <div className="class">
+                              {` (${
+                                session.Group
+                                  ? session.Group.name
+                                  : session.Class.name
+                              })`}
+                            </div>
+                          )}
+                        </Typography.Text>
+                        <Flex>
+                          {`${dayjs(session.startDate).format('HH:mm')}`}
+                          {` إلى ${dayjs(session.endDate).format('HH:mm')}`}
+                        </Flex>
+                      </Tag>
+                    ),
+                  )}
                 </Flex>
               </Col>
             ))}
           </Row>
+          {/* calendar */}
+          <FullCalendar
+            ref={calendarRef}
+            height={400}
+            events={profsAssignedSessions}
+            timeZone="UTC"
+            direction="rtl"
+            titleFormat={{ month: '2-digit', day: '2-digit' }}
+            headerToolbar={{
+              left: 'prev,next',
+              center: 'title',
+              right: '',
+            }}
+            locale="ar-tn"
+            validRange={{
+              start: dayjs(examsRange[0]).endOf('day').toISOString(),
+              end: dayjs(examsRange[1]).endOf('day').toISOString(),
+            }}
+            locales={[arLocale]}
+            plugins={[timeGridPlugin]}
+            slotLabelFormat={{
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: false,
+            }}
+            eventTimeFormat={{
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: false,
+            }}
+            slotMinTime={'08:00:00'}
+            slotMaxTime={'18:30:00'}
+            slotDuration={'00:10:00'}
+            initialView="timeGridWeek"
+            allDaySlot={false}
+          />
         </>
       )}
     </div>
+  ) : (
+    <Alert
+      showIcon
+      type="warning"
+      message="الرجاء برمجة رزنامة الاسبوع المغلق أولاً"
+    />
   );
 };

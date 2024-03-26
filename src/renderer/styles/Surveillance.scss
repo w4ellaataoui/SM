@@ -3,6 +3,7 @@
     min-width: 150px;
   }
   .sessions-wrapper {
+    overflow-x: auto;
     .date {
       display: inline-block;
       font-weight: 700;
@@ -16,14 +17,6 @@
       overflow-y: auto;
       &::-webkit-scrollbar {
         width: 4px;
-      }
-
-      &::-webkit-scrollbar-track {
-        background-color: #f1f1f1;
-      }
-
-      &::-webkit-scrollbar-thumb {
-        background-color: #8888889e;
       }
 
       .session {
@@ -43,6 +36,28 @@
           filter: brightness(110%);
         }
       }
+    }
+  }
+  .ant-divider-horizontal {
+    margin: 10px 0;
+  }
+
+  .fc-media-screen {
+    margin-top: 20px;
+    .fc-v-event {
+      .fc-event-title {
+        white-space: break-spaces;
+        direction: ltr;
+      }
+    }
+  }
+  * {
+    &::-webkit-scrollbar-track {
+      background-color: #f1f1f1;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #8888889e;
     }
   }
 }
