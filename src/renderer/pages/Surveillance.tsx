@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
 import timeGridPlugin from '@fullcalendar/timegrid';
+import { calculateSumOfDurations } from '../utils/helpers';
 
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
@@ -26,6 +27,7 @@ export const Surveillance = () => {
   const examsRange = window.electron.store.get('exams-range');
   const calendar = window.electron.store.get('calendar');
   const [reset, setReset] = useState(false);
+  const [totalHours, setTotalHours] = useState(0);
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
   const [profs, setProfs] = useState([]);
@@ -53,6 +55,14 @@ export const Surveillance = () => {
         endDate: dayjs(session.endDate).toISOString(),
       },
     ]);
+    setTotalHours(
+      (prev) =>
+        (prev += dayjs(session.endDate).diff(
+          dayjs(session.startDate),
+          'hour',
+          true,
+        )),
+    );
     window.electron.ipcRenderer.sendMessage('assign-session', {
       profId: selectedProf,
       sessionId: session.id,
@@ -81,6 +91,10 @@ export const Surveillance = () => {
     return filteredSessions;
   };
   useEffect(() => {
+    window.electron.ipcRenderer.on('assigned-session', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+    });
+
     window.electron.ipcRenderer.on('generated-backups', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       notification.success({ message: 'لقد تمت صناعة حصص الاحتياط بنجاح' });
@@ -105,6 +119,14 @@ export const Surveillance = () => {
           startDate: dayjs(session.startDate).toISOString(),
           endDate: dayjs(session.endDate).toISOString(),
         })),
+      );
+      setTotalHours(
+        calculateSumOfDurations(
+          res.profsAssignedSessions.map((session: any) => ({
+            startDate: session.startDate,
+            endDate: session.endDate,
+          })),
+        ),
       );
       console.log(res);
     });
@@ -172,6 +194,8 @@ export const Surveillance = () => {
               value={selectedProf}
               options={profs}
             />
+            <Typography.Text strong> عدد الساعات:</Typography.Text>
+            <Typography.Text type="secondary">{totalHours}</Typography.Text>
           </Flex>
           <Typography.Text
             style={{ display: 'block', marginTop: '10px' }}

@@ -251,7 +251,24 @@ const getProfAssignableSessions = (
   //   return acc;
   // }, []);
 };
-//add fetch-profs-surveillance
-// return profs exams and backups as an array : used to load his calendar in the front
-// with correct colors, and on calendar change we update this array to filter
-//displayed sessoion based on prof's availability
+ipcMain.on('assign-session', async function (event, query) {
+  try {
+    if (query.isBackup) {
+      const backupToUpdate = await Backup.findByPk(query.sessionId, {
+        rejectOnEmpty: true,
+      });
+      backupToUpdate.set('profId', query.profId);
+      await backupToUpdate.save();
+    } else {
+      const examToUpdate = await Exam.findByPk(query.sessionId, {
+        rejectOnEmpty: true,
+      });
+      examToUpdate.set('observerId', query.profId);
+      await examToUpdate.save();
+      event.sender.send('assigned-session', { success: true });
+    }
+  } catch (error) {
+    console.log(error);
+    event.sender.send('assigned-session', { error: 'لقد حدث خطأ!' });
+  }
+});

@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { Class } from './types';
 
 export function arraysHaveSameValues(arr1: Array<any>, arr2: Array<any>) {
@@ -29,3 +30,21 @@ export const reversedSort = (first: Class, second: Class) => {
   const reversedSecond = second.name.split('').reverse().join('');
   return reversedFirst.localeCompare(reversedSecond);
 };
+
+export function calculateSumOfDurations(
+  events: {
+    startDate: string;
+    endDate: string;
+  }[],
+) {
+  let totalDuration: number = 0;
+
+  events.forEach((event) => {
+    const startDate = dayjs(event.startDate);
+    const endDate = dayjs(event.endDate);
+    const duration = endDate.diff(startDate, 'hour', true); // Calculate duration in hours
+    totalDuration += duration;
+  });
+
+  return totalDuration;
+}
