@@ -50,6 +50,8 @@ export const Surveillance = () => {
         } `,
         start: dayjs(session.startDate).toISOString(),
         end: dayjs(session.endDate).toISOString(),
+        sessionId: session.id,
+        isBackup: !!session.isBackup,
         //added to use the same filter func as controller:
         startDate: dayjs(session.startDate).toISOString(),
         endDate: dayjs(session.endDate).toISOString(),
@@ -90,11 +92,32 @@ export const Surveillance = () => {
     );
     return filteredSessions;
   };
+  const handleRemoveSession = (e: any) => {
+    window.electron.ipcRenderer.sendMessage('unassign-session', {
+      sessionId: e.event._def.extendedProps.sessionId,
+      isBackup: e.event._def.extendedProps.isBackup,
+      startDate: e.event._def.extendedProps.startDate,
+      endDate: e.event._def.extendedProps.endDate,
+    });
+  };
   useEffect(() => {
     window.electron.ipcRenderer.on('assigned-session', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
     });
-
+    window.electron.ipcRenderer.on('unassigned-session', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      setProfsAssignedSessions((prev) =>
+        prev.filter(
+          (session) =>
+            session.sessionId !== res.sessionId &&
+            session.isBackup === res.isBackup,
+        ),
+      );
+      setTotalHours(
+        (prev) =>
+          (prev -= dayjs(res.endDate).diff(dayjs(res.startDate), 'hour', true)),
+      );
+    });
     window.electron.ipcRenderer.on('generated-backups', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       notification.success({ message: 'لقد تمت صناعة حصص الاحتياط بنجاح' });
@@ -115,6 +138,8 @@ export const Surveillance = () => {
           } `,
           start: dayjs(session.startDate).toISOString(),
           end: dayjs(session.endDate).toISOString(),
+          sessionId: session.id,
+          isBackup: !!session.isBackup,
           //added to use the same filter func as controller:
           startDate: dayjs(session.startDate).toISOString(),
           endDate: dayjs(session.endDate).toISOString(),
@@ -128,7 +153,6 @@ export const Surveillance = () => {
           })),
         ),
       );
-      console.log(res);
     });
     window.electron.ipcRenderer.on('fetched-profs', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -250,6 +274,7 @@ export const Surveillance = () => {
           <FullCalendar
             ref={calendarRef}
             height={400}
+            eventClick={handleRemoveSession}
             events={profsAssignedSessions}
             timeZone="UTC"
             direction="rtl"

@@ -165,7 +165,7 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
       include: [
         {
           association: 'surveillance',
-          attributes: ['startDate', 'endDate', 'levelSubjectId'],
+          attributes: ['startDate', 'endDate', 'levelSubjectId', 'id'],
           include: [
             { model: Class },
             {
@@ -179,7 +179,7 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
         },
         {
           association: 'backups',
-          attributes: ['startDate', 'endDate'],
+          attributes: ['startDate', 'endDate', 'id'],
         },
       ],
     });
@@ -267,6 +267,35 @@ ipcMain.on('assign-session', async function (event, query) {
       await examToUpdate.save();
       event.sender.send('assigned-session', { success: true });
     }
+  } catch (error) {
+    console.log(error);
+    event.sender.send('assigned-session', { error: 'لقد حدث خطأ!' });
+  }
+});
+ipcMain.on('unassign-session', async function (event, query) {
+  console.log('hii', query);
+  try {
+    if (query.isBackup) {
+      const backupToUpdate = await Backup.findByPk(query.sessionId, {
+        rejectOnEmpty: true,
+      });
+      //@ts-ignore
+      backupToUpdate.set('profId', null);
+      await backupToUpdate.save();
+    } else {
+      const examToUpdate = await Exam.findByPk(query.sessionId, {
+        rejectOnEmpty: true,
+      });
+      //@ts-ignore
+      examToUpdate.set('observerId', null);
+      await examToUpdate.save();
+    }
+    event.sender.send('unassigned-session', {
+      sessionId: query.sessionId,
+      startDate: query.startDate,
+      endDate: query.endDate,
+      isBackup: query.isBackup,
+    });
   } catch (error) {
     console.log(error);
     event.sender.send('assigned-session', { error: 'لقد حدث خطأ!' });

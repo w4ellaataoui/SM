@@ -7,10 +7,18 @@
     }
   }
   .subjects-panel {
-    height: 100vh;
+    height: 65vh;
     width: 15%;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
     .ant-select {
       margin-bottom: 20px;
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 133px;
+      z-index: 1;
     }
     .subject {
       padding: 7px;
@@ -34,6 +42,9 @@
     .fc-v-event {
       .fc-event-title-container {
         direction: ltr;
+        .fc-event-title {
+          white-space: break-spaces;
+        }
       }
     }
   }

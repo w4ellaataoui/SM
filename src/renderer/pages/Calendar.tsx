@@ -104,6 +104,10 @@ export const Calendar = () => {
     });
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
+      window.electron.store.set('exams-range', [
+        examsRange[0].toISOString(),
+        examsRange[1].toISOString(),
+      ]);
       notifications.success({ message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!' });
     });
     window.electron.ipcRenderer.on('fetched-calendar', (res: any) => {
@@ -230,7 +234,7 @@ export const Calendar = () => {
             </Button>
           </Space>
         </Flex>
-        <Flex gap={20}>
+        <Flex gap={10}>
           <div className="subjects-panel">
             <Select
               value={selectedLevel}
@@ -247,8 +251,9 @@ export const Calendar = () => {
                   <Tag
                     key={subjectToPass.id}
                     data-event={JSON.stringify({
-                      title: `‎ ${levels.find((lvl) => lvl.id === selectedLevel)
-                        ?.abbrev} /${subjectToPass.Subject.name}`,
+                      title: `${subjectToPass.Subject.name}\n ‎ ${levels.find(
+                        (lvl) => lvl.id === selectedLevel,
+                      )?.abbrev} `,
                       duration: getDuration(
                         //@ts-ignore
                         subjectToPass[`examDuration${trimester}`],
