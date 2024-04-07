@@ -265,15 +265,14 @@ ipcMain.on('assign-session', async function (event, query) {
       });
       examToUpdate.set('observerId', query.profId);
       await examToUpdate.save();
-      event.sender.send('assigned-session', { success: true });
     }
+    event.sender.send('assigned-session', { success: true });
   } catch (error) {
     console.log(error);
     event.sender.send('assigned-session', { error: 'لقد حدث خطأ!' });
   }
 });
 ipcMain.on('unassign-session', async function (event, query) {
-  console.log('hii', query);
   try {
     if (query.isBackup) {
       const backupToUpdate = await Backup.findByPk(query.sessionId, {

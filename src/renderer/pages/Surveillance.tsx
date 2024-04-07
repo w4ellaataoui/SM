@@ -24,6 +24,8 @@ export const Surveillance = () => {
   });
   const calendarRef = useRef<any>(null);
   const [profsAssignedSessions, setProfsAssignedSessions] = useState<any[]>([]);
+  const [assignedSessionTargetRef, setAssignedSessionTargetRef] =
+    useState<any>(null);
   const examsRange = window.electron.store.get('exams-range');
   const calendar = window.electron.store.get('calendar');
   const [reset, setReset] = useState(false);
@@ -36,35 +38,6 @@ export const Surveillance = () => {
     storedBackupPercentage,
   );
   const handleAssignSession = (session: any) => {
-    setProfsAssignedSessions((prev) => [
-      ...prev,
-      {
-        backgroundColor: session.isBackup ? '#389e0d' : '#531dab',
-        //textColor
-        title: `${
-          session.levelSubjectId
-            ? `${session.LevelSubject.Subject.name}\n(${
-                session.Group ? session.Group.name : session.Class.name
-              })`
-            : 'إحتياط'
-        } `,
-        start: dayjs(session.startDate).toISOString(),
-        end: dayjs(session.endDate).toISOString(),
-        sessionId: session.id,
-        isBackup: !!session.isBackup,
-        //added to use the same filter func as controller:
-        startDate: dayjs(session.startDate).toISOString(),
-        endDate: dayjs(session.endDate).toISOString(),
-      },
-    ]);
-    setTotalHours(
-      (prev) =>
-        (prev += dayjs(session.endDate).diff(
-          dayjs(session.startDate),
-          'hour',
-          true,
-        )),
-    );
     window.electron.ipcRenderer.sendMessage('assign-session', {
       profId: selectedProf,
       sessionId: session.id,
@@ -79,19 +52,7 @@ export const Surveillance = () => {
       });
     }
   };
-  const getAssignableSessions = (
-    allSessions: Array<any>,
-    assignedSessions: Array<any>,
-  ) => {
-    const filteredSessions = allSessions.filter((session) =>
-      assignedSessions.every(
-        (as) =>
-          dayjs(session.endDate).isBefore(dayjs(as.startDate)) ||
-          dayjs(as.endDate).isBefore(dayjs(session.endDate)),
-      ),
-    );
-    return filteredSessions;
-  };
+
   const handleRemoveSession = (e: any) => {
     window.electron.ipcRenderer.sendMessage('unassign-session', {
       sessionId: e.event._def.extendedProps.sessionId,
@@ -101,23 +62,6 @@ export const Surveillance = () => {
     });
   };
   useEffect(() => {
-    window.electron.ipcRenderer.on('assigned-session', (res: any) => {
-      if (res.error) return notification.error({ message: res.error });
-    });
-    window.electron.ipcRenderer.on('unassigned-session', (res: any) => {
-      if (res.error) return notification.error({ message: res.error });
-      setProfsAssignedSessions((prev) =>
-        prev.filter(
-          (session) =>
-            session.sessionId !== res.sessionId &&
-            session.isBackup === res.isBackup,
-        ),
-      );
-      setTotalHours(
-        (prev) =>
-          (prev -= dayjs(res.endDate).diff(dayjs(res.startDate), 'hour', true)),
-      );
-    });
     window.electron.ipcRenderer.on('generated-backups', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       notification.success({ message: 'لقد تمت صناعة حصص الاحتياط بنجاح' });
@@ -127,7 +71,8 @@ export const Surveillance = () => {
       setAssignableSessions(res.possibleSessions);
       setProfsAssignedSessions(
         res.profsAssignedSessions.map((session: any) => ({
-          backgroundColor: session.isBackup ? '#389e0d' : '#531dab',
+          backgroundColor: session.isBackup ? '#f6ffed' : '#f9f0ff',
+          textColor: session.isBackup ? '#389e0d' : '#531dab',
           //textColor
           title: `${
             session.levelSubjectId
@@ -174,6 +119,25 @@ export const Surveillance = () => {
         profId: selectedProf,
       });
   }, [selectedProf]);
+  useEffect(() => {
+    window.electron.ipcRenderer.on('assigned-session', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
+        profId: selectedProf,
+      });
+    });
+    window.electron.ipcRenderer.on('unassigned-session', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
+        profId: selectedProf,
+      });
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('assigned-session');
+      window.electron.ipcRenderer.removeAllListeners('unassigned-session');
+    };
+  }, [selectedProf]);
+
   useEffect(() => {
     if (reset) {
       if (selectedProf) {
@@ -235,8 +199,9 @@ export const Surveillance = () => {
                 </Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
                   {/*//? calling this to update the sessions list without having re-fetch data  */}
-                  {getAssignableSessions(sessions, profsAssignedSessions).map(
-                    (session: any) => (
+                  {
+                    // getAssignableSessions(sessions, profsAssignedSessions)
+                    sessions.map((session: any) => (
                       <Tag
                         key={session.id}
                         color={session.levelSubjectId ? 'purple' : 'green'}
@@ -264,8 +229,8 @@ export const Surveillance = () => {
                           {` إلى ${dayjs(session.endDate).format('HH:mm')}`}
                         </Flex>
                       </Tag>
-                    ),
-                  )}
+                    ))
+                  }
                 </Flex>
               </Col>
             ))}
