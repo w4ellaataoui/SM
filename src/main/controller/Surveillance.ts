@@ -104,7 +104,7 @@ ipcMain.on('generate-backups', async function (event, query) {
         title: 'إحذر!',
         message: 'هل أنت متأكد؟',
         detail:
-          ' إن قررت المواصلة ستفقد برمجة حصص المراقبة الموجودة! إذا لا ترغب في هذا، يمكنك إضافة حصص إحتياط يدوياً عبر الواجهة',
+          ' إن قررت المواصلة ستفقد برمجة حصص الإحتياط الموجودة! إذا لا ترغب في هذا، يمكنك إضافة حصص إحتياط يدوياً عبر الواجهة',
       });
       if (res.response === 0) {
         await createBackups();
@@ -219,6 +219,8 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
     event.sender.send('fetched-possible-sessions', {
       possibleSessions: groupedSessions,
       profsAssignedSessions,
+      totalUnassignedExams: exams.length,
+      totalUnassignedBackups: backups.length,
     });
   } catch (error) {
     console.error('Error:', error);
@@ -298,5 +300,35 @@ ipcMain.on('unassign-session', async function (event, query) {
   } catch (error) {
     console.log(error);
     event.sender.send('assigned-session', { error: 'لقد حدث خطأ!' });
+  }
+});
+ipcMain.on('unassign-prof-sessions', async function (event, query) {
+  try {
+    await Backup.update(
+      {
+        //@ts-ignore
+        profId: null,
+      },
+      {
+        where: {
+          profId: query.profId,
+        },
+      },
+    );
+    await Exam.update(
+      {
+        //@ts-ignore
+        observerId: null,
+      },
+      {
+        where: {
+          observerId: query.profId,
+        },
+      },
+    );
+    event.sender.send('unassigned-prof-sessions', {});
+  } catch (error) {
+    console.log(error);
+    event.sender.send('unassigned-prof-sessions', { error: 'لقد حدث خطأ!' });
   }
 });

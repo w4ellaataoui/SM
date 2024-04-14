@@ -4,6 +4,7 @@ import { Class } from './types';
 export function arraysHaveSameValues(arr1: Array<any>, arr2: Array<any>) {
   const set1 = new Set(arr1);
   const set2 = new Set(arr2);
+  console.log('hi', arr1, arr2);
   return set1.size === set2.size && [...set1].every((value) => set2.has(value));
 }
 type DebouncedFunction<T extends (...args: any[]) => void> = (
@@ -47,4 +48,26 @@ export function calculateSumOfDurations(
   });
 
   return totalDuration;
+}
+
+export function doesArraysHaveSameObjects(array1: [], array2: []) {
+  console.log('aaaaaaaaa', array1, array2);
+  if (!array1 || !array2) return false;
+  // Check if arrays have different lengths
+  if (array1.length !== array2.length) {
+    return false;
+  }
+
+  // Sort both arrays by stringifying their elements
+  const sortedArray1 = array1.map((obj) => JSON.stringify(obj)).sort();
+  const sortedArray2 = array2.map((obj) => JSON.stringify(obj)).sort();
+
+  // Check if both sorted arrays are equal
+  for (let i = 0; i < sortedArray1.length; i++) {
+    if (sortedArray1[i] !== sortedArray2[i]) {
+      return false;
+    }
+  }
+
+  return true;
 }

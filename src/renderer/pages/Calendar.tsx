@@ -9,7 +9,7 @@ import {
   Typography,
   notification,
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Level, Subject } from '../utils/types';
 import FullCalendar from '@fullcalendar/react';
 import interactionPlugin, {
@@ -24,6 +24,10 @@ import { EventApi } from '@fullcalendar/core';
 import { DeleteOutlined } from '@ant-design/icons';
 import { DisabledWrapper } from '../components';
 import { useNavigate } from 'react-router-dom';
+import {
+  arraysHaveSameValues,
+  doesArraysHaveSameObjects,
+} from '../utils/helpers';
 
 type SubjectToPass = {
   id: number; //levelSubjectId (to create exams)
@@ -53,6 +57,20 @@ export const Calendar = () => {
     rtl: true,
   });
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
+  // const unTouched = useMemo(
+  //   () =>
+  //     doesArraysHaveSameObjects(
+  //       calendarRef.current
+  //         ?.getApi()
+  //         .getEvents()
+  //         .map((e: EventApi) => e.toPlainObject()),
+  //       storedCalendar,
+  //       // ?.map(
+  //       //   (event: any) => event.extendedProps.LevelSubjectId,
+  //       // ),
+  //     ),
+  //   [JSON.stringify(plannedExams, null, 2), storedCalendar],
+  // );
   const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
     const calendarContainer = calendarRef.current.elRef.current;
     const calendarView = calendarContainer.querySelector(
@@ -76,7 +94,6 @@ export const Calendar = () => {
       );
     }
   };
-  console.log(storedCalendar);
 
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
@@ -194,7 +211,21 @@ export const Calendar = () => {
               className="submit-btn"
               type="primary"
               size="large"
-              disabled={plannedExams.length === 0}
+              disabled={
+                plannedExams.length === 0
+                // || unTouched
+                //calendar isn't changed
+                // DoesArraysHaveSameObjects(
+                //   calendarRef.current
+                //     ?.getApi()
+                //     .getEvents()
+                //     .map((e: EventApi) => e.toPlainObject()),
+                //   storedCalendar,
+                //   // ?.map(
+                //   //   (event: any) => event.extendedProps.LevelSubjectId,
+                //   // ),
+                // )
+              }
               onClick={handleSaveCalendar}
             >
               برمجة الاسبوع المغلق
@@ -221,6 +252,15 @@ export const Calendar = () => {
               onClick={() =>
                 Modal.confirm({
                   title: ' هل أنت متأكد؟ ',
+                  content: (
+                    <Typography.Text
+                      direction="rtl"
+                      strong
+                      style={{ display: 'block', marginInlineStart: 'auto' }}
+                    >
+                      سيتم حذف الإختبارات و حصص المراقبة !
+                    </Typography.Text>
+                  ),
                   type: 'warn',
                   onOk: handleResetCalendar,
                   okButtonProps: { danger: true, icon: <DeleteOutlined /> },

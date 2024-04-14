@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { calculateSumOfDurations } from '../utils/helpers';
+import { DeleteOutlined } from '@ant-design/icons';
 
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
@@ -24,18 +25,22 @@ export const Surveillance = () => {
   });
   const calendarRef = useRef<any>(null);
   const [profsAssignedSessions, setProfsAssignedSessions] = useState<any[]>([]);
-  const [assignedSessionTargetRef, setAssignedSessionTargetRef] =
-    useState<any>(null);
   const examsRange = window.electron.store.get('exams-range');
   const calendar = window.electron.store.get('calendar');
   const [reset, setReset] = useState(false);
   const [totalHours, setTotalHours] = useState(0);
+  const [statistics, setStatistics] = useState<{
+    totalUnassignedExams?: number;
+    totalUnassignedBackups?: number;
+  }>({});
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
   const [profs, setProfs] = useState([]);
-  const storedBackupPercentage = window.electron.store.get('backupPercentage');
+  const [storedBackupPercentage, setStoredBackupPercentage] = useState<
+    number | null
+  >(window.electron.store.get('backupPercentage'));
   const [backupPercentage, setBackupPercentage] = useState<number | null>(
-    storedBackupPercentage,
+    storedBackupPercentage || 50,
   );
   const handleAssignSession = (session: any) => {
     window.electron.ipcRenderer.sendMessage('assign-session', {
@@ -61,12 +66,13 @@ export const Surveillance = () => {
       endDate: e.event._def.extendedProps.endDate,
     });
   };
-  useEffect(() => {
-    window.electron.ipcRenderer.on('generated-backups', (res: any) => {
-      if (res.error) return notification.error({ message: res.error });
-      notification.success({ message: 'لقد تمت صناعة حصص الاحتياط بنجاح' });
-      setReset(true);
+
+  const handleUnassignAll = () => {
+    window.electron.ipcRenderer.sendMessage('unassign-prof-sessions', {
+      profId: selectedProf,
     });
+  };
+  useEffect(() => {
     window.electron.ipcRenderer.on('fetched-possible-sessions', (res: any) => {
       setAssignableSessions(res.possibleSessions);
       setProfsAssignedSessions(
@@ -98,6 +104,10 @@ export const Surveillance = () => {
           })),
         ),
       );
+      setStatistics({
+        totalUnassignedExams: res.totalUnassignedExams,
+        totalUnassignedBackups: res.totalUnassignedBackups,
+      });
     });
     window.electron.ipcRenderer.on('fetched-profs', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -110,8 +120,26 @@ export const Surveillance = () => {
       );
       if (!!profData.length) setSelectedProf(profData[0].id);
     });
+    window.electron.ipcRenderer.on('unassigned-prof-sessions', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      else {
+        setReset(true);
+      }
+    });
     window.electron.ipcRenderer.sendMessage('fetch-profs');
   }, []);
+  useEffect(() => {
+    window.electron.ipcRenderer.on('generated-backups', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      setStoredBackupPercentage(backupPercentage);
+      notification.success({ message: 'لقد تمت صناعة حصص الاحتياط بنجاح' });
+      setReset(true);
+    });
+
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('generated-backups');
+    };
+  }, [backupPercentage]);
 
   useEffect(() => {
     if (selectedProf)
@@ -144,17 +172,17 @@ export const Surveillance = () => {
         window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
           profId: selectedProf,
         });
+        setReset(false);
       }
     }
   }, [reset]);
   return !!calendar?.length ? (
     <div className="surveillance-wrapper">
-      <Flex>
+      <Flex justify="space-between">
         <Flex align="center" gap={10}>
           <Typography.Text strong>نسبة الإحتياط:</Typography.Text>
           <InputNumber
             size="small"
-            defaultValue={50}
             value={backupPercentage}
             onChange={(val) => setBackupPercentage(val)}
             min={10}
@@ -164,12 +192,36 @@ export const Surveillance = () => {
           />
           <Button
             size="small"
+            disabled={
+              !!storedBackupPercentage &&
+              storedBackupPercentage === backupPercentage
+            }
             onClick={() => handleBackupPercentageChange()}
             type="primary"
           >
             حفظ
           </Button>
         </Flex>
+        {storedBackupPercentage && (
+          <Flex vertical gap={3}>
+            <Flex gap={5}>
+              <Typography.Text strong>
+                حصص المراقبة الغير مبرمجة :
+              </Typography.Text>
+              <Typography.Text type="danger">
+                {statistics.totalUnassignedExams}
+              </Typography.Text>
+            </Flex>
+            <Flex gap={5}>
+              <Typography.Text strong>
+                حصص الإحتياط الغير مبرمجة :
+              </Typography.Text>
+              <Typography.Text type="danger">
+                {statistics.totalUnassignedBackups}
+              </Typography.Text>
+            </Flex>
+          </Flex>
+        )}
       </Flex>
       <Divider />
       {storedBackupPercentage && (
@@ -184,6 +236,14 @@ export const Surveillance = () => {
             />
             <Typography.Text strong> عدد الساعات:</Typography.Text>
             <Typography.Text type="secondary">{totalHours}</Typography.Text>
+            <Button
+              className="reset-btn"
+              onClick={handleUnassignAll}
+              icon={<DeleteOutlined />}
+              danger
+            >
+              إعادة ضبط الكل
+            </Button>
           </Flex>
           <Typography.Text
             style={{ display: 'block', marginTop: '10px' }}

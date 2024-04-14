@@ -1,6 +1,8 @@
 import sequelize from 'sequelize';
 import {
+  Backup,
   Class,
+  Exam,
   Group,
   Level,
   LevelSubject,
@@ -8,9 +10,11 @@ import {
   Subject,
   Teaches,
 } from './../models';
-import { ipcMain } from 'electron';
+import { dialog, ipcMain, MessageBoxOptions } from 'electron';
 import { store } from '../store';
 import { generateExams } from './Exams';
+import { Op } from 'sequelize';
+import { mainWindow } from '../main';
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
     const { count, rows: data } = await Class.findAndCountAll({
@@ -155,44 +159,101 @@ ipcMain.on('fetch-class-profs', async function (event, query) {
 });
 ipcMain.on('toggle-class-groups', async function (event, query) {
   try {
-    const classToUpdate = await Class.findByPk(query.classId, {
-      rejectOnEmpty: true,
-    });
-    if (query.divided) {
-      if (!classToUpdate.size)
-        return event.sender.send('toggled-class-groups', {
-          error: 'لقد حدث خطأ!',
-        });
-      classToUpdate.set('divided', query.divided);
-      const dividedSize = Math.floor(classToUpdate.size / 2);
-      const groups = [dividedSize, classToUpdate.size - dividedSize].map(
-        (size, index) => ({
-          name: `${index + 1} فوج ‎${classToUpdate.name}`,
-          size,
-          classId: classToUpdate.id,
-        }),
-      );
-      const created = await Group.bulkCreate(groups);
-      event.sender.send('toggled-class-groups', {
-        data: JSON.parse(JSON.stringify(created, null, 2)),
-      });
-    } else {
-      classToUpdate.set('divided', query.divided);
-      const deleted = await Group.destroy({
+    const calendar = store.get('calendar');
+    const trimester: any = store.get('trimester');
+    if (calendar) {
+      const assignedExams: any = await Exam.count({
+        //@ts-ignore
         where: {
-          ClassId: query.classId,
+          observerId: {
+            [Op.not]: null,
+          },
         },
       });
-      event.sender.send('toggled-class-groups', {
-        data: JSON.parse(JSON.stringify(deleted, null, 2)),
+      const assignedBackups: any = await Backup.count({
+        //@ts-ignore
+        where: {
+          //@ts-ignore
+          profId: {
+            [Op.not]: null,
+          },
+        },
       });
+      const options: MessageBoxOptions = {
+        type: 'warning',
+        buttons: ['موافق', 'رجوع'],
+        defaultId: 0,
+        title: '!إحذر',
+        message: 'إذا غيرت هذه الخانة الآن ستفقد برمجة حصص المراقبة ',
+      };
+      if (assignedBackups || assignedExams) {
+        // inform the user that all programming will be lost
+        dialog.showMessageBox(mainWindow!, options).then(async (response) => {
+          if (response.response === 0) {
+            await toggleClassGroups(event, query.classId, query.divided);
+            //regenerate exams coz groups changed
+            generateExams(calendar, trimester);
+          } else {
+            // User clicked No or closed the dialog
+            return event.sender.send('toggled-class-groups', {
+              aborted: true,
+              classId: query.classId,
+              divided: query.divided,
+            });
+          }
+        });
+      } else {
+        await toggleClassGroups(event, query.classId, query.divided);
+        //regenerate exams coz groups changed
+        generateExams(calendar, trimester);
+      }
+    } else {
+      await toggleClassGroups(event, query.classId, query.divided);
     }
-    await classToUpdate.save();
-    const calendar = store.get('calendar');
-    //if the calendar is programmed regenerate exams
-    if (calendar) generateExams(calendar);
   } catch (error) {
     event.sender.send('toggled-class-groups', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });
+const toggleClassGroups = async (
+  event: Electron.IpcMainEvent,
+  classId: string,
+  divided: boolean,
+) => {
+  const classToUpdate = await Class.findByPk(classId, {
+    rejectOnEmpty: true,
+  });
+  if (divided) {
+    if (!classToUpdate.size)
+      return event.sender.send('toggled-class-groups', {
+        error: 'لقد حدث خطأ!',
+      });
+    classToUpdate.set('divided', divided);
+    const dividedSize = Math.floor(classToUpdate.size / 2);
+    const groups = [dividedSize, classToUpdate.size - dividedSize].map(
+      (size, index) => ({
+        name: `${index + 1} فوج ‎${classToUpdate.name}`,
+        size,
+        classId: classToUpdate.id,
+      }),
+    );
+    const created = await Group.bulkCreate(groups);
+    await classToUpdate.save();
+
+    event.sender.send('toggled-class-groups', {
+      data: JSON.parse(JSON.stringify(created, null, 2)),
+    });
+  } else {
+    classToUpdate.set('divided', divided);
+    const deleted = await Group.destroy({
+      where: {
+        ClassId: classId,
+      },
+    });
+    await classToUpdate.save();
+
+    event.sender.send('toggled-class-groups', {
+      data: JSON.parse(JSON.stringify(deleted, null, 2)),
+    });
+  }
+};

@@ -63,7 +63,7 @@ export const Classes = () => {
       align: 'right',
       render: (divided, record) =>
         record.size && (
-          <Space>
+          <Space id={`toggle-wrapper-${record.id}`}>
             <Checkbox
               onChange={(e) => handleDividedChange(e.target.checked, record)}
               defaultChecked={divided}
@@ -276,7 +276,23 @@ export const Classes = () => {
     });
     window.electron.ipcRenderer.on('toggled-class-groups', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
-      else {
+      else if (res.aborted) {
+        //reset checkbox;
+        const checkBox = document
+          .getElementById(`toggle-wrapper-${res.classId}`)
+          ?.querySelector('.ant-checkbox');
+        const input = checkBox?.querySelector(
+          '.ant-checkbox-input',
+        ) as HTMLInputElement;
+
+        if (!res.divided) {
+          checkBox?.classList.add('ant-checkbox-checked');
+          input.checked = true;
+        } else {
+          checkBox?.classList.remove('ant-checkbox-checked');
+          input.checked = false;
+        }
+      } else {
         window.electron.ipcRenderer.sendMessage('fetch-classes');
       }
     });

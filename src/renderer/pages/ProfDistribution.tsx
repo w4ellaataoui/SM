@@ -104,6 +104,9 @@ export const ProfDistribution = () => {
       'assigned-prof-to-class',
       assignedProfHandler,
     );
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('assigned-prof-to-class');
+    };
   }, [selectedSubject]);
 
   return (
