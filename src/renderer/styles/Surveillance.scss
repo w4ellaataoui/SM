@@ -5,6 +5,11 @@
   .reset-btn {
     margin-inline-start: auto;
   }
+  .addBtn {
+    .anticon {
+      color: var(--green);
+    }
+  }
   .sessions-wrapper {
     overflow-x: auto;
     .date {

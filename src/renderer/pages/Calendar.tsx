@@ -172,6 +172,7 @@ export const Calendar = () => {
       ?.getApi()
       .getEvents()
       .map((e: EventApi) => e.toPlainObject());
+    console.log('c', calendarEvents);
     window.electron.ipcRenderer.sendMessage('generate-exams', {
       calendar: calendarEvents,
       trimester,

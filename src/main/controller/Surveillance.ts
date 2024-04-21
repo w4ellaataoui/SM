@@ -51,9 +51,9 @@ ipcMain.on('generate-backups', async function (event, query) {
         detail: `الرجاء التثبت من عدد حصص المراقبة التي سيتم اضافتها:\n
             ${data
               .map(
-                (sessionGroup: any) => `${dayjs(sessionGroup.startDate).format(
-                  'يوم MM/DD الساعة: hh:mm',
-                )} : ${
+                (sessionGroup: any) => `${dayjs
+                  .utc(sessionGroup.startDate)
+                  .format('يوم MM/DD الساعة: HH:mm')} : ${
                   sessionGroup.toJSON().examCount
                 } حصص \u2190 حصص الاحتياط : ${Math.floor(
                   (sessionGroup.toJSON().examCount * query.backupPercentage) /
@@ -330,5 +330,14 @@ ipcMain.on('unassign-prof-sessions', async function (event, query) {
   } catch (error) {
     console.log(error);
     event.sender.send('unassigned-prof-sessions', { error: 'لقد حدث خطأ!' });
+  }
+});
+ipcMain.on('create-backup-session', async function (event, data) {
+  try {
+    const backup = await Backup.create(data.backup);
+    await backup.save();
+    event.sender.send('created-backup-session', backup.toJSON());
+  } catch (error) {
+    event.sender.send('created-backup-session', { error: 'لقد حدث خطأ!' });
   }
 });

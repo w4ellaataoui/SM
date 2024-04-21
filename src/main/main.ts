@@ -9,6 +9,7 @@
  * `./src/main.js` using webpack. This gives us some performance wins.
  */
 import path from 'path';
+import dayjs from 'dayjs';
 import { app, BrowserWindow, shell, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
@@ -16,7 +17,10 @@ import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 import { sequelize } from './db';
 import sequelize_fixtures from 'sequelize-fixtures';
-
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+dayjs.extend(utc);
+dayjs.extend(timezone);
 //Store
 import './store';
 

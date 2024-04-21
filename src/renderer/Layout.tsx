@@ -14,12 +14,17 @@ import dayjs from 'dayjs';
 import locale from 'antd/es/locale/fr_FR';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+
 import { WarningOutlined } from '@ant-design/icons';
 
 require('dayjs/locale/ar-tn');
 dayjs.locale('ar-tn');
 dayjs.extend(duration);
 dayjs.extend(updateLocale);
+dayjs.extend(utc);
+dayjs.extend(timezone);
 dayjs.updateLocale('ar-tn', {
   weekStart: 1,
 });
@@ -132,6 +137,7 @@ const Layout: React.FC<any> = (props: any) => {
           lang: {
             ...locale.DatePicker?.lang,
             shortWeekDays: ['أحد', 'إث', 'ث', 'إر', 'خم', 'جم', 'سب'],
+            now: 'الأن',
           },
         },
       }}

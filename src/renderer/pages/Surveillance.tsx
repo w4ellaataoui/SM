@@ -5,10 +5,13 @@ import {
   Col,
   Divider,
   Flex,
+  Form,
   InputNumber,
+  Modal,
   Row,
   Select,
   Tag,
+  TimePicker,
   Typography,
   notification,
 } from 'antd';
@@ -17,7 +20,8 @@ import { useEffect, useRef, useState } from 'react';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { calculateSumOfDurations } from '../utils/helpers';
-import { DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import locale from 'antd/es/locale/ar_EG';
 
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
@@ -36,6 +40,10 @@ export const Surveillance = () => {
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
   const [profs, setProfs] = useState([]);
+  const [openAddBackupModal, setOpenAddBackupModal] = useState(false);
+  const [addBackupForm] = Form.useForm();
+  const formStartDate = Form.useWatch('start', addBackupForm);
+
   const [storedBackupPercentage, setStoredBackupPercentage] = useState<
     number | null
   >(window.electron.store.get('backupPercentage'));
@@ -71,6 +79,55 @@ export const Surveillance = () => {
     window.electron.ipcRenderer.sendMessage('unassign-prof-sessions', {
       profId: selectedProf,
     });
+  };
+  const handleAddBackupSession = (data: any) => {
+    const payload = {
+      //fix 1 hour decalage
+      startDate: dayjs
+        .utc(data.day)
+        .set('hour', data.start.hour())
+        .set('m', data.start.minute())
+        .toISOString(),
+      endDate: dayjs
+        .utc(data.day)
+        .set('hour', data.end.hour())
+        .set('m', data.end.minute())
+        .toISOString(),
+    };
+    window.electron.ipcRenderer.sendMessage('create-backup-session', {
+      backup: payload,
+    });
+  };
+  const disabledStartHours = () => {
+    const disabledHoursArray = [];
+    // Loop through hours from 0 to 23
+    for (let hour = 0; hour < 24; hour++) {
+      // Disable hours before 7:00 and after 19:00
+      if (hour < 7 || hour > 19) {
+        disabledHoursArray.push(hour);
+      }
+    }
+    return disabledHoursArray;
+  };
+
+  const disabledHours = () => {
+    const currentHour = formStartDate?.hour();
+    const disabledHours = [];
+    for (let i = 0; i < currentHour; i++) {
+      disabledHours.push(i);
+    }
+    return disabledHours;
+  };
+
+  const disabledMinutes = (selectedHour: any) => {
+    if (selectedHour === formStartDate.hour()) {
+      const currentMinute = formStartDate.minute();
+      const disabledMinutes = [];
+      for (let i = 0; i < currentMinute; i++) {
+        disabledMinutes.push(i);
+      }
+      return disabledMinutes;
+    } else return [];
   };
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-possible-sessions', (res: any) => {
@@ -148,6 +205,13 @@ export const Surveillance = () => {
       });
   }, [selectedProf]);
   useEffect(() => {
+    window.electron.ipcRenderer.on('created-backup-session', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
+        profId: selectedProf,
+      });
+      setOpenAddBackupModal(false);
+    });
     window.electron.ipcRenderer.on('assigned-session', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
@@ -163,9 +227,9 @@ export const Surveillance = () => {
     return () => {
       window.electron.ipcRenderer.removeAllListeners('assigned-session');
       window.electron.ipcRenderer.removeAllListeners('unassigned-session');
+      window.electron.ipcRenderer.removeAllListeners('created-backup-session');
     };
   }, [selectedProf]);
-
   useEffect(() => {
     if (reset) {
       if (selectedProf) {
@@ -245,12 +309,22 @@ export const Surveillance = () => {
               إعادة ضبط الكل
             </Button>
           </Flex>
-          <Typography.Text
-            style={{ display: 'block', marginTop: '10px' }}
-            strong
-          >
-            الحصص المتاحة:
-          </Typography.Text>
+          <Flex align="center" justify="space-between">
+            <Typography.Text
+              style={{ display: 'block', marginTop: '20px' }}
+              strong
+            >
+              الحصص المتاحة:
+            </Typography.Text>
+            <Button
+              onClick={() => setOpenAddBackupModal(true)}
+              className="addBtn"
+              type="default"
+              icon={<PlusCircleOutlined />}
+            >
+              إضافة حصة إحتياط
+            </Button>
+          </Flex>
           <Row gutter={10} wrap={false} className="sessions-wrapper">
             {Object.entries<[]>(assignableSessions).map(([date, sessions]) => (
               <Col lg={3}>
@@ -285,8 +359,8 @@ export const Surveillance = () => {
                           )}
                         </Typography.Text>
                         <Flex>
-                          {`${dayjs(session.startDate).format('HH:mm')}`}
-                          {` إلى ${dayjs(session.endDate).format('HH:mm')}`}
+                          {`${dayjs.utc(session.startDate).format('HH:mm')}`}
+                          {` إلى ${dayjs.utc(session.endDate).format('HH:mm')}`}
                         </Flex>
                       </Tag>
                     ))
@@ -332,6 +406,98 @@ export const Surveillance = () => {
             initialView="timeGridWeek"
             allDaySlot={false}
           />
+          {openAddBackupModal && (
+            <Modal
+              open={openAddBackupModal}
+              title="إضافة حصة إحتياط"
+              okText="إضافة"
+              cancelText="غلق"
+              onOk={() => addBackupForm.submit()}
+              onCancel={() => setOpenAddBackupModal(false)}
+            >
+              <Form
+                form={addBackupForm}
+                layout="vertical"
+                colon
+                onFinish={handleAddBackupSession}
+              >
+                <Form.Item
+                  label="اليوم"
+                  name="day"
+                  required
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال اليوم',
+                    },
+                  ]}
+                >
+                  <Select
+                    options={Array.from(
+                      new Set(
+                        calendar.map((exam: any) =>
+                          dayjs(exam.start).format('YYYY-MM-DD'),
+                        ),
+                      ),
+                    ).map((day: any) => ({
+                      label: dayjs(day).format('MM-DD'),
+                      value: day,
+                    }))}
+                  />
+                </Form.Item>
+                <Form.Item
+                  label="ساعة البداية"
+                  name="start"
+                  required
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال ساعة البداية',
+                    },
+                  ]}
+                >
+                  <TimePicker
+                    hideDisabledOptions
+                    allowClear={false}
+                    format={'HH:mm'}
+                    showNow={false}
+                    disabledTime={() => ({
+                      disabledHours: disabledStartHours,
+                    })}
+                    showSecond={false}
+                    placeholder="البداية"
+                    locale={locale.DatePicker}
+                    onChange={() => addBackupForm.setFieldValue('end', '')}
+                  />
+                </Form.Item>
+                <Form.Item
+                  label="ساعة النهاية"
+                  name="end"
+                  required
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال ساعة النهاية',
+                    },
+                  ]}
+                >
+                  <TimePicker
+                    hideDisabledOptions
+                    format={'HH:mm'}
+                    showNow={false}
+                    showSecond={false}
+                    placeholder="النهاية"
+                    locale={locale.DatePicker}
+                    disabled={!formStartDate}
+                    disabledTime={() => ({
+                      disabledHours: disabledHours,
+                      disabledMinutes: disabledMinutes,
+                    })}
+                  />
+                </Form.Item>
+              </Form>
+            </Modal>
+          )}
         </>
       )}
     </div>
