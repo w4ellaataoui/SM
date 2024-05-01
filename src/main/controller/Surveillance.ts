@@ -207,7 +207,7 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
     // Grouping exams by startDate
     const groupedSessions = cleanedAssignableSessions.reduce(
       (acc: any, session: any) => {
-        const startDate = dayjs(session.startDate).format('DD/MM');
+        const startDate = dayjs(session.startDate).format('MM/DD');
         if (!acc[startDate]) {
           acc[startDate] = [];
         }

@@ -10,7 +10,7 @@
  */
 import path from 'path';
 import dayjs from 'dayjs';
-import { app, BrowserWindow, shell, ipcMain } from 'electron';
+import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
 import MenuBuilder from './menu';
@@ -42,8 +42,9 @@ class AppUpdater {
 }
 
 export let mainWindow: BrowserWindow | null = null;
+const isProd = process.env.NODE_ENV === 'production';
 
-if (process.env.NODE_ENV === 'production') {
+if (isProd) {
   const sourceMapSupport = require('source-map-support');
   sourceMapSupport.install();
 }
@@ -75,12 +76,19 @@ const createWindow = async () => {
       console.log('db synced');
       // Seed Database
       sequelize_fixtures
-        .loadFile('src/main/data.json', sequelize.models)
+        .loadFile(
+          app.isPackaged
+            ? path.join(process.resourcesPath, 'assets', 'data.json')
+            : path.join(__dirname + '/' + 'data.json'),
+          sequelize.models,
+        )
         .then(function () {
           // doStuffAfterLoad();
           console.log('data loaded');
         })
-        .catch((e) => console.log('fix errr', e));
+        .catch((e: any) => {
+          console.log('fix errr', e);
+        });
     })
     .catch((err: any) => {
       console.log('db err', err);

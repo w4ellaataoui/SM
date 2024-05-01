@@ -1,3 +1,4 @@
+const path = require('path-browserify');
 import dayjs from 'dayjs';
 import { Class } from './types';
 

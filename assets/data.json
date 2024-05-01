@@ -1,0 +1,844 @@
+[
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "1",
+      "name": "سابعة أساسي",
+      "abbrev": "أس ‎7"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "2",
+      "name": "ثامنة أساسي",
+      "abbrev": "أس ‎8"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "3",
+      "name": "تاسعة أساسي",
+      "abbrev": "أس ‎9"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "4",
+      "name": "أولى ثانوي",
+      "abbrev": "ث ‎1"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "5",
+      "name": "ثانية ثانوي اقتصاد وتصرّف",
+      "abbrev": "إق ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "6",
+      "name": "ثانية ثانوي علوم تجريبية",
+      "abbrev": "ع ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "7",
+      "name": "ثانية ثانوي تكنولوجيا إعلامية",
+      "abbrev": "إع ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "8",
+      "name": "ثانية ثانوي أداب",
+      "abbrev": "أد ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "9",
+      "name": "ثالثة ثانوي أداب",
+      "abbrev": "أد ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "10",
+      "name": "ثالثة ثانوي اقتصاد وتصرّف",
+      "abbrev": "إق ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "11",
+      "name": "ثالثة ثانوي إعلامية",
+      "abbrev": "إع ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "12",
+      "name": "ثالثة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "13",
+      "name": "ثالثة ثانوي رياضيات",
+      "abbrev": "ر ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "14",
+      "name": "ثالثة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "15",
+      "name": "ثالثة ثانوي تقنية",
+      "abbrev": "تق ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "16",
+      "name": "رابعة ثانوي أداب",
+      "abbrev": "أد ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "17",
+      "name": "رابعة ثانوي اقتصاد وتصرّف",
+      "abbrev": "إق ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "18",
+      "name": "رابعة ثانوي إعلامية",
+      "abbrev": "إع ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "19",
+      "name": "رابعة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "20",
+      "name": "رابعة ثانوي رياضيات",
+      "abbrev": "ر ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "21",
+      "name": "رابعة ثانوي علوم تجريبية",
+      "abbrev": "ع ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "22",
+      "name": "رابعة ثانوي تقنية",
+      "abbrev": "تق ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "23",
+      "name": "رابعة ثانوي رياضة",
+      "abbrev": "ر ‎4"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "24",
+      "name": "ثالثة ثانوي رياضة",
+      "abbrev": "ر ‎3"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "25",
+      "name": "ثانية ثانوي رياضة",
+      "abbrev": "ر ‎2"
+    }
+  },
+  {
+    "model": "Level",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "26",
+      "name": "أولى ثانوي رياضة",
+      "abbrev": "ر ‎1"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "1",
+      "name": "رياضيات"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "2",
+      "name": "إعلامية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "3",
+      "name": "التربية الإعلامية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "4",
+      "name": "تاريخ و جغرافيا"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "5",
+      "name": "التربية البدنیّة"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "6",
+      "name": "التربية التشكيلية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "7",
+      "name": "علوم فيزيائية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "8",
+      "name": "تقنية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "9",
+      "name": "فلسفة"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "10",
+      "name": "عربية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "11",
+      "name": "علوم الحياة والأرض"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "12",
+      "name": "التربية المدنیّة"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "13",
+      "name": "فرنسية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "14",
+      "name": "إنقليزية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "15",
+      "name": "اقتصاد"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "16",
+      "name": "التربية الإسلامیّة"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "17",
+      "name": "تصرف"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "18",
+      "name": "التربية المسرحية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "19",
+      "name": "التربية التقنية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "20",
+      "name": "التربية الموسيقية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "21",
+      "name": "الألمانية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "22",
+      "name": "الإيطالية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "23",
+      "name": "الإسبانية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "24",
+      "name": "البرتغالية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "25",
+      "name": "التركية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "26",
+      "name": "الروسية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "27",
+      "name": "الصينية"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "28",
+      "name": "تاریخ"
+    }
+  },
+  {
+    "model": "Subject",
+    "keys": [
+      "id"
+    ],
+    "data": {
+      "id": "29",
+      "name": "جغرافيا"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "10",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "13",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "14",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "16",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "7",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "11",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "28",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "29",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "19",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "12",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "5",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "18",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "20",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "6",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "3",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "1",
+      "subjectId": "1",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "1",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "1",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "15",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  }
+]

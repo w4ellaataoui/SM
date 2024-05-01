@@ -327,44 +327,38 @@ export const Surveillance = () => {
           </Flex>
           <Row gutter={10} wrap={false} className="sessions-wrapper">
             {Object.entries<[]>(assignableSessions).map(([date, sessions]) => (
-              <Col lg={3}>
-                <Typography.Text className="date" key={date}>
-                  {dayjs(date).format('DD/MM')}
-                </Typography.Text>
+              <Col lg={3} key={date}>
+                <Typography.Text className="date">{date}</Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
-                  {/*//? calling this to update the sessions list without having re-fetch data  */}
-                  {
-                    // getAssignableSessions(sessions, profsAssignedSessions)
-                    sessions.map((session: any) => (
-                      <Tag
-                        key={session.id}
-                        color={session.levelSubjectId ? 'purple' : 'green'}
-                        className="session"
-                        onClick={() => handleAssignSession(session)}
-                      >
-                        <Typography.Text className="name">
-                          {`${
-                            session.levelSubjectId
-                              ? `${session.LevelSubject.Subject.name}`
-                              : 'إحتياط'
-                          }`}
-                          {session.levelSubjectId && (
-                            <div className="class">
-                              {` (${
-                                session.Group
-                                  ? session.Group.name
-                                  : session.Class.name
-                              })`}
-                            </div>
-                          )}
-                        </Typography.Text>
-                        <Flex>
-                          {`${dayjs.utc(session.startDate).format('HH:mm')}`}
-                          {` إلى ${dayjs.utc(session.endDate).format('HH:mm')}`}
-                        </Flex>
-                      </Tag>
-                    ))
-                  }
+                  {sessions.map((session: any) => (
+                    <Tag
+                      key={session.id}
+                      color={session.levelSubjectId ? 'purple' : 'green'}
+                      className="session"
+                      onClick={() => handleAssignSession(session)}
+                    >
+                      <Typography.Text className="name">
+                        {`${
+                          session.levelSubjectId
+                            ? `${session.LevelSubject.Subject.name}`
+                            : 'إحتياط'
+                        }`}
+                        {session.levelSubjectId && (
+                          <div className="class">
+                            {` (${
+                              session.Group
+                                ? session.Group.name
+                                : session.Class.name
+                            })`}
+                          </div>
+                        )}
+                      </Typography.Text>
+                      <Flex>
+                        {`${dayjs.utc(session.startDate).format('HH:mm')}`}
+                        {` إلى ${dayjs.utc(session.endDate).format('HH:mm')}`}
+                      </Flex>
+                    </Tag>
+                  ))}
                 </Flex>
               </Col>
             ))}
