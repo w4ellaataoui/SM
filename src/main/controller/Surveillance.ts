@@ -341,3 +341,60 @@ ipcMain.on('create-backup-session', async function (event, data) {
     event.sender.send('created-backup-session', { error: 'لقد حدث خطأ!' });
   }
 });
+ipcMain.on('fetch-averages', async function (event, data) {
+  try {
+    const exams = await Exam.findAll({
+      raw: true,
+    });
+    const backups = await Backup.findAll({
+      raw: true,
+    });
+    const profCount = await Prof.count();
+    const totalExamsDuration =
+      exams.reduce((acc, exam) => acc + exam.duration, 0) / 60;
+    const totalBackupsDuration = backups.reduce(
+      (acc, backup) =>
+        acc + dayjs(backup.endDate).diff(dayjs(backup.startDate), 'hour', true),
+      0,
+    );
+    const averageWork = totalExamsDuration / profCount;
+    const averageBackups = totalBackupsDuration / profCount;
+
+    event.sender.send('fetched-averages', {
+      averageWork:
+        averageWork % 0.5 === 0 ? averageWork : Math.round(averageWork),
+      averageBackups:
+        averageBackups % 0.5 === 0
+          ? averageBackups
+          : Math.round(averageBackups),
+    });
+  } catch (error) {
+    event.sender.send('fetched-averages', { error: 'لقد حدث خطأ!' });
+  }
+});
+ipcMain.on('unassign-all-sessions', async function (event, query) {
+  try {
+    await Backup.update(
+      {
+        //@ts-ignore
+        profId: null,
+      },
+      {
+        where: {},
+      },
+    );
+    await Exam.update(
+      {
+        //@ts-ignore
+        observerId: null,
+      },
+      {
+        where: {},
+      },
+    );
+    event.sender.send('unassigned-all-sessions', {});
+  } catch (error) {
+    console.log(error);
+    event.sender.send('unassigned-all-sessions', { error: 'لقد حدث خطأ!' });
+  }
+});

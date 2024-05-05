@@ -12,6 +12,7 @@ import {
   Select,
   Tag,
   TimePicker,
+  Tooltip,
   Typography,
   notification,
 } from 'antd';
@@ -32,11 +33,19 @@ export const Surveillance = () => {
   const examsRange = window.electron.store.get('exams-range');
   const calendar = window.electron.store.get('calendar');
   const [reset, setReset] = useState(false);
-  const [totalHours, setTotalHours] = useState(0);
   const [statistics, setStatistics] = useState<{
     totalUnassignedExams?: number;
     totalUnassignedBackups?: number;
-  }>({});
+  }>();
+  const [averages, setAverages] = useState<{
+    averageWork?: number;
+    averageBackups?: number;
+  }>();
+  const [totalHours, setTotalHours] = useState<{
+    work: number;
+    backup: number;
+  }>();
+  console.log(totalHours);
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
   const [profs, setProfs] = useState([]);
@@ -79,6 +88,9 @@ export const Surveillance = () => {
     window.electron.ipcRenderer.sendMessage('unassign-prof-sessions', {
       profId: selectedProf,
     });
+  };
+  const handleResetSurveillance = () => {
+    window.electron.ipcRenderer.sendMessage('unassign-all-sessions');
   };
   const handleAddBackupSession = (data: any) => {
     const payload = {
@@ -153,15 +165,26 @@ export const Surveillance = () => {
           endDate: dayjs(session.endDate).toISOString(),
         })),
       );
-      setTotalHours(
-        calculateSumOfDurations(
-          res.profsAssignedSessions.map((session: any) => ({
-            startDate: session.startDate,
-            endDate: session.endDate,
-          })),
+      setTotalHours({
+        work: calculateSumOfDurations(
+          res.profsAssignedSessions
+            .filter((session: any) => !session.isBackup)
+            .map((session: any) => ({
+              startDate: session.startDate,
+              endDate: session.endDate,
+            })),
         ),
-      );
+        backup: calculateSumOfDurations(
+          res.profsAssignedSessions
+            .filter((session: any) => session.isBackup)
+            .map((session: any) => ({
+              startDate: session.startDate,
+              endDate: session.endDate,
+            })),
+        ),
+      });
       setStatistics({
+        ...statistics,
         totalUnassignedExams: res.totalUnassignedExams,
         totalUnassignedBackups: res.totalUnassignedBackups,
       });
@@ -183,7 +206,23 @@ export const Surveillance = () => {
         setReset(true);
       }
     });
+    window.electron.ipcRenderer.on('unassigned-all-sessions', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      else {
+        setReset(true);
+      }
+    });
+    window.electron.ipcRenderer.on('fetched-averages', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      console.log(res);
+
+      setAverages({
+        averageWork: res.averageWork,
+        averageBackups: res.averageBackups,
+      });
+    });
     window.electron.ipcRenderer.sendMessage('fetch-profs');
+    window.electron.ipcRenderer.sendMessage('fetch-averages');
   }, []);
   useEffect(() => {
     window.electron.ipcRenderer.on('generated-backups', (res: any) => {
@@ -267,22 +306,43 @@ export const Surveillance = () => {
           </Button>
         </Flex>
         {storedBackupPercentage && (
-          <Flex vertical gap={3}>
-            <Flex gap={5}>
-              <Typography.Text strong>
-                حصص المراقبة الغير مبرمجة :
-              </Typography.Text>
-              <Typography.Text type="danger">
-                {statistics.totalUnassignedExams}
-              </Typography.Text>
-            </Flex>
-            <Flex gap={5}>
-              <Typography.Text strong>
-                حصص الإحتياط الغير مبرمجة :
-              </Typography.Text>
-              <Typography.Text type="danger">
-                {statistics.totalUnassignedBackups}
-              </Typography.Text>
+          <Flex align="center" gap={10}>
+            <Tooltip title="محو البرمجة" placement="bottom">
+              <Button
+                onClick={() =>
+                  Modal.confirm({
+                    title: ' هل أنت متأكد؟ ',
+                    type: 'confirm',
+                    okText: 'حذف',
+                    onOk: handleResetSurveillance,
+                    okButtonProps: {
+                      danger: true,
+                    },
+                    cancelText: 'رجوع',
+                  })
+                }
+                danger
+                type="text"
+                icon={<DeleteOutlined />}
+              />
+            </Tooltip>
+            <Flex vertical gap={3}>
+              <Flex gap={5}>
+                <Typography.Text strong>
+                  حصص المراقبة الغير مبرمجة :
+                </Typography.Text>
+                <Typography.Text type="danger">
+                  {statistics?.totalUnassignedExams}
+                </Typography.Text>
+              </Flex>
+              <Flex gap={5}>
+                <Typography.Text strong>
+                  حصص الإحتياط الغير مبرمجة :
+                </Typography.Text>
+                <Typography.Text type="danger">
+                  {statistics?.totalUnassignedBackups}
+                </Typography.Text>
+              </Flex>
             </Flex>
           </Flex>
         )}
@@ -290,7 +350,7 @@ export const Surveillance = () => {
       <Divider />
       {storedBackupPercentage && (
         <>
-          <Flex align="center" gap={20}>
+          <Flex align="center" gap={20} wrap="wrap">
             <Typography.Text strong>الأستاذ:</Typography.Text>
             <Select
               className="prof-select"
@@ -298,15 +358,42 @@ export const Surveillance = () => {
               value={selectedProf}
               options={profs}
             />
-            <Typography.Text strong> عدد الساعات:</Typography.Text>
-            <Typography.Text type="secondary">{totalHours}</Typography.Text>
+            <Typography.Text strong> ساعات العمل الفعلي:</Typography.Text>
+            <Typography.Text type="secondary">
+              {totalHours?.work}
+            </Typography.Text>
+            <Typography.Text strong> ساعات الاحتياط:</Typography.Text>
+            <Typography.Text type="secondary">
+              {totalHours?.backup}
+            </Typography.Text>
+            <Typography.Text strong>
+              معدل عدد ساعات العمل الفعلي:
+            </Typography.Text>
+            <Typography.Text type="secondary">
+              {averages?.averageWork}
+            </Typography.Text>
+            <Typography.Text strong>معدل عدد ساعات الاحتياط:</Typography.Text>
+            <Typography.Text type="secondary">
+              {averages?.averageBackups}
+            </Typography.Text>
             <Button
               className="reset-btn"
-              onClick={handleUnassignAll}
+              onClick={() =>
+                Modal.confirm({
+                  title: ' هل أنت متأكد؟ ',
+                  type: 'confirm',
+                  okText: 'حذف',
+                  onOk: handleUnassignAll,
+                  okButtonProps: {
+                    danger: true,
+                  },
+                  cancelText: 'رجوع',
+                })
+              }
               icon={<DeleteOutlined />}
               danger
             >
-              إعادة ضبط الكل
+              محو حصص الاستاذ
             </Button>
           </Flex>
           <Flex align="center" justify="space-between">
