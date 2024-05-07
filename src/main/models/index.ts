@@ -9,3 +9,4 @@ export * from './Teaches';
 export * from './Group';
 export * from './Exam';
 export * from './Backup';
+export * from './Classroom';

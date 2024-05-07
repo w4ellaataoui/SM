@@ -32,3 +32,9 @@ export type Professor = {
   observation?: string;
   subjects?: Subject[];
 };
+export type Classroom = {
+  id: number;
+  name: string;
+  size?: number;
+  Exam: any;
+};

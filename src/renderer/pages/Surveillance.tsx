@@ -45,7 +45,6 @@ export const Surveillance = () => {
     work: number;
     backup: number;
   }>();
-  console.log(totalHours);
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
   const [profs, setProfs] = useState([]);
@@ -214,7 +213,6 @@ export const Surveillance = () => {
     });
     window.electron.ipcRenderer.on('fetched-averages', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
-      console.log(res);
 
       setAverages({
         averageWork: res.averageWork,

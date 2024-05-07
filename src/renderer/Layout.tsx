@@ -69,6 +69,11 @@ const Layout: React.FC<any> = (props: any) => {
           onClick: () => shouldNavigate('/professors'),
         },
         {
+          key: 'القاعات',
+          label: 'القاعات',
+          onClick: () => shouldNavigate('/classrooms'),
+        },
+        {
           key: 'التوزيع البيداغوجي',
           label: 'التوزيع البيداغوجي',
           onClick: () => shouldNavigate('/prof-distribution'),

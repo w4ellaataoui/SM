@@ -6,3 +6,4 @@ export * from './ProfDistribution';
 export * from './Professors';
 export * from './Subjects';
 export * from './Surveillance';
+export * from './Classrooms';

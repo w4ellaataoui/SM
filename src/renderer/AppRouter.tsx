@@ -3,6 +3,7 @@ import Layout from './Layout';
 import {
   Calendar,
   Classes,
+  Classrooms,
   Home,
   Levels,
   ProfDistribution,
@@ -21,6 +22,7 @@ const AppRouter = () => {
           <Route path="/levels" element={<Levels />} />
           <Route path="/subjects" element={<Subjects />} />
           <Route path="/professors" element={<Professors />} />
+          <Route path="/classrooms" element={<Classrooms />} />
           <Route path="/classes" element={<Classes />} />
           <Route path="/prof-distribution" element={<ProfDistribution />} />
           <Route path="/calendar" element={<Calendar />} />
