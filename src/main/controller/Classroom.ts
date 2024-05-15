@@ -6,11 +6,6 @@ ipcMain.on('fetch-classrooms', async function (event, _query) {
   try {
     const { count, rows: data } = await Classroom.findAndCountAll({
       nest: true,
-      include: [
-        {
-          model: Exam,
-        },
-      ],
     });
     event.sender.send('fetched-classrooms', {
       data: JSON.parse(JSON.stringify(data, null, 2)),

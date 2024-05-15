@@ -1,9 +1,21 @@
 import { dialog, ipcMain, MessageBoxOptions } from 'electron';
 import { store } from '../store';
-import { Backup, Class, ClassModel, Exam, GroupModel } from '../models';
+import {
+  Backup,
+  Class,
+  ClassModel,
+  Exam,
+  GroupModel,
+  Level,
+  LevelSubject,
+  Subject,
+} from '../models';
 import dayjs from 'dayjs';
 import { mainWindow } from '../main';
 import { Op } from 'sequelize';
+import { customRTLCompareExams } from '../util';
+const arLocale = require('dayjs/locale/ar');
+
 ipcMain.on('generate-exams', async function (event, query) {
   try {
     // inform the user that all programming will be lost
@@ -149,3 +161,63 @@ export const generateExams = async (calendar: any, trimester: number) => {
     throw new Error('لقد حدث خطأ !');
   }
 };
+ipcMain.on('fetch-all-exams', async function (event) {
+  try {
+    const exams = await Exam.findAll({
+      nest: true,
+      include: [
+        { all: true },
+        {
+          model: LevelSubject,
+          include: [{ model: Subject }],
+        },
+        {
+          model: Class,
+          include: [{ model: Level }],
+        },
+      ],
+      order: [
+        ['startDate', 'ASC'],
+        [Class, 'name', 'ASC'],
+      ],
+    });
+    // Grouping exams by startDate
+    const groupedExamsByDate = exams.reduce((acc: any, session: any) => {
+      const startDate = dayjs(session.startDate)
+        .locale(arLocale)
+        .format('MM/DD dddd');
+      if (!acc[startDate]) {
+        acc[startDate] = [];
+      }
+      acc[startDate].push(session);
+      return acc;
+    }, {});
+    const examDays = Object.keys(groupedExamsByDate);
+    const examsPerLevel = exams
+      .sort(customRTLCompareExams)
+      .reduce((acc: any, session: any) => {
+        const level = `${session.Class.Level.abbrev}`;
+        if (!acc[level]) {
+          acc[level] = [];
+        }
+        acc[level].push(session);
+        return acc;
+      }, {});
+    // Object.keys(groupedExams).forEach((key) => {
+    //   groupedExams[key].sort(customRTLCompareExams);
+    // });
+    const examsPerLevelArray = Object.keys(examsPerLevel).map((level) => ({
+      level,
+      exams: examsPerLevel[level],
+    }));
+    event.sender.send('fetched-all-exams', {
+      examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
+      exams: JSON.parse(JSON.stringify(examsPerLevelArray, null, 2)),
+    });
+  } catch (error) {
+    console.log(error);
+    event.sender.send('fetched-all-exams', {
+      error: 'لقد حدث خطأ !',
+    });
+  }
+});

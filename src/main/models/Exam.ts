@@ -10,7 +10,8 @@ import { LevelSubject } from './LevelSubject';
 import { Class } from './Class';
 import { Group } from './Group';
 import { Prof } from './Prof';
-interface ExamModel
+import { Classroom } from './Classroom';
+export interface ExamModel
   extends Model<
     InferAttributes<ExamModel>,
     InferCreationAttributes<ExamModel>
@@ -71,6 +72,15 @@ Exam.belongsTo(Prof, {
   as: 'observer',
   foreignKey: 'observerId',
 });
+Exam.belongsTo(Classroom, {
+  as: 'classroom',
+  foreignKey: 'classroomId',
+});
+Classroom.hasMany(Exam, {
+  as: 'exams',
+  foreignKey: 'classroomId',
+});
+
 Prof.hasMany(Exam, {
   as: 'surveillance',
   foreignKey: 'observerId',

@@ -8,6 +8,7 @@ import {
   Levels,
   ProfDistribution,
   Professors,
+  ProgramClassrooms,
   Subjects,
   Surveillance,
 } from './pages';
@@ -28,6 +29,7 @@ const AppRouter = () => {
           <Route path="/calendar" element={<Calendar />} />
           {/* program semaine bloqué */}
           <Route path="/surveillance" element={<Surveillance />} />
+          <Route path="/program-classrooms" element={<ProgramClassrooms />} />
         </Routes>
       </Layout>
     </Router>

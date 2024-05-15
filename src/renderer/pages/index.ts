@@ -7,3 +7,4 @@ export * from './Professors';
 export * from './Subjects';
 export * from './Surveillance';
 export * from './Classrooms';
+export * from './ProgramClassrooms';

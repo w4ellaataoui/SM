@@ -11,3 +11,12 @@ export function resolveHtmlPath(htmlFileName: string) {
   }
   return `file://${path.resolve(__dirname, '../renderer/', htmlFileName)}`;
 }
+
+// Custom RTL sorting function
+export function customRTLCompareExams(a: any, b: any) {
+  const reversedA = a.Class.name.split('').reverse().join('');
+  const reversedB = b.Class.name.split('').reverse().join('');
+  if (reversedA < reversedB) return -1;
+  if (reversedA > reversedB) return 1;
+  return 0;
+}

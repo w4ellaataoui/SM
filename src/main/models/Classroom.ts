@@ -6,7 +6,6 @@ import {
   Model,
 } from 'sequelize';
 import { sequelize } from '../db';
-import { Exam } from './Exam';
 
 export interface ClassroomModel
   extends Model<
@@ -41,4 +40,3 @@ export const Classroom = sequelize.define<ClassroomModel>(
     freezeTableName: true,
   },
 );
-Classroom.belongsTo(Exam);

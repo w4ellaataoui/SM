@@ -1,0 +1,36 @@
+.program-classrooms {
+  .ant-table {
+    .ant-table-thead {
+      .ant-table-cell {
+        direction: ltr;
+      }
+    }
+    .ant-table-row {
+      .ant-table-cell {
+        direction: ltr;
+        border-bottom-color: black;
+
+        &.exams-cell {
+          padding: 0;
+        }
+        &.ant-table-cell-row-hover {
+          background-color: white;
+        }
+      }
+      .exams-list {
+        max-height: 300px;
+        overflow-y: auto;
+        .exam {
+          padding: 10px 16px;
+          border-bottom: 1px solid #eaeaea;
+          .class-name {
+            direction: ltr;
+          }
+          .time {
+            direction: rtl;
+          }
+        }
+      }
+    }
+  }
+}

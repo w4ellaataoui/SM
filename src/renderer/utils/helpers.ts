@@ -51,7 +51,6 @@ export function calculateSumOfDurations(
 }
 
 export function doesArraysHaveSameObjects(array1: [], array2: []) {
-  console.log('aaaaaaaaa', array1, array2);
   if (!array1 || !array2) return false;
   // Check if arrays have different lengths
   if (array1.length !== array2.length) {
@@ -70,4 +69,11 @@ export function doesArraysHaveSameObjects(array1: [], array2: []) {
   }
 
   return true;
+}
+export function customRTLCompareLevels(a: any, b: any) {
+  const reversedA = a.level.split('').reverse().join('');
+  const reversedB = b.level.split('').reverse().join('');
+  if (reversedA < reversedB) return -1;
+  if (reversedA > reversedB) return 1;
+  return 0;
 }

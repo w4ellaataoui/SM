@@ -94,6 +94,11 @@ const Layout: React.FC<any> = (props: any) => {
           label: 'برمجة حصص المراقبة',
           onClick: () => shouldNavigate('/surveillance'),
         },
+        {
+          key: 'برمجة القاعات',
+          label: 'برمجة القاعات',
+          onClick: () => shouldNavigate('/program-classrooms'),
+        },
       ],
     },
   ];

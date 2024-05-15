@@ -57,20 +57,6 @@ export const Calendar = () => {
     rtl: true,
   });
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
-  // const unTouched = useMemo(
-  //   () =>
-  //     doesArraysHaveSameObjects(
-  //       calendarRef.current
-  //         ?.getApi()
-  //         .getEvents()
-  //         .map((e: EventApi) => e.toPlainObject()),
-  //       storedCalendar,
-  //       // ?.map(
-  //       //   (event: any) => event.extendedProps.LevelSubjectId,
-  //       // ),
-  //     ),
-  //   [JSON.stringify(plannedExams, null, 2), storedCalendar],
-  // );
   const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
     const calendarContainer = calendarRef.current.elRef.current;
     const calendarView = calendarContainer.querySelector(
@@ -212,21 +198,7 @@ export const Calendar = () => {
               className="submit-btn"
               type="primary"
               size="large"
-              disabled={
-                plannedExams.length === 0
-                // || unTouched
-                //calendar isn't changed
-                // DoesArraysHaveSameObjects(
-                //   calendarRef.current
-                //     ?.getApi()
-                //     .getEvents()
-                //     .map((e: EventApi) => e.toPlainObject()),
-                //   storedCalendar,
-                //   // ?.map(
-                //   //   (event: any) => event.extendedProps.LevelSubjectId,
-                //   // ),
-                // )
-              }
+              disabled={plannedExams.length === 0}
               onClick={handleSaveCalendar}
             >
               برمجة الاسبوع المغلق
@@ -292,9 +264,9 @@ export const Calendar = () => {
                   <Tag
                     key={subjectToPass.id}
                     data-event={JSON.stringify({
-                      title: `${subjectToPass.Subject.name}\n ‎ ${levels.find(
-                        (lvl) => lvl.id === selectedLevel,
-                      )?.abbrev} `,
+                      title: `${subjectToPass.Subject.name}\n ‎ ${
+                        levels.find((lvl) => lvl.id === selectedLevel)?.abbrev
+                      } `,
                       duration: getDuration(
                         //@ts-ignore
                         subjectToPass[`examDuration${trimester}`],
