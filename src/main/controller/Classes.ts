@@ -165,9 +165,18 @@ ipcMain.on('toggle-class-groups', async function (event, query) {
       const assignedExams: any = await Exam.count({
         //@ts-ignore
         where: {
-          observerId: {
-            [Op.not]: null,
-          },
+          [Op.or]: [
+            {
+              observerId: {
+                [Op.not]: null,
+              },
+            },
+            {
+              classroomId: {
+                [Op.not]: null,
+              },
+            },
+          ],
         },
       });
       const assignedBackups: any = await Backup.count({
@@ -184,7 +193,7 @@ ipcMain.on('toggle-class-groups', async function (event, query) {
         buttons: ['موافق', 'رجوع'],
         defaultId: 0,
         title: '!إحذر',
-        message: 'إذا غيرت هذه الخانة الآن ستفقد برمجة حصص المراقبة ',
+        message: '! إذا غيرت الرزنامة الآن ستفقد برمجة حصص المراقبة والقاعات',
       };
       if (assignedBackups || assignedExams) {
         // inform the user that all programming will be lost

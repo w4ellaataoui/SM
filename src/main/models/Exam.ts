@@ -24,6 +24,7 @@ export interface ExamModel
   classId?: number;
   groupId?: number;
   observerId?: number;
+  classroomId?: number;
 }
 
 export const Exam = sequelize.define<ExamModel>(

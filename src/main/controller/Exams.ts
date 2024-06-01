@@ -22,9 +22,18 @@ ipcMain.on('generate-exams', async function (event, query) {
     const assignedExams: any = await Exam.count({
       //@ts-ignore
       where: {
-        observerId: {
-          [Op.not]: null,
-        },
+        [Op.or]: [
+          {
+            observerId: {
+              [Op.not]: null,
+            },
+          },
+          {
+            classroomId: {
+              [Op.not]: null,
+            },
+          },
+        ],
       },
     });
     const assignedBackups: any = await Backup.count({
@@ -41,7 +50,7 @@ ipcMain.on('generate-exams', async function (event, query) {
       buttons: ['موافق', 'رجوع'],
       defaultId: 0,
       title: '!إحذر',
-      message: 'إذا غيرت الرزنامة الآن ستفقد برمجة حصص المراقبة ',
+      message: '! إذا غيرت الرزنامة الآن ستفقد برمجة حصص المراقبة والقاعات',
     };
     if (assignedBackups || assignedExams) {
       dialog.showMessageBox(mainWindow!, options).then(async (response) => {

@@ -12,22 +12,46 @@
 
         &.exams-cell {
           padding: 0;
+          vertical-align: top;
         }
         &.ant-table-cell-row-hover {
           background-color: white;
         }
       }
-      .exams-list {
-        max-height: 300px;
-        overflow-y: auto;
-        .exam {
-          padding: 10px 16px;
+      .sessions-list {
+        .session-wrapper {
+          width: 100%;
+          max-height: 300px;
+          overflow-y: auto;
           border-bottom: 1px solid #eaeaea;
-          .class-name {
-            direction: ltr;
+
+          .session-name {
+            position: sticky;
+            top: 0;
+            padding: 15px 10px;
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+            white-space: break-spaces;
+            text-align: center;
+            letter-spacing: 1px;
+            border-right: 1px solid #eaeaea;
+            background-color: #dfa1e8;
           }
-          .time {
-            direction: rtl;
+          .exams-list {
+            width: 100%;
+            .exam {
+              padding: 15px;
+              border-bottom: 1px solid #eaeaea;
+
+              .class-name {
+                direction: ltr;
+                border-bottom: 2px solid #a0c2ff;
+                min-width: fit-content;
+              }
+              .ant-select {
+                width: 110px;
+              }
+            }
           }
         }
       }
