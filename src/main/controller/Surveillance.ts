@@ -239,19 +239,6 @@ const getProfAssignableSessions = (
     ),
   );
   return filteredSessions;
-  //filter out duplicate backups
-  // return filteredSessions.reduce((acc, curr) => {
-  //   const isDuplicate = acc.some(
-  //     (session: any) =>
-  //       !session.levelSubjectId &&
-  //       session.startDate === curr.startDate &&
-  //       session.endDate === curr.endDate,
-  //   );
-  //   if (!isDuplicate) {
-  //     acc.push(curr);
-  //   }
-  //   return acc;
-  // }, []);
 };
 ipcMain.on('assign-session', async function (event, query) {
   try {

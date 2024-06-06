@@ -24,7 +24,7 @@ export const DisabledWrapper = ({
                 </Button>
               }
               type="warning"
-              message="الرجاء تحديد المستويات أولا"
+              message="الرجاء تحديد المستويات و القاعات أولا"
             />
           </div>
         </div>

@@ -8,6 +8,7 @@ import {
   Tag,
   Typography,
   notification,
+  message,
 } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Level, Subject } from '../utils/types';
@@ -50,12 +51,18 @@ export const Calendar = () => {
   );
   const [selectedLevel, setSelectedLevel] = useState<number>(1);
   const [levels, setLevels] = useState<Level[]>([]);
+  const [classroomsCount, setClassroomsCount] = useState();
+  const [lastDroppedEvent, setLastDroppedEvent] = useState<EventApi>();
   //init after fetching stored calendar
   const [storedCalendar, setStoredCalendar] = useState<any>();
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
   });
+  const [messageApi, messageContextHolder] = message.useMessage({
+    maxCount: 1,
+  });
+
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
   const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
     const calendarContainer = calendarRef.current.elRef.current;
@@ -83,6 +90,8 @@ export const Calendar = () => {
 
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
+    window.electron.ipcRenderer.sendMessage('fetch-classrooms-count');
+
     window.electron.ipcRenderer.sendMessage('fetch-levels', {
       activeOnly: true,
     });
@@ -90,6 +99,10 @@ export const Calendar = () => {
       if (res.error) return notifications.error({ message: res.error });
       setLevels(res.levels);
       if (res.levels.length) setSelectedLevel(res.levels[0].id);
+    });
+    window.electron.ipcRenderer.on('fetched-classrooms-count', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+      setClassroomsCount(res);
     });
     window.electron.ipcRenderer.on('removed-calendar', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -129,19 +142,74 @@ export const Calendar = () => {
     });
   }, [levels]);
   useEffect(() => {
+    window.electron.ipcRenderer.on('fetched-availability', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      const eventToUpdate: EventApi = calendarRef.current
+        ?.getApi()
+        .getEvents()
+        .find(
+          (e: EventApi) =>
+            e.extendedProps.LevelSubjectId === res.levelSubjectId,
+        );
+      if (!res.isAvailabilityEnough) {
+        if (res.isUpdate && lastDroppedEvent) {
+          eventToUpdate.setStart(lastDroppedEvent.start!);
+          eventToUpdate.setEnd(lastDroppedEvent.end!);
+        } else {
+          eventToUpdate.remove();
+          setPlannedExams((prev: any) =>
+            prev.filter((examId: number) => examId !== res.levelSubjectId),
+          );
+        }
+        messageApi.error({
+          content: 'القاعات المتاحة لا تسمح بهذا التعيين',
+          onClick: () => messageApi.destroy(),
+        });
+      } else {
+        setLastDroppedEvent(eventToUpdate);
+      }
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('fetched-availability');
+    };
+  }, [lastDroppedEvent]);
+  useEffect(() => {
     if (selectedLevel !== undefined)
       window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level', {
         levelId: selectedLevel,
       });
   }, [selectedLevel]);
 
-  const handleDrop = (args: any) => {
+  const handleDrop = (eventDropInfo: any) => {
+    const calendarEvents = calendarRef.current
+      ?.getApi()
+      .getEvents()
+      .map((e: EventApi) => e.toPlainObject());
+    setLastDroppedEvent(eventDropInfo.oldEvent);
+    window.electron.ipcRenderer.sendMessage(
+      'fetch-availability',
+      calendarEvents,
+      eventDropInfo.event.toPlainObject(),
+      true,
+    );
+  };
+  const handleReceive = (args: any) => {
+    const calendarEvents = calendarRef.current
+      ?.getApi()
+      .getEvents()
+      .map((e: EventApi) => e.toPlainObject());
+    setLastDroppedEvent(args.event);
+
+    window.electron.ipcRenderer.sendMessage(
+      'fetch-availability',
+      calendarEvents,
+      args.event.toPlainObject(),
+    );
     setPlannedExams([
       ...plannedExams,
       args.event.toPlainObject().extendedProps.LevelSubjectId,
     ]);
   };
-
   const getDuration = (duration: number) => {
     if (!duration) return '01:00';
     const hours = Math.floor(duration);
@@ -158,7 +226,6 @@ export const Calendar = () => {
       ?.getApi()
       .getEvents()
       .map((e: EventApi) => e.toPlainObject());
-    console.log('c', calendarEvents);
     window.electron.ipcRenderer.sendMessage('generate-exams', {
       calendar: calendarEvents,
       trimester,
@@ -169,8 +236,10 @@ export const Calendar = () => {
   };
   return (
     <DisabledWrapper
-      disabled={!levels.length}
-      action={() => navigate('/levels')}
+      disabled={!levels.length || !classroomsCount}
+      action={() =>
+        !levels.length ? navigate('/levels') : navigate('/classrooms')
+      }
     >
       <div className="calendar-page">
         <Flex className="settings-section" vertical gap={20}>
@@ -306,7 +375,8 @@ export const Calendar = () => {
               plugins={[interactionPlugin, timeGridPlugin]}
               droppable={true}
               editable={true}
-              eventReceive={handleDrop}
+              eventReceive={handleReceive}
+              eventDrop={handleDrop}
               eventDragStop={handleEventRemove}
               slotLabelFormat={{
                 hour: 'numeric',
@@ -339,6 +409,7 @@ export const Calendar = () => {
         </Flex>
 
         {contextHolder}
+        {messageContextHolder}
       </div>
     </DisabledWrapper>
   );
