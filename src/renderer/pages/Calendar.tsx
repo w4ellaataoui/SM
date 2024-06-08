@@ -49,8 +49,10 @@ export const Calendar = () => {
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
       : [dayjs().startOf('week'), dayjs().endOf('week')],
   );
-  const [selectedLevel, setSelectedLevel] = useState<number>(1);
+  const [selectedLevelId, setSelectedLevelId] = useState(1);
   const [levels, setLevels] = useState<Level[]>([]);
+  const selectedLevel = levels.find((lvl) => lvl.id === selectedLevelId);
+
   const [classroomsCount, setClassroomsCount] = useState();
   const [lastDroppedEvent, setLastDroppedEvent] = useState<EventApi>();
   //init after fetching stored calendar
@@ -87,7 +89,9 @@ export const Calendar = () => {
       );
     }
   };
-
+  const eventAllow = (dropInfo: any) => {
+    return dayjs.utc(dropInfo.start).get('hours') >= 8;
+  };
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
     window.electron.ipcRenderer.sendMessage('fetch-classrooms-count');
@@ -98,7 +102,7 @@ export const Calendar = () => {
     window.electron.ipcRenderer.on('fetched-levels', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       setLevels(res.levels);
-      if (res.levels.length) setSelectedLevel(res.levels[0].id);
+      if (res.levels.length) setSelectedLevelId(res.levels[0].id);
     });
     window.electron.ipcRenderer.on('fetched-classrooms-count', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -174,11 +178,11 @@ export const Calendar = () => {
     };
   }, [lastDroppedEvent]);
   useEffect(() => {
-    if (selectedLevel !== undefined)
+    if (selectedLevelId !== undefined)
       window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level', {
-        levelId: selectedLevel,
+        levelId: selectedLevelId,
       });
-  }, [selectedLevel]);
+  }, [selectedLevelId]);
 
   const handleDrop = (eventDropInfo: any) => {
     const calendarEvents = calendarRef.current
@@ -315,17 +319,25 @@ export const Calendar = () => {
               حذف الرزنامة
             </Button>
           </Space>
+          <Typography.Text className="total-groups">
+            <Typography.Text strong>
+              {selectedLevel?.totalGroups}
+            </Typography.Text>
+            {`:  مجموع أقسام / أفواج  ${selectedLevel?.name}`}
+          </Typography.Text>
         </Flex>
         <Flex gap={10}>
           <div className="subjects-panel">
-            <Select
-              value={selectedLevel}
-              onChange={(value) => setSelectedLevel(value)}
-              options={levels.map((level) => ({
-                value: level.id,
-                label: level.name,
-              }))}
-            />
+            <div className="sticky-header">
+              <Select
+                value={selectedLevelId}
+                onChange={(value) => setSelectedLevelId(value)}
+                options={levels.map((level) => ({
+                  value: level.id,
+                  label: level.name,
+                }))}
+              />
+            </div>
             <Flex vertical gap={10} ref={examsContainer}>
               {subjectsToPass
                 ?.filter((subject) => !plannedExams.includes(subject.id))
@@ -333,21 +345,19 @@ export const Calendar = () => {
                   <Tag
                     key={subjectToPass.id}
                     data-event={JSON.stringify({
-                      title: `${subjectToPass.Subject.name}\n ‎ ${
-                        levels.find((lvl) => lvl.id === selectedLevel)?.abbrev
-                      } `,
+                      title: `${subjectToPass.Subject.name}\n ‎ ${selectedLevel?.abbrev} `,
                       duration: getDuration(
                         //@ts-ignore
                         subjectToPass[`examDuration${trimester}`],
                       ),
-                      backgroundColor: colors[selectedLevel],
+                      backgroundColor: colors[selectedLevelId],
                       extendedProps: {
                         LevelSubjectId: subjectToPass.id,
-                        levelId: selectedLevel,
+                        levelId: selectedLevelId,
                       },
                     })}
                     className="subject"
-                    color={colors[selectedLevel]}
+                    color={colors[selectedLevelId]}
                   >
                     {subjectToPass.Subject.name}
                   </Tag>
@@ -378,6 +388,7 @@ export const Calendar = () => {
               eventReceive={handleReceive}
               eventDrop={handleDrop}
               eventDragStop={handleEventRemove}
+              eventAllow={eventAllow}
               slotLabelFormat={{
                 hour: 'numeric',
                 minute: '2-digit',

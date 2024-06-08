@@ -48,3 +48,4 @@ export const Class = sequelize.define<ClassModel>(
   },
 );
 Class.belongsTo(Level);
+Level.hasMany(Class, { as: 'classes' });

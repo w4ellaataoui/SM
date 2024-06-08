@@ -3,18 +3,29 @@ import { ipcMain } from 'electron';
 import { store } from '../store';
 ipcMain.on('fetch-levels', async function (event, query) {
   try {
-    const levels = await Level.findAll({
+    let levels = await Level.findAll({
       nest: true,
       include: [
         {
           association: 'studies',
           through: { attributes: [] },
         },
+        {
+          association: 'classes',
+        },
       ],
       where: query?.activeOnly ? { active: true } : undefined,
     });
+    let parsedLevels = JSON.parse(JSON.stringify(levels, null, 2));
+    parsedLevels = parsedLevels.map((level: any) => {
+      let totalGroups = level.nbrClass;
+      level.classes.forEach((c: any) => {
+        if (c.divided) totalGroups += 1;
+      });
+      return { ...level, totalGroups };
+    });
     event.sender.send('fetched-levels', {
-      levels: JSON.parse(JSON.stringify(levels, null, 2)),
+      levels: parsedLevels,
     });
   } catch (error) {
     console.log('err', error);

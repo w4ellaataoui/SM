@@ -4,6 +4,7 @@ export type Level = {
   abbrev: string;
   active: boolean;
   nbrClass?: number;
+  totalGroups?: number;
 };
 export type Class = {
   id: number;
