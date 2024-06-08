@@ -85,7 +85,7 @@ export const ProfDistribution = () => {
     });
     window.electron.ipcRenderer.on('fetched-unassigned-classes', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      setClasses(res.data.sort(reversedSort));
+      setClasses(res.data);
     });
 
     window.electron.ipcRenderer.sendMessage('fetch-subjects');
@@ -158,8 +158,8 @@ export const ProfDistribution = () => {
         onRow={(row: any) => ({
           onClick: () => {
             selectedClasses.includes(row.id)
-              ? setSelectedClasses(
-                  (prev) => prev?.filter((id: Key) => id !== row.id),
+              ? setSelectedClasses((prev) =>
+                  prev?.filter((id: Key) => id !== row.id),
                 )
               : setSelectedClasses((prev) => prev?.concat(row.id));
           },

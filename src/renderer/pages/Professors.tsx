@@ -39,6 +39,7 @@ export const Professors = () => {
   const [teachedSubjects, setTeachedSubjects] = useState<number[]>([]);
   const [speciality, setSpeciality] = useState();
   const [form] = Form.useForm();
+  const observation = Form.useWatch('observation', form);
   const containerRef = useRef<HTMLDivElement>(null);
   const handleViewClasses = (profId: number) => {
     window.electron.ipcRenderer.sendMessage('fetch-prof-classes', { profId });
@@ -49,6 +50,8 @@ export const Professors = () => {
       title: 'الإسم و الّقب',
       dataIndex: 'name',
       align: 'right',
+      sorter: (a, b) => a.name.localeCompare(b.name, 'ar'),
+      defaultSortOrder: 'ascend',
     },
     {
       key: 'specialty',
@@ -61,7 +64,9 @@ export const Professors = () => {
       title: 'تاريخ الإنتداب',
       dataIndex: 'recruitmentDate',
       align: 'right',
-      render: (recruitmentDate) => dayjs(recruitmentDate).format('YY/MM/DD'),
+      render: (recruitmentDate) => dayjs(recruitmentDate).format('YYYY/MM/DD'),
+      sorter: (a, b) =>
+        dayjs(a.recruitmentDate).isBefore(dayjs(b.recruitmentDate)) ? -1 : 1,
     },
     {
       key: 'observation',
@@ -295,8 +300,12 @@ export const Professors = () => {
     let profPayload = {
       ...data,
       recruitmentDate: data.recruitmentDate.toISOString(),
+      observation: observation
+        ? `${observation || ''} ${observation === 'تكملة' ? data.institution : ''}`
+        : undefined,
     };
     delete profPayload.subjectIds;
+    delete profPayload.institution;
     if (idToEdit) {
       window.electron.ipcRenderer.sendMessage('update-prof', {
         id: idToEdit,
@@ -471,8 +480,29 @@ export const Professors = () => {
               <DatePicker placeholder="تاريخ الإنتداب" />
             </Form.Item>
             <Form.Item label="الملاحظة" name={'observation'}>
-              <Input placeholder="الملاحظة" />
+              <Select
+                allowClear
+                placeholder="الملاحظة"
+                options={[
+                  { label: 'نائب', value: 'نائب' },
+                  { label: 'تكملة', value: 'تكملة' },
+                ]}
+              />
             </Form.Item>
+            {observation === 'تكملة' && (
+              <Form.Item
+                label="مؤسسة التكملة"
+                name={'institution'}
+                rules={[
+                  {
+                    required: true,
+                    message: 'الرجاء إدخال مؤسسة التكملة',
+                  },
+                ]}
+              >
+                <Input placeholder="مؤسسة التكملة" />
+              </Form.Item>
+            )}
             <Form.Item
               label="المواد التي يدرسها"
               name={'subjectIds'}

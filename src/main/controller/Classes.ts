@@ -28,6 +28,9 @@ ipcMain.on('fetch-classes', async function (event, _query) {
           association: 'groups',
         },
       ],
+      order: [
+        [{ model: Level, as: 'level' }, 'id', 'ASC'], // Order by Profile's age in ascending order
+      ],
     });
     event.sender.send('fetched-classes', {
       data: JSON.parse(JSON.stringify(data, null, 2)),
@@ -102,6 +105,9 @@ ipcMain.on('fetch-unassigned-classes', async function (event, query) {
             },
           ],
         },
+      ],
+      order: [
+        [{ model: Level, as: 'level' }, 'id', 'ASC'], // Order by Profile's age in ascending order
       ],
     });
     event.sender.send('fetched-unassigned-classes', {

@@ -23,6 +23,7 @@ export const Classes = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
   });
+  console.log('h', classes);
   const columns: ColumnsType<Class & { changed?: boolean }> = [
     {
       key: 'name',
@@ -254,7 +255,7 @@ export const Classes = () => {
   };
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-classes', (res: any) => {
-      setClasses(res.data.sort(reversedSort));
+      setClasses(res.data);
     });
     window.electron.ipcRenderer.on('updated-class-size', (res: any) => {
       if (res.error) notifications.error({ message: res.error });
