@@ -254,15 +254,15 @@ export const Calendar = () => {
               options={[
                 {
                   label: 'الثلاثي الأول',
-                  value: 1,
+                  value: 'الثلاثي الأول',
                 },
                 {
                   label: 'الثلاثي الثاني',
-                  value: 2,
+                  value: 'الثلاثي الثاني',
                 },
                 {
                   label: 'الثلاثي الثالث',
-                  value: 3,
+                  value: 'الثلاثي الثالث',
                 },
               ]}
               onChange={(val) => setTrimester(val)}

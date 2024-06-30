@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { Class, Prof, Subject, SubjectProf, Teaches } from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-profs', async function (event, query) {
@@ -132,6 +133,41 @@ ipcMain.on('fetch-prof-classes', async function (event, query) {
     });
   } catch (error) {
     event.sender.send('fetched-prof-classes', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
+  }
+});
+ipcMain.on('fetch-prof-surveillance', async function (event, query) {
+  try {
+    const profs = await Prof.findAll({
+      nest: true,
+      include: [
+        {
+          association: 'surveillance',
+          attributes: ['startDate', 'endDate'],
+        },
+        {
+          association: 'backups',
+          attributes: ['startDate', 'endDate'],
+        },
+      ],
+    });
+
+    const profsSurveillance = profs
+      .map((prof) => ({
+        ...prof.toJSON(),
+        sessions: [
+          ...(prof?.surveillance || []),
+          ...(prof?.backups || []),
+        ].sort((a: any, b: any) =>
+          dayjs(a.startDate).isBefore(dayjs(b.startDate)) ? -1 : 1,
+        ),
+      }))
+      .filter((prof) => !!prof.sessions.length);
+    event.sender.send('fetched-prof-surveillance', {
+      data: JSON.parse(JSON.stringify(profsSurveillance, null, 2)),
+    });
+  } catch (error) {
+    event.sender.send('fetched-prof-surveillance', { error: 'لقد حدث خطأ!' });
     console.log('err', error);
   }
 });

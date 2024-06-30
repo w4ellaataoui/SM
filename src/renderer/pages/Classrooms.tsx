@@ -132,6 +132,7 @@ export const Classrooms = () => {
           showTotal: (total) => `${total} ${total > 1 ? 'قاعات' : 'قاعة'}`,
         }}
         locale={{ emptyText: 'أضف القاعات' }}
+        sticky
       />
       {openAddModal && (
         <Modal

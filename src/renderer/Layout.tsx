@@ -101,6 +101,17 @@ const Layout: React.FC<any> = (props: any) => {
         },
       ],
     },
+    {
+      key: 'print',
+      label: 'طباعة',
+      children: [
+        {
+          key: 'استدعاءات الأساتذة',
+          label: 'استدعاءات الأساتذة',
+          onClick: () => shouldNavigate('/print-prof-summons'),
+        },
+      ],
+    },
   ];
 
   const theme: ThemeConfig = {

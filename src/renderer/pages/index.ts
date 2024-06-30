@@ -8,3 +8,4 @@ export * from './Subjects';
 export * from './Surveillance';
 export * from './Classrooms';
 export * from './ProgramClassrooms';
+export * from './print';

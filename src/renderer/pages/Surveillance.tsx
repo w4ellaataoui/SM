@@ -59,11 +59,15 @@ export const Surveillance = () => {
     storedBackupPercentage || 50,
   );
   const handleAssignSession = (session: any) => {
-    window.electron.ipcRenderer.sendMessage('assign-session', {
-      profId: selectedProf,
-      sessionId: session.id,
-      isBackup: session.isBackup,
-    });
+    try {
+      window.electron.ipcRenderer.sendMessage('assign-session', {
+        profId: selectedProf,
+        sessionId: session.id,
+        isBackup: session.isBackup,
+      });
+    } catch (error) {
+      notification.error({ message: 'error' });
+    }
   };
   const handleBackupPercentageChange = () => {
     if (backupPercentage) {
@@ -251,9 +255,13 @@ export const Surveillance = () => {
     });
     window.electron.ipcRenderer.on('assigned-session', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
-      window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
-        profId: selectedProf,
-      });
+      try {
+        window.electron.ipcRenderer.sendMessage('fetch-possible-sessions', {
+          profId: selectedProf,
+        });
+      } catch (error) {
+        notification.error({ message: 'error' });
+      }
     });
     window.electron.ipcRenderer.on('unassigned-session', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
