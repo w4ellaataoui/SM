@@ -49,3 +49,6 @@ Subject.belongsToMany(Level, {
 LevelSubject.belongsTo(Subject, {
   foreignKey: 'subjectId',
 });
+LevelSubject.belongsTo(Level, {
+  foreignKey: 'levelId',
+});

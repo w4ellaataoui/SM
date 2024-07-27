@@ -70,14 +70,16 @@ export const ProfDistribution = () => {
     setSelectedClasses([]);
   };
   useEffect(() => {
-    window.electron.ipcRenderer.on('fetched-subjects', (res: any) => {
+    window.electron.ipcRenderer.on('fetched-active-subjects', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+
       setSubjectsOptions(
-        res.data.map((subject: Subject) => ({
+        res.map((subject: Subject) => ({
           label: subject.name,
           value: subject.id,
         })),
       );
-      setSelectedSubject(res.data[0].id);
+      setSelectedSubject(res[0].id);
     });
     window.electron.ipcRenderer.on('fetched-profs-by-subject', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -88,7 +90,7 @@ export const ProfDistribution = () => {
       setClasses(res.data);
     });
 
-    window.electron.ipcRenderer.sendMessage('fetch-subjects');
+    window.electron.ipcRenderer.sendMessage('fetch-active-subjects');
   }, []);
   useEffect(() => {
     if (!selectedSubject) return;

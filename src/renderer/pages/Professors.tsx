@@ -362,6 +362,9 @@ export const Professors = () => {
     window.electron.ipcRenderer.sendMessage('fetch-profs', {
       specialityFilter,
     });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('fetched-profs');
+    };
   }, [specialityFilter]);
 
   return (

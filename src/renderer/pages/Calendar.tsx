@@ -42,7 +42,7 @@ export const Calendar = () => {
   const calendarRef = useRef<any>(null);
   const examsContainer = useRef<any>();
   const [subjectsToPass, setSubjectsToPass] = useState<SubjectToPass[]>();
-  const [trimester, setTrimester] = useState(1);
+  const [trimester, setTrimester] = useState('الثلاثي الأول');
   const storedExamsRange: any = window.electron.store.get('exams-range');
   const [examsRange, setExamsRange] = useState<[Dayjs, Dayjs]>(
     storedExamsRange

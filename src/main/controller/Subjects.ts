@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { LevelSubject, Prof, Subject } from './../models';
+import { Level, LevelSubject, Prof, Subject } from './../models';
 import { ipcMain } from 'electron';
 ipcMain.on('fetch-subjects', async function (event, query) {
   try {
@@ -131,6 +131,51 @@ ipcMain.on('fetch-subjects-by-level', async function (event, query) {
   } catch (error) {
     console.log('errr', error);
     event.sender.send('fetched-subjects', {
+      error: 'لقد حدث خطأ !',
+    });
+  }
+});
+ipcMain.on('fetch-active-subjects', async function (event, query) {
+  try {
+    const activeLevelSubjects = await LevelSubject.findAll({
+      include: [
+        {
+          model: Level,
+          where: {
+            active: true,
+          },
+          attributes: [],
+        },
+        {
+          model: Subject,
+          attributes: ['id', 'name'],
+        },
+      ],
+      attributes: [
+        'id',
+        'passable',
+        'examDuration1',
+        'examDuration2',
+        'examDuration3',
+      ],
+      group: ['LevelSubject.id', 'Subject.id'],
+    });
+    const res = activeLevelSubjects
+      .filter(
+        (levelSubject: any, index, self) =>
+          index ===
+          self.findIndex(
+            (ls: any) => ls.Subject.id === levelSubject.Subject.id,
+          ),
+      )
+      .map((levelSubject: any) => levelSubject.Subject);
+    event.sender.send(
+      'fetched-active-subjects',
+      JSON.parse(JSON.stringify(res)),
+    );
+  } catch (error) {
+    console.error('Error fetching active LevelSubjects:', error);
+    event.sender.send('fetched-active-subjects', {
       error: 'لقد حدث خطأ !',
     });
   }
