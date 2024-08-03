@@ -320,6 +320,7 @@ export const Professors = () => {
     }
 
     form.resetFields();
+    setTeachedSubjects([]);
     setOpenAddModal(false);
     setIdToEdit(null);
   };
@@ -411,6 +412,7 @@ export const Professors = () => {
           onCancel={() => {
             form.resetFields();
             setOpenAddModal(false);
+            setTeachedSubjects([]);
           }}
           destroyOnClose
           getContainer={() => containerRef.current || document.body}
