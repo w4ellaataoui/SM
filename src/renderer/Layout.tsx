@@ -107,7 +107,7 @@ const Layout: React.FC<any> = (props: any) => {
       children: [
         {
           key: 'استدعاءات الأساتذة',
-          label: 'استدعاءات الأساتذة',
+          label: 'إستدعاءات الأساتذة',
           onClick: () => shouldNavigate('/print-prof-summons'),
         },
       ],

@@ -37,12 +37,12 @@ export const ProfSummons = () => {
     //Defining the text which we need to include in our PDF
     const rtl = (text: string) => text.split(' ').reverse().join('  ');
     var docDefinition: TDocumentDefinitions = {
-      info: { title: 'summons' },
+      info: { title: 'إستدعاءات الأساتذة' },
       pageSize: 'A4',
       language: 'arabe',
       //Specifying content of our file
       content: profSummons
-        .map((profData: any) => {
+        .map((profData: any, index) => {
           const profSurveillance = profData.surveillance.reduce(
             (acc: any, session: any) => {
               const startDate = dayjs(session.startDate).format('MM-DD-dddd');
@@ -83,12 +83,12 @@ export const ProfSummons = () => {
               text: rtl(
                 `من مدير)ة( معهد ${schoolData.name} ${schoolData.town}`,
               ),
-              style: ['subtitle', 'bold', 'underline'],
+              style: ['subtitle', 'bold', 'underline', 'arial'],
             },
 
             {
               stack: [
-                rtl(`)إلى السيد)ة ${profData.name}`),
+                rtl(` ${profData.name} `) + rtl(` إلى السيد` + ')ة('),
                 rtl(
                   `وبعد، أتشرف باستدعائكـم لمراقبة الفروض التأليفية للأسبوع المغلق لـ` +
                     `${trimester} طبقا للرزنامة التالية:`,
@@ -107,7 +107,7 @@ export const ProfSummons = () => {
                   alignment: 'center',
                   style: 'table',
                   table: {
-                    widths: [150, 150, 150],
+                    widths: [160, 160, 160],
                     body: [
                       [
                         {
@@ -140,7 +140,6 @@ export const ProfSummons = () => {
                                   `,
                                   )
                                   .join('')} ${day}`,
-                                // alignment: 'center',
                               },
                             ],
                           ].concat(
@@ -160,20 +159,113 @@ export const ProfSummons = () => {
                   },
                   layout: {
                     paddingTop: function (i: number) {
-                      // return i === 0 ? 0 : 8;
-                      return 5;
+                      return 3;
                     },
                     paddingBottom: function (i: number) {
-                      return 5;
+                      return 3;
                     },
                   },
                 },
               ],
             },
             {
-              text: '',
-              pageBreak: 'after',
+              text: rtl(
+                'و عليه فالمرغوب منكم الاطلاع بكل روية على التوصيات التالية و العمل بها بكل دقة',
+              ),
+              style: ['notice', 'bold', 'underline'],
             },
+            {
+              type: 'none',
+              style: ['list'],
+              ol: [
+                rtl(
+                  '.1 ' +
+                    'الحضور قبل 15 دق من بداية الإمتحان أمر مؤكد حفاظا على حسن سير الإمتحانات.',
+                ),
+
+                rtl(
+                  '.2 ' +
+                    'لمزيد إحكام تنظيم الإمتحان يرجى من الزملاء الأساتذة مد الإدارة بنصوص الفروض قبل ثلاث أيام من تاريخ إنجازها',
+                ),
+                rtl(
+                  'و مراجعتها قبل عمليه السحب لتفادي الإشكالات خلال الإمتحان.',
+                ),
+                rtl(
+                  '.3 القيام بالمناداة في بداية الحصّة و التثبت من الحضور و تسجيل الغيابات و الإمضاء.',
+                ),
+                rtl(
+                  '.4 إحباطا لكل محاولات الغش ومن أجل تقييم صحيح لمستوى التلاميذ فإن التزام اليقظة والانتباه أمر مأكد.',
+                ),
+                rtl(
+                  'مع الحرص على تذكبر التلاميذ بعواقب الغش في بداية كل حصة وسحب كل الوثائق منهم مهما كان حجمها أو نوعها',
+                ),
+                rtl('باستثناء أوراق التحرير.'),
+                rtl(
+                  '.5 التفرغ الكامل للمراقبة وعدم الانشغال بأي شئ آخر أمر ضروري من أجل إحباط محاولة الغش.',
+                ),
+                rtl(
+                  '.6 التأكد من أن كل تلميذ قد سلم ورقة امتحانه قبل مغادرته للقاعة.',
+                ),
+                rtl(
+                  '.7 عند تسليم أوراق التحرير إلى كتابة الامتحان يرجى من الزميل الأستاذ عدها للتأكد من أنها مطابقة لعدد التلاميذ بالقسم',
+                ),
+                rtl(' والإدارة لا تتحمل مسؤولية أي نقص بعد ذلك.'),
+                {
+                  text: [
+                    {
+                      text: rtl(
+                        'لايعتبر التخلف شرعيا إلا إذا كان مؤيدا بشهادة طبية تقدّم في الأجال القانوني.',
+                      ),
+                    },
+                    {
+                      text: rtl('.8 تسوية الغيابات:'),
+                      style: ['underline'],
+                    },
+                  ],
+                },
+                rtl(
+                  '-  إمضاء الأساتذة الإحتياطيون على ورقة الحضور قبل مغادرة مركز الإمتحان وكلّ تخلف عن الإمضاء يسوّى بوثيقة طبية',
+                ),
+              ],
+            },
+            {
+              stack: [
+                {
+                  text: ' الـــســلام و',
+                },
+                {
+                  text: 'الــمـديــــر' + ')ة(',
+                },
+              ],
+              style: ['signature'],
+            },
+            {
+              style: ['footer'],
+              stack: [
+                {
+                  text: '....................................................................................................................................................................',
+                },
+                {
+                  text: rtl(
+                    'تسلمت الأصل بتاريخ:..............................................................................................................................',
+                  ),
+                  style: ['received'],
+                },
+                {
+                  text: rtl(
+                    'الاسم و اللقب:   ................................................................................................................................',
+                  ),
+                  style: ['received'],
+                },
+              ],
+            },
+            { style: ['signature'], text: 'الإمضاء' },
+            index === profSummons.length - 1
+              ? {}
+              : {
+                  text: '',
+                  pageBreak: 'after',
+                },
           ];
         })
         .flat() as Content,
@@ -206,15 +298,40 @@ export const ProfSummons = () => {
         underline: {
           decoration: 'underline',
         },
+        notice: {
+          fontSize: 12,
+          alignment: 'center',
+          font: 'Arial',
+          marginBottom: 10,
+        },
         table: {
           font: 'Arial',
-          // alignment: 'center',
           marginTop: 10,
-          marginBottom: 30,
+          marginBottom: 55,
           fontSize: 12,
         },
         tableHeader: {
           fontSize: 12,
+        },
+        list: {
+          alignment: 'right',
+          lineHeight: 1.2,
+          fontSize: 11,
+          marginBottom: 25,
+        },
+        signature: {
+          alignment: 'left',
+          fontSize: 12,
+          marginLeft: 50,
+          marginBottom: 30,
+          bold: true,
+        },
+        footer: {
+          fontSize: 11,
+          alignment: 'right',
+        },
+        received: {
+          marginRight: 20,
         },
       },
     };
@@ -240,7 +357,6 @@ export const ProfSummons = () => {
         'fetched-prof-surveillance',
       );
       const targetElement = document.querySelector('#pdf-container');
-      debugger;
       if (!targetElement) return;
       targetElement.innerHTML = '';
     };
@@ -251,7 +367,6 @@ export const ProfSummons = () => {
     setSchoolData(schoolData);
     setTrimester(trimester);
   }, []);
-  // return <button onClick={printPDF}>printPDF</button>;
   return (
     <div>
       <div id="pdf-container" />
