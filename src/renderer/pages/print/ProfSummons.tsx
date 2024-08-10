@@ -7,6 +7,7 @@ import { amiri, amiriBold, arial, arialBold } from './fonts';
 import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
+import { Alert, Typography } from 'antd';
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -19,7 +20,7 @@ window.pdfMake.vfs['Amiri-Bold.ttf'] = amiriBold;
 export const ProfSummons = () => {
   const [schoolData, setSchoolData] = useState<any>();
   const [trimester, setTrimester] = useState();
-
+  const [noData, setNoData] = useState(false);
   function printPDF(profSummons: []) {
     //Specifying the fonts which we are going to use in our PDF
     pdfMake.fonts = {
@@ -43,7 +44,7 @@ export const ProfSummons = () => {
       //Specifying content of our file
       content: profSummons
         .map((profData: any, index) => {
-          const profSurveillance = profData.surveillance.reduce(
+          const profSurveillance = profData.sessions.reduce(
             (acc: any, session: any) => {
               const startDate = dayjs(session.startDate).format('MM-DD-dddd');
               if (!acc[startDate]) {
@@ -349,7 +350,10 @@ export const ProfSummons = () => {
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-prof-surveillance');
     window.electron.ipcRenderer.on('fetched-prof-surveillance', (res: any) => {
-      printPDF(res?.data);
+      if (!!res?.data.length) printPDF(res?.data);
+      else {
+        setNoData(true);
+      }
     });
 
     return () => {
@@ -370,6 +374,14 @@ export const ProfSummons = () => {
   return (
     <div>
       <div id="pdf-container" />
+      {noData && (
+        <Alert
+          type="warning"
+          message={<Typography.Text strong>لا توجد معطيات</Typography.Text>}
+          showIcon
+          description="قم ببرمجة حصص المراقبة أولاً"
+        />
+      )}
     </div>
   );
 };

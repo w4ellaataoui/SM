@@ -235,7 +235,7 @@ const getProfAssignableSessions = (
     assignedSessions.every(
       (as) =>
         dayjs(session.endDate).isBefore(dayjs(as.startDate)) ||
-        dayjs(as.endDate).isBefore(dayjs(session.endDate)),
+        dayjs(session.startDate).isAfter(dayjs(as.endDate)),
     ),
   );
   return filteredSessions;

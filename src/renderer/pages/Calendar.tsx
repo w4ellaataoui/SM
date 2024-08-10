@@ -25,10 +25,6 @@ import { EventApi } from '@fullcalendar/core';
 import { DeleteOutlined } from '@ant-design/icons';
 import { DisabledWrapper } from '../components';
 import { useNavigate } from 'react-router-dom';
-import {
-  arraysHaveSameValues,
-  doesArraysHaveSameObjects,
-} from '../utils/helpers';
 
 type SubjectToPass = {
   id: number; //levelSubjectId (to create exams)
@@ -37,6 +33,23 @@ type SubjectToPass = {
   examDuration2: number;
   examDuration3: number;
 };
+const trimesterOptions = [
+  {
+    label: 'الثلاثي الأول',
+    value: 'الثلاثي الأول',
+    title: '1',
+  },
+  {
+    label: 'الثلاثي الثاني',
+    value: 'الثلاثي الثاني',
+    title: '2',
+  },
+  {
+    label: 'الثلاثي الثالث',
+    value: 'الثلاثي الثالث',
+    title: '3',
+  },
+];
 export const Calendar = () => {
   const navigate = useNavigate();
   const calendarRef = useRef<any>(null);
@@ -251,20 +264,8 @@ export const Calendar = () => {
             <Typography.Text> رزنامة:</Typography.Text>
             <Select
               value={trimester}
-              options={[
-                {
-                  label: 'الثلاثي الأول',
-                  value: 'الثلاثي الأول',
-                },
-                {
-                  label: 'الثلاثي الثاني',
-                  value: 'الثلاثي الثاني',
-                },
-                {
-                  label: 'الثلاثي الثالث',
-                  value: 'الثلاثي الثالث',
-                },
-              ]}
+              //todo add enum to map trimester to an integer to use in getDuration
+              options={trimesterOptions}
               onChange={(val) => setTrimester(val)}
             />
             <Button
@@ -348,7 +349,9 @@ export const Calendar = () => {
                       title: `${subjectToPass.Subject.name}\n ‎ ${selectedLevel?.abbrev} `,
                       duration: getDuration(
                         //@ts-ignore
-                        subjectToPass[`examDuration${trimester}`],
+                        subjectToPass[
+                          `examDuration${trimesterOptions.find((tr) => tr.value === trimester)?.title}`
+                        ],
                       ),
                       backgroundColor: colors[selectedLevelId],
                       extendedProps: {
