@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Alert,
   Flex,
   notification as notifications,
   Select,
@@ -134,7 +135,9 @@ export const ProgramClassrooms = () => {
     }, {});
   };
   useEffect(() => {
-    window.electron.ipcRenderer.sendMessage('fetch-all-exams');
+    window.electron.ipcRenderer.sendMessage('fetch-all-exams', {
+      groupedByLevel: true,
+    });
 
     window.electron.ipcRenderer.on(
       'fetched-available-classrooms',
@@ -155,13 +158,21 @@ export const ProgramClassrooms = () => {
   }, []);
   return (
     <div className="program-classrooms">
-      <Table
-        columns={columns}
-        dataSource={examsPerLevel.sort(customRTLCompareLevels)}
-        bordered
-        pagination={false}
-        scroll={{ x: '100%' }}
-      />
+      {!!examsPerLevel.length ? (
+        <Table
+          columns={columns}
+          dataSource={examsPerLevel.sort(customRTLCompareLevels)}
+          bordered
+          pagination={false}
+          scroll={{ x: '100%' }}
+        />
+      ) : (
+        <Alert
+          type="warning"
+          showIcon
+          message="الرجاء برمجة رزنامة الاسبوع المغلق أولاً"
+        />
+      )}
       {contextHolder}
     </div>
   );

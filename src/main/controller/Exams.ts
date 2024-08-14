@@ -170,7 +170,7 @@ export const generateExams = async (calendar: any, trimester: number) => {
     throw new Error('لقد حدث خطأ !');
   }
 };
-ipcMain.on('fetch-all-exams', async function (event) {
+ipcMain.on('fetch-all-exams', async function (event, query) {
   try {
     const exams = await Exam.findAll({
       nest: true,
@@ -183,6 +183,10 @@ ipcMain.on('fetch-all-exams', async function (event) {
         {
           model: Class,
           include: [{ model: Level }],
+        },
+        {
+          association: 'observer',
+          include: [{ association: 'speciality', attributes: ['name'] }],
         },
       ],
       order: [
@@ -221,7 +225,9 @@ ipcMain.on('fetch-all-exams', async function (event) {
     }));
     event.sender.send('fetched-all-exams', {
       examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
-      exams: JSON.parse(JSON.stringify(examsPerLevelArray, null, 2)),
+      exams: query?.groupedByLevel
+        ? JSON.parse(JSON.stringify(examsPerLevelArray, null, 2))
+        : JSON.parse(JSON.stringify(groupedExamsByDate, null, 2)),
     });
   } catch (error) {
     console.log(error);

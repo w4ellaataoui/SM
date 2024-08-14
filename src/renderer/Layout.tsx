@@ -110,6 +110,11 @@ const Layout: React.FC<any> = (props: any) => {
           label: 'إستدعاءات الأساتذة',
           onClick: () => shouldNavigate('/print-prof-summons'),
         },
+        {
+          key: 'قائمة المراقبة الفعلية',
+          label: 'قائمة المراقبة الفعلية',
+          onClick: () => shouldNavigate('/print-actual-surveillance'),
+        },
       ],
     },
   ];

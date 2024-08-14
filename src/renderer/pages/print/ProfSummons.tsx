@@ -8,6 +8,7 @@ import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Alert, Typography } from 'antd';
+import { rtl } from '../../utils/helpers';
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -36,7 +37,6 @@ export const ProfSummons = () => {
       },
     };
     //Defining the text which we need to include in our PDF
-    const rtl = (text: string) => text.split(' ').reverse().join('  ');
     var docDefinition: TDocumentDefinitions = {
       info: { title: 'إستدعاءات الأساتذة' },
       pageSize: 'A4',

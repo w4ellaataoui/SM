@@ -1,4 +1,4 @@
-import { Class, Level } from './../models';
+import { Backup, Class, Exam, Level, Teaches } from './../models';
 import { ipcMain } from 'electron';
 import { store } from '../store';
 ipcMain.on('fetch-levels', async function (event, query) {
@@ -59,6 +59,16 @@ ipcMain.on('define-levels', async function (event, levelsPayload) {
     //delete store date:
     store.delete('calendar');
     store.delete('backupPercentage');
+    //reset data:
+    await Exam.destroy({
+      where: {},
+    });
+    await Backup.destroy({
+      where: {},
+    });
+    await Teaches.destroy({
+      where: {},
+    });
     //create classes
     const levels = await Level.findAll();
     levels

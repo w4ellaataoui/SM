@@ -77,3 +77,4 @@ export function customRTLCompareLevels(a: any, b: any) {
   if (reversedA > reversedB) return 1;
   return 0;
 }
+export const rtl = (text: string) => text.split(' ').reverse().join('  ');

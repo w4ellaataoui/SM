@@ -1,6 +1,7 @@
 import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
 import Layout from './Layout';
 import {
+  ActualSurveillance,
   Calendar,
   Classes,
   Classrooms,
@@ -33,6 +34,10 @@ const AppRouter = () => {
           <Route path="/program-classrooms" element={<ProgramClassrooms />} />
           {/* print*/}
           <Route path="/print-prof-summons" element={<ProfSummons />} />
+          <Route
+            path="/print-actual-surveillance"
+            element={<ActualSurveillance />}
+          />
         </Routes>
       </Layout>
     </Router>
