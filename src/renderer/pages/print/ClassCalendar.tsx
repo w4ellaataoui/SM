@@ -1,0 +1,386 @@
+//importing pdfmake to generate our PDF file
+import pdfMake from 'pdfmake/build/pdfmake';
+//importing the fonts whichever present inside vfs_fonts file
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+//importing the encoded font file into our project
+import { amiri, amiriBold, arial, arialBold } from './fonts';
+import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
+import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
+import { Alert, Typography } from 'antd';
+import { rtl } from '../../utils/helpers';
+
+//Making use of all the fonts defined
+pdfMake.vfs = pdfFonts.pdfMake.vfs;
+//Adding our own font into the vfs
+window.pdfMake.vfs['Arial.ttf'] = arial;
+window.pdfMake.vfs['Arial-Bold.ttf'] = arialBold;
+window.pdfMake.vfs['Amiri.ttf'] = amiri;
+window.pdfMake.vfs['Amiri-Bold.ttf'] = amiriBold;
+
+export const ClassCalendar = () => {
+  const [schoolData, setSchoolData] = useState<any>();
+  const [trimester, setTrimester] = useState();
+  const [noData, setNoData] = useState(false);
+  function groupExamsByLevelSubjectId(exams: any[]) {
+    const groupedExams: any[] = [];
+    const seenLevelSubjectIds = new Set();
+
+    exams.forEach((exam) => {
+      if (seenLevelSubjectIds.has(exam.levelSubjectId)) {
+        // Find the exam already in the groupedExams array
+        const existingExam = groupedExams.find(
+          (e) => e.levelSubjectId === exam.levelSubjectId,
+        );
+        // Add the current exam as the secondExam
+        existingExam.secondExam = exam;
+      } else {
+        // Add the current exam to the groupedExams array
+        groupedExams.push(exam);
+        seenLevelSubjectIds.add(exam.levelSubjectId);
+      }
+    });
+
+    return groupedExams;
+  }
+  function printPDF(classes: []) {
+    //Specifying the fonts which we are going to use in our PDF
+    pdfMake.fonts = {
+      Arial: {
+        normal: 'Arial.ttf',
+        bold: 'Arial-Bold.ttf',
+        italics: 'Arial.ttf',
+        bolditalics: 'Arial-Bold.ttf',
+      },
+      Amiri: {
+        normal: 'Amiri.ttf',
+        bold: 'Amiri-Bold.ttf',
+      },
+    };
+    //Defining the text which we need to include in our PDF
+    var docDefinition: TDocumentDefinitions = {
+      info: { title: 'رزنامة الفروض التأليفية' },
+      pageSize: 'A4',
+      language: 'arabe',
+      //Specifying content of our file
+      content: classes
+        .map((currentClass: any, index) => {
+          return [
+            {
+              columns: [
+                {
+                  style: 'header',
+                  width: '*',
+                  alignment: 'left',
+                  stack: [
+                    {
+                      text: rtl(
+                        `السنة الدراسية: ${dayjs(schoolData?.academicYear?.[1]).format('YYYY')}/${dayjs(schoolData?.academicYear?.[0]).format('YYYY')}`,
+                      ),
+                      alignment: 'center',
+                    },
+                    {
+                      text: rtl(trimester || ''),
+                      alignment: 'center',
+                    },
+                  ],
+                },
+                {
+                  width: '*',
+                  text: '',
+                },
+                {
+                  alignment: 'center',
+                  style: 'header',
+                  width: 'auto',
+                  stack: [
+                    { alignement: 'center', text: rtl('وزارة التربية') },
+                    {
+                      alignement: 'center',
+                      text: rtl(
+                        `المندوبية الجهوية للتربية ب${schoolData?.comission}`,
+                      ),
+                    },
+                    {
+                      alignement: 'center',
+                      text: rtl(`معهد ${schoolData?.name} ${schoolData?.town}`),
+                    },
+                  ],
+                },
+              ],
+            },
+            { text: rtl('رزنامة الفروض التأليفية'), style: 'title' },
+            {
+              text: rtl(currentClass.name.replace('\u200E', ' ')),
+              style: ['subtitle'],
+            },
+
+            {
+              width: 'auto',
+              alignment: 'center',
+              style: 'table',
+              table: {
+                widths: currentClass.divided
+                  ? [40, 40, 40, 60, '*', '*']
+                  : [40, 40, 40, '*', '*'],
+                body: [
+                  [
+                    {
+                      text: 'القاعة',
+                      style: 'tableHeader',
+                      alignment: 'center',
+                    },
+                    {
+                      text: 'إلى',
+                      style: 'tableHeader',
+                      alignment: 'center',
+                    },
+                    {
+                      text: 'من بداية ',
+                      style: 'tableHeader',
+                      alignment: 'center',
+                    },
+                    ...(currentClass.divided
+                      ? [
+                          {
+                            text: 'الفوج',
+                            style: 'tableHeader',
+                            alignment: 'center',
+                          },
+                        ]
+                      : []),
+                    {
+                      text: 'الامتحان مادة ',
+                      style: 'tableHeader',
+                    },
+                    {
+                      text: 'اليوم',
+                      style: 'tableHeader',
+                      alignment: 'center',
+                    },
+                  ],
+                  ...Object.entries(currentClass.exams)
+                    .map(([day, exams]: [any, any]) => [
+                      [
+                        [
+                          exams[0].classroom?.name || '',
+                          dayjs.utc(exams[0].endDate).format('HH:mm'),
+                          dayjs.utc(exams[0].startDate).format('HH:mm'),
+                          ...(currentClass.divided ? ['1 الفوج'] : []),
+                          {
+                            rowSpan: currentClass.divided ? 2 : 1,
+                            text: `${
+                              rtl(exams[0].LevelSubject?.Subject?.name) || ''
+                            }`,
+                            alignement: 'right',
+                          },
+                          {
+                            rowSpan: currentClass.divided
+                              ? exams.length * 2
+                              : exams.length,
+                            text: `${Array(
+                              currentClass.divided ? (exams.length * 2) / 2 : 0,
+                            )
+                              .fill(
+                                `
+                                    `,
+                              )
+                              .join('')} ${day}`,
+                          },
+                        ],
+                        ...(currentClass.divided
+                          ? [
+                              [
+                                exams[0].secondExam.classroom?.name || '',
+                                dayjs
+                                  .utc(exams[0].secondExam.endDate)
+                                  .format('HH:mm'),
+                                dayjs
+                                  .utc(exams[0].secondExam.startDate)
+                                  .format('HH:mm'),
+                                '2' + ' ' + 'الفوج',
+                                '',
+                                '',
+                              ],
+                            ]
+                          : []),
+                      ].concat(
+                        ...exams.slice(1).map((exam: any) =>
+                          //replace this with the logic above(coz this is a copy paste from the other component)
+                          [
+                            [
+                              exam.classroom?.name || '',
+                              dayjs.utc(exams.endDate).format('HH:mm'),
+                              dayjs.utc(exams.startDate).format('HH:mm'),
+                              ...(currentClass.divided ? ['1 الفوج '] : []),
+                              {
+                                rowSpan: currentClass.divided ? 2 : 1,
+                                text: `${
+                                  rtl(exam.LevelSubject?.Subject?.name) || ''
+                                }`,
+                              },
+                              '',
+                            ],
+                          ].concat(
+                            currentClass.divided
+                              ? [
+                                  [
+                                    exam.secondExam.classroom?.name || '',
+                                    dayjs
+                                      .utc(exam.secondExam.endDate)
+                                      .format('HH:mm'),
+                                    dayjs
+                                      .utc(exam.secondExam.startDate)
+                                      .format('HH:mm'),
+                                    ' 2 الفوج',
+                                    '',
+                                    '',
+                                  ],
+                                ]
+                              : [],
+                          ),
+                        ),
+                      ),
+                    ])
+                    .reduce((accumulator, currentValue) => {
+                      return accumulator.concat(currentValue);
+                    }, [])
+                    .reduce((accumulator, currentValue) => {
+                      return accumulator.concat(currentValue);
+                    }, []),
+                ],
+              },
+            },
+            index === Object.entries(classes).length - 1
+              ? {}
+              : {
+                  text: '',
+                  pageBreak: 'after',
+                },
+          ];
+        })
+        .flat() as Content,
+      //Specifying our imported font as default style
+      defaultStyle: {
+        font: 'Arial',
+        fontSize: 12,
+      },
+      styles: {
+        header: {
+          font: 'Amiri',
+          lineHeight: 0.8,
+          bold: true,
+        },
+        title: {
+          fontSize: 22,
+          marginTop: 10,
+          marginBottom: 5,
+          alignment: 'center',
+          font: 'Amiri',
+          bold: true,
+        },
+        subtitle: {
+          fontSize: 11,
+          alignment: 'center',
+          font: 'Arial',
+          bold: true,
+        },
+        bold: {
+          bold: true,
+        },
+        underline: {
+          decoration: 'underline',
+        },
+        notice: {
+          fontSize: 12,
+          alignment: 'center',
+          font: 'Arial',
+          marginBottom: 10,
+        },
+        table: {
+          font: 'Arial',
+          marginTop: 10,
+          marginBottom: 55,
+          fontSize: 12,
+        },
+        tableHeader: {
+          fontSize: 12,
+        },
+        list: {
+          alignment: 'right',
+          lineHeight: 1.2,
+          fontSize: 11,
+          marginBottom: 25,
+        },
+        signature: {
+          alignment: 'left',
+          fontSize: 12,
+          marginLeft: 50,
+          marginBottom: 30,
+          bold: true,
+        },
+        footer: {
+          fontSize: 11,
+          alignment: 'right',
+        },
+        received: {
+          marginRight: 20,
+        },
+      },
+    };
+    //Creating pdf with pdfmake and downloading it
+    //
+    const pdfDocGenerator = pdfMake.createPdf(docDefinition);
+
+    pdfDocGenerator.getDataUrl((dataUrl) => {
+      const targetElement = document.querySelector('#pdf-container');
+      if (targetElement?.hasChildNodes()) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = dataUrl;
+      targetElement?.appendChild(iframe);
+    });
+  }
+  useEffect(() => {
+    window.electron.ipcRenderer.sendMessage('fetch-classes-exams');
+    window.electron.ipcRenderer.on('fetched-classes-exams', (res: any) => {
+      if (!!res?.data.length) {
+        const formattedData = res.data.map((currentClass: any) => {
+          if (!currentClass.divided) return currentClass;
+          Object.keys(currentClass.exams).forEach((day) => {
+            const groupedExams = groupExamsByLevelSubjectId(
+              currentClass.exams[day],
+            );
+            currentClass.exams[day] = groupedExams;
+          });
+          return currentClass;
+        });
+
+        printPDF(formattedData);
+      } else {
+        setNoData(true);
+      }
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('fetched-classes-exams');
+    };
+  }, [schoolData, trimester]);
+  useEffect(() => {
+    const schoolData = window.electron.store.get('school');
+    const trimester = window.electron.store.get('trimester');
+    setSchoolData(schoolData);
+    setTrimester(trimester);
+  }, []);
+  return (
+    <div>
+      <div id="pdf-container" />
+      {noData && (
+        <Alert
+          type="warning"
+          message={<Typography.Text strong>لا توجد معطيات</Typography.Text>}
+          showIcon
+          description="قم ببرمجة حصص المراقبة أولاً"
+        />
+      )}
+    </div>
+  );
+};

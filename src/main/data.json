@@ -1220,20 +1220,6 @@
     ],
     "data": {
       "levelId": "8",
-      "subjectId": "16",
-      "examDuration1": "1",
-      "examDuration2": "1",
-      "examDuration3": "1"
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "8",
       "subjectId": "13",
       "examDuration1": "2",
       "examDuration2": "2",
@@ -2086,21 +2072,6 @@
     "data": {
       "levelId": "14",
       "subjectId": "32",
-      "examDuration1": "2",
-      "examDuration2": "2",
-      "examDuration3": "2",
-      "passable": 1
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "14",
-      "subjectId": "2",
       "examDuration1": "2",
       "examDuration2": "2",
       "examDuration3": "2",

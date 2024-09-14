@@ -18,6 +18,8 @@ export const Levels = () => {
     window.electron.ipcRenderer.on('fetched-levels', (res: any) => {
       if (res.error) return notification.error({ message: 'لقد حدث خطأ' });
       setLevels(res.levels);
+      console.log('levels', res);
+      console.log('env', process.env.NODE_ENV);
     });
     window.electron.ipcRenderer.on('levels-defined', (data: any) => {
       if (data.error)

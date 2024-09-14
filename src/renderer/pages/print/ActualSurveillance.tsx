@@ -20,7 +20,6 @@ window.pdfMake.vfs['Amiri-Bold.ttf'] = amiriBold;
 
 export const ActualSurveillance = () => {
   const [noData, setNoData] = useState(false);
-  const [exams, setExams] = useState([]);
   const [notification, contextHolder] = notifications.useNotification({
     maxCount: 1,
     placement: 'topLeft',

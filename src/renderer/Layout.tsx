@@ -115,6 +115,16 @@ const Layout: React.FC<any> = (props: any) => {
           label: 'قائمة المراقبة الفعلية',
           onClick: () => shouldNavigate('/print-actual-surveillance'),
         },
+        {
+          key: 'قائمة الاحتياط',
+          label: 'قائمة الاحتياط',
+          onClick: () => shouldNavigate('/print-backup-lists'),
+        },
+        {
+          key: 'رزنامة الأقسام',
+          label: 'رزنامة الأقسام',
+          onClick: () => shouldNavigate('/print-class-calendar'),
+        },
       ],
     },
   ];

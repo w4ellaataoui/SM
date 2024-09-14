@@ -5,9 +5,11 @@ import {
   Class,
   ClassModel,
   Exam,
+  Group,
   GroupModel,
   Level,
   LevelSubject,
+  Prof,
   Subject,
 } from '../models';
 import dayjs from 'dayjs';
@@ -234,5 +236,106 @@ ipcMain.on('fetch-all-exams', async function (event, query) {
     event.sender.send('fetched-all-exams', {
       error: 'لقد حدث خطأ !',
     });
+  }
+});
+ipcMain.on('fetch-all-backups', async function (event, query) {
+  try {
+    const backups = await Backup.findAll({
+      nest: true,
+      include: [
+        { all: true },
+        {
+          model: Prof,
+          include: [{ association: 'speciality' }],
+        },
+      ],
+      //@ts-ignore
+      where: {
+        profId: {
+          [Op.not]: null,
+        },
+      },
+      order: [['startDate', 'ASC']],
+    });
+    // Grouping backups by startDate
+    const groupedBackupsByDate = backups.reduce((acc: any, session: any) => {
+      const startDate = dayjs(session.startDate)
+        .locale(arLocale)
+        .format('MM/DD dddd');
+      if (!acc[startDate]) {
+        acc[startDate] = [];
+      }
+      acc[startDate].push(session);
+      return acc;
+    }, {});
+
+    event.sender.send('fetched-all-backups', {
+      backups: JSON.parse(JSON.stringify(groupedBackupsByDate, null, 2)),
+    });
+  } catch (error) {
+    console.log(error);
+    event.sender.send('fetched-all-backups', {
+      error: 'لقد حدث خطأ !',
+    });
+  }
+});
+ipcMain.on('fetch-classes-exams', async function (event, _query) {
+  try {
+    const data = await Class.findAll({
+      nest: true,
+      include: [
+        {
+          model: Level,
+        },
+        {
+          association: 'groups',
+        },
+        {
+          association: 'exams',
+          include: [
+            {
+              model: LevelSubject,
+              include: [{ model: Subject }],
+            },
+            {
+              model: Group,
+            },
+            {
+              association: 'observer',
+            },
+            {
+              association: 'classroom',
+            },
+          ],
+        },
+      ],
+    });
+    const classes = data.map((currentClass: any) => {
+      const groupedExamsByDate = currentClass.exams.reduce(
+        (acc: any, session: any) => {
+          const startDate = dayjs(session.startDate)
+            .locale(arLocale)
+            .format('MM/DD dddd');
+          if (!acc[startDate]) {
+            acc[startDate] = [];
+          }
+          acc[startDate].push(session);
+          return acc;
+        },
+        {},
+      );
+      return {
+        ...JSON.parse(JSON.stringify(currentClass)),
+        exams: JSON.parse(JSON.stringify(groupedExamsByDate, null, 2)),
+      };
+    });
+    event.sender.send('fetched-classes-exams', {
+      data: classes.map((currentClass) =>
+        JSON.parse(JSON.stringify(currentClass, null, 2)),
+      ),
+    });
+  } catch (error) {
+    event.sender.send('fetched-classes-exams', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
   }
 });

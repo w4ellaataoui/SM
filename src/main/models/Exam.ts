@@ -66,6 +66,7 @@ Exam.belongsTo(LevelSubject, {
 Exam.belongsTo(Class, {
   foreignKey: 'classId',
 });
+// Class.hasMany(Exam, { as: 'exams', foreignKey: 'classId' }); //check this duplicated classId ?
 Exam.belongsTo(Group, {
   foreignKey: 'groupId',
 });

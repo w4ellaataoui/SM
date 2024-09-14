@@ -53,9 +53,10 @@ if (isProd) {
 const isDebug =
   process.env.NODE_ENV === 'development' || process.env.DEBUG_PROD === 'true';
 
-if (isDebug) {
+if (isDebug || true) {
   require('electron-debug')();
 }
+log.transports.file.level = 'info';
 
 const installExtensions = async () => {
   const installer = require('electron-devtools-installer');
@@ -71,11 +72,20 @@ const installExtensions = async () => {
 };
 
 const createWindow = async () => {
+  // log.transports.file.resolvePath = () => path.join(__dirname, 'logs/main.log');
+
+  log.info('App starting...');
+  log.info('packaged:' + app.isPackaged);
+  log.info(path.join(process.resourcesPath, 'assets', 'data.json'));
   sequelize
     .sync()
     .then(async () => {
       console.log('db synced');
+      console.log('ispackaged', app.isPackaged);
+      console.log('pathh', path.join(__dirname + '/' + 'data.json'));
       // Seed Database
+      log.info('db synced:');
+
       sequelize_fixtures
         .loadFile(
           app.isPackaged
@@ -85,14 +95,18 @@ const createWindow = async () => {
         )
         .then(function () {
           // doStuffAfterLoad();
+          log.info('data loaded');
+
           console.log('data loaded');
         })
         .catch((e: any) => {
           console.log('fix errr', e);
+          log.info('err load json:' + e);
         });
     })
     .catch((err: any) => {
       console.log('db err', err);
+      log.info('err sync  dv:' + err);
     });
   if (isDebug) {
     await installExtensions();
@@ -166,7 +180,7 @@ const createWindow = async () => {
 
   // Remove this if your app does not use auto updates
   // eslint-disable-next-line
-  new AppUpdater();
+  // new AppUpdater();
 };
 
 /**

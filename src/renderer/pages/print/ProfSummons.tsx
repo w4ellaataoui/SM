@@ -355,7 +355,9 @@ export const ProfSummons = () => {
         setNoData(true);
       }
     });
-
+    const targetElement = document.querySelector('#pdf-container');
+    if (!targetElement) return;
+    targetElement.innerHTML = '';
     return () => {
       window.electron.ipcRenderer.removeAllListeners(
         'fetched-prof-surveillance',

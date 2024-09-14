@@ -14,6 +14,8 @@ import {
   Subjects,
   Surveillance,
 } from './pages';
+import { BackupsLists } from './pages/print/BackupsLists';
+import { ClassCalendar } from './pages/print/ClassCalendar';
 
 const AppRouter = () => {
   return (
@@ -38,6 +40,8 @@ const AppRouter = () => {
             path="/print-actual-surveillance"
             element={<ActualSurveillance />}
           />
+          <Route path="/print-backup-lists" element={<BackupsLists />} />
+          <Route path="/print-class-calendar" element={<ClassCalendar />} />
         </Routes>
       </Layout>
     </Router>

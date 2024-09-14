@@ -152,8 +152,8 @@ export const ProgramClassrooms = () => {
     window.electron.ipcRenderer.on('fetched-all-exams', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       setExamsDays(res.examsDays);
+      //! needs testing : when we change calendar this might not re-run resulting in <alert></alert>
       setExamsPerLevel(res.exams);
-      console.log(res);
     });
   }, []);
   return (
