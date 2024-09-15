@@ -175,6 +175,7 @@ export const ClassCalendar = () => {
                             alignement: 'right',
                           },
                           {
+                            style: ['bold'],
                             rowSpan: currentClass.divided
                               ? exams.length * 2
                               : exams.length,
@@ -251,6 +252,52 @@ export const ClassCalendar = () => {
                 ],
               },
             },
+            {
+              text: 'التوصيات:',
+              style: ['notice', 'underline', 'bold'],
+            },
+            {
+              type: 'none',
+              style: ['list'],
+              ul: [
+                rtl(
+                  '* ' +
+                    'الحضور قبل 15 دق من الوقت الفعلي لموعد إنطلاق الفروض.',
+                ),
+                rtl(
+                  '* جلب كل الأدوات اللازمة للعمل - عدم مغادرة قاعة الامتحان خلال إجراء الامتحان.',
+                ),
+                rtl(
+                  '* عند تسليم ورقة التحرير إلى الأستاذ)ة( المراقب)ة( يجب الإمضاء على ورقة الحضور قبل مغادرة قاعة الامتحان.',
+                ),
+                rtl('* مغادرة المعهد عند انتهاء الاختبار.'),
+              ],
+            },
+            {
+              text: rtl('الغش فالامتحان:'),
+              style: ['notice', 'underline', 'bold'],
+            },
+            {
+              type: 'none',
+              style: ['list'],
+              ul: [
+                rtl(
+                  'أ- محاولة الغش أو الغش الموصوف: إسناد صفر في الاختبار، إحالة على مجلس التربية الذي يقرر الرفت المؤقت',
+                ),
+                rtl(' من المؤسسة التربوية.'),
+                rtl(
+                  'ب- العودة إلى الغش أو محاولته: الرفت النهائي من المؤسسة التربوية.',
+                ),
+                rtl(
+                  'ج- يمنع التوجه إلى قاعة الامتحان بأي جهاز إلكتروني أو وسيلة إتصال و كل مخالف لهذه التوصيات يعرض نفسه',
+                ),
+                rtl('لاجراءت الغش.'),
+              ],
+            },
+            {
+              text: ')ة( ' + 'المدير',
+              style: ['signature'],
+            },
             index === Object.entries(classes).length - 1
               ? {}
               : {
@@ -292,15 +339,15 @@ export const ClassCalendar = () => {
           decoration: 'underline',
         },
         notice: {
-          fontSize: 12,
-          alignment: 'center',
+          fontSize: 17,
+          alignment: 'right',
           font: 'Arial',
-          marginBottom: 10,
+          marginBottom: 5,
         },
         table: {
           font: 'Arial',
           marginTop: 10,
-          marginBottom: 55,
+          marginBottom: 15,
           fontSize: 12,
         },
         tableHeader: {
@@ -309,15 +356,17 @@ export const ClassCalendar = () => {
         list: {
           alignment: 'right',
           lineHeight: 1.2,
-          fontSize: 11,
-          marginBottom: 25,
+          fontSize: 12,
+          marginBottom: 20,
+          bold: true,
         },
         signature: {
           alignment: 'left',
-          fontSize: 12,
+          fontSize: 14,
           marginLeft: 50,
           marginBottom: 30,
           bold: true,
+          font: 'Amiri',
         },
         footer: {
           fontSize: 11,
@@ -354,7 +403,6 @@ export const ClassCalendar = () => {
           });
           return currentClass;
         });
-
         printPDF(formattedData);
       } else {
         setNoData(true);
