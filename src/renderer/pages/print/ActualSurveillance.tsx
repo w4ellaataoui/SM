@@ -217,7 +217,9 @@ export const ActualSurveillance = () => {
     });
   }
   useEffect(() => {
-    window.electron.ipcRenderer.sendMessage('fetch-all-exams');
+    window.electron.ipcRenderer.sendMessage('fetch-all-exams', {
+      groupedByDate: true,
+    });
 
     window.electron.ipcRenderer.on('fetched-all-exams', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -226,6 +228,9 @@ export const ActualSurveillance = () => {
         setNoData(true);
       }
     });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('fetched-all-exams');
+    };
   }, []);
 
   return (

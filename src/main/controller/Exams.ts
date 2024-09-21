@@ -208,29 +208,36 @@ ipcMain.on('fetch-all-exams', async function (event, query) {
       return acc;
     }, {});
     const examDays = Object.keys(groupedExamsByDate);
-    const examsPerLevel = exams
-      .sort(customRTLCompareExams)
-      .reduce((acc: any, session: any) => {
-        const level = `${session.Class.Level.abbrev}`;
-        if (!acc[level]) {
-          acc[level] = [];
-        }
-        acc[level].push(session);
-        return acc;
-      }, {});
-    // Object.keys(groupedExams).forEach((key) => {
-    //   groupedExams[key].sort(customRTLCompareExams);
-    // });
-    const examsPerLevelArray = Object.keys(examsPerLevel).map((level) => ({
-      level,
-      exams: examsPerLevel[level],
-    }));
-    event.sender.send('fetched-all-exams', {
-      examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
-      exams: query?.groupedByLevel
-        ? JSON.parse(JSON.stringify(examsPerLevelArray, null, 2))
-        : JSON.parse(JSON.stringify(groupedExamsByDate, null, 2)),
-    });
+    if (query?.groupedByDate) {
+      return event.sender.send('fetched-all-exams', {
+        examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
+        exams: JSON.parse(JSON.stringify(groupedExamsByDate, null, 2)),
+      });
+    } else if (query?.groupedByLevel) {
+      const examsPerLevel = exams
+        .sort(customRTLCompareExams)
+        .reduce((acc: any, session: any) => {
+          const level = `${session.Class.Level.abbrev}`;
+          if (!acc[level]) {
+            acc[level] = [];
+          }
+          acc[level].push(session);
+          return acc;
+        }, {});
+      const examsPerLevelArray = Object.keys(examsPerLevel).map((level) => ({
+        level,
+        exams: examsPerLevel[level],
+      }));
+      return event.sender.send('fetched-all-exams', {
+        examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
+        exams: JSON.parse(JSON.stringify(examsPerLevelArray, null, 2)),
+      });
+    } else {
+      event.sender.send('fetched-all-exams', {
+        examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
+        exams: JSON.parse(JSON.stringify(exams, null, 2)),
+      });
+    }
   } catch (error) {
     console.log(error);
     event.sender.send('fetched-all-exams', {

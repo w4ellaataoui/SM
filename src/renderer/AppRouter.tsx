@@ -2,9 +2,12 @@ import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
 import Layout from './Layout';
 import {
   ActualSurveillance,
+  BackupsLists,
   Calendar,
+  ClassCalendar,
   Classes,
   Classrooms,
+  ExamFiles,
   Home,
   Levels,
   ProfDistribution,
@@ -14,8 +17,6 @@ import {
   Subjects,
   Surveillance,
 } from './pages';
-import { BackupsLists } from './pages/print/BackupsLists';
-import { ClassCalendar } from './pages/print/ClassCalendar';
 
 const AppRouter = () => {
   return (
@@ -42,6 +43,7 @@ const AppRouter = () => {
           />
           <Route path="/print-backup-lists" element={<BackupsLists />} />
           <Route path="/print-class-calendar" element={<ClassCalendar />} />
+          <Route path="/print-exam-files" element={<ExamFiles />} />
         </Routes>
       </Layout>
     </Router>

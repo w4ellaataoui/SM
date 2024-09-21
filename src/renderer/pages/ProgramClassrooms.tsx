@@ -13,6 +13,7 @@ import dayjs from 'dayjs';
 export const ProgramClassrooms = () => {
   const [examsDays, setExamsDays] = useState([]);
   const [examsPerLevel, setExamsPerLevel] = useState([]);
+  console.log('ee', examsPerLevel);
   const [availableClassrooms, setAvailableClassrooms] = useState([]);
   const [notification, contextHolder] = notifications.useNotification({
     maxCount: 1,
@@ -154,6 +155,10 @@ export const ProgramClassrooms = () => {
       setExamsDays(res.examsDays);
       //! needs testing : when we change calendar this might not re-run resulting in <alert></alert>
       setExamsPerLevel(res.exams);
+      console.log('rerun', res);
+      return () => {
+        window.electron.ipcRenderer.removeAllListeners('fetched-all-exams');
+      };
     });
   }, []);
   return (

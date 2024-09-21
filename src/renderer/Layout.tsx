@@ -125,6 +125,11 @@ const Layout: React.FC<any> = (props: any) => {
           label: 'رزنامة الأقسام',
           onClick: () => shouldNavigate('/print-class-calendar'),
         },
+        {
+          key: 'ملفات الامتحانات',
+          label: 'ملفات الامتحانات',
+          onClick: () => shouldNavigate('/print-exam-files'),
+        },
       ],
     },
   ];

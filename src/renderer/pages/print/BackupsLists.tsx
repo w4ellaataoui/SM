@@ -162,7 +162,6 @@ export const BackupsLists = () => {
     window.electron.ipcRenderer.sendMessage('fetch-all-backups');
 
     window.electron.ipcRenderer.on('fetched-all-backups', (res: any) => {
-      console.log(res);
       if (res.error) return notification.error({ message: res.error });
       if (!!Object.keys(res?.backups).length) printPDF(res.backups);
       else {

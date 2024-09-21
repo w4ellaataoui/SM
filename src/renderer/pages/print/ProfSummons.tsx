@@ -63,7 +63,7 @@ export const ProfSummons = () => {
                   stack: [
                     ' ',
                     rtl(
-                      `السنة الدراسية: ${dayjs(schoolData?.academicYear?.[1]).format('YYYY')}/${dayjs(schoolData.academicYear?.[0]).format('YYYY')}`,
+                      `السنة الدراسية: ${dayjs(schoolData?.academicYear?.[1]).format('YYYY')}/${dayjs(schoolData?.academicYear?.[0]).format('YYYY')}`,
                     ),
                   ],
                 },
