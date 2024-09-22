@@ -26,6 +26,7 @@ import Title from 'antd/es/typography/Title';
 export const Professors = () => {
   const [notification, contextHolder] = notifications.useNotification({
     maxCount: 1,
+    placement: 'topLeft',
   });
   const [profs, setProfs] = useState<Professor[]>([]);
   const [profClasses, setProfClasses] = useState<any>([]);

@@ -73,6 +73,7 @@ export const Calendar = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
+    placement: 'topLeft',
   });
   const [messageApi, messageContextHolder] = message.useMessage({
     maxCount: 1,
@@ -125,7 +126,7 @@ export const Calendar = () => {
       if (res.error) return notifications.error({ message: res.error });
       else {
         setPlannedExams([]);
-        const calendarApi = calendarRef.current.getApi();
+        const calendarApi = calendarRef.current?.getApi();
         calendarApi.removeAllEvents();
         notification.info({ message: 'لقد تم حذف الرزنامة	' });
       }

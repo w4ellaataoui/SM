@@ -35,6 +35,7 @@ export const Subjects = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     rtl: true,
+    placement: 'topLeft',
   });
   const columns: ColumnsType<Subject> = [
     {

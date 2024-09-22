@@ -27,6 +27,7 @@ import locale from 'antd/es/locale/ar_EG';
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
+    placement: 'topLeft',
   });
   const calendarRef = useRef<any>(null);
   const [profsAssignedSessions, setProfsAssignedSessions] = useState<any[]>([]);

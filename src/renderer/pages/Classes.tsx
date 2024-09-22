@@ -1,4 +1,5 @@
 import {
+  App,
   Button,
   Checkbox,
   Flex,
@@ -20,10 +21,8 @@ export const Classes = () => {
   const [classes, setClasses] = useState<Class[]>([]);
   const [classDetails, setClassDetails] = useState<any>(null);
   const [openClassDetailsModal, setOpenClassDetailsModal] = useState(false);
-  const [notifications, contextHolder] = notification.useNotification({
-    maxCount: 1,
-  });
-  console.log('h', classes);
+  const { notification } = App.useApp();
+
   const columns: ColumnsType<Class & { changed?: boolean }> = [
     {
       key: 'name',
@@ -258,25 +257,25 @@ export const Classes = () => {
       setClasses(res.data);
     });
     window.electron.ipcRenderer.on('updated-class-size', (res: any) => {
-      if (res.error) notifications.error({ message: res.error });
+      if (res.error) notification.error({ message: res.error });
       else {
         setClasses((prev) =>
           prev.map((c) =>
             c.id === res.class.id ? { ...c, size: res.class.size } : c,
           ),
         );
-        notifications.success({ message: 'تم تغيير حجم القسم', duration: 2 });
+        notification.success({ message: 'تم تغيير حجم القسم', duration: 2 });
       }
     });
     window.electron.ipcRenderer.on('fetched-class-profs', (res: any) => {
-      if (res.error) notifications.error({ message: res.error });
+      if (res.error) notification.error({ message: res.error });
       else {
         setClassDetails(res.data);
         setOpenClassDetailsModal(true);
       }
     });
     window.electron.ipcRenderer.on('toggled-class-groups', (res: any) => {
-      if (res.error) notifications.error({ message: res.error });
+      if (res.error) notification.error({ message: res.error });
       else if (res.aborted) {
         //reset checkbox;
         const checkBox = document
@@ -298,7 +297,7 @@ export const Classes = () => {
       }
     });
     window.electron.ipcRenderer.on('changed-groups-sizes', (res: any) => {
-      if (res.error) notifications.error({ message: res.error });
+      if (res.error) notification.error({ message: res.error });
       else {
         setClasses((prev) =>
           prev.map((c) =>
@@ -353,7 +352,6 @@ export const Classes = () => {
           />
         </Modal>
       )}
-      {contextHolder}
     </div>
   );
 };

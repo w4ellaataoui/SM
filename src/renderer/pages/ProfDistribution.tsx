@@ -8,6 +8,7 @@ import { reversedSort } from '../utils/helpers';
 export const ProfDistribution = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
+    placement: 'topLeft',
   });
   const [subjectsOptions, setSubjectsOptions] = useState<DefaultOptionType[]>(
     [],

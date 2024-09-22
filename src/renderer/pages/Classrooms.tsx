@@ -20,6 +20,7 @@ import { DefaultOptionType } from 'antd/es/select';
 export const Classrooms = () => {
   const [notification, contextHolder] = notifications.useNotification({
     maxCount: 1,
+    placement: 'topLeft',
   });
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [openAddModal, setOpenAddModal] = useState(false);

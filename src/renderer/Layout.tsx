@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Layout as AntLayout,
   Menu,
@@ -7,6 +7,7 @@ import {
   MenuProps,
   Modal,
   Typography,
+  notification,
 } from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -18,6 +19,7 @@ import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 
 import { WarningOutlined } from '@ant-design/icons';
+import { RestoreDataModal } from './components';
 
 require('dayjs/locale/ar-tn');
 dayjs.locale('ar-tn');
@@ -35,6 +37,7 @@ const Layout: React.FC<any> = (props: any) => {
   const [nextRoute, setNextRoute] = useState<string>();
   const navigate = useNavigate();
   const [openWarnModal, setOpenWarnModal] = useState(false);
+  const [openRestoreDataModal, setOpenRestoreDataModal] = useState(false);
   const shouldNavigate = (route: string) => {
     if (location.pathname === '/calendar') {
       setNextRoute(route);
@@ -42,6 +45,9 @@ const Layout: React.FC<any> = (props: any) => {
     } else {
       navigate(route);
     }
+  };
+  const backupData = () => {
+    window.electron.ipcRenderer.sendMessage('backup-data');
   };
   const items: MenuProps['items'] = [
     {
@@ -132,6 +138,22 @@ const Layout: React.FC<any> = (props: any) => {
         },
       ],
     },
+    {
+      key: 'backup',
+      label: 'حفظ/إسترجاع البيانات',
+      children: [
+        {
+          key: 'حفظ البيانات',
+          label: 'حفظ البيانات',
+          onClick: () => backupData(),
+        },
+        {
+          key: 'إسترجاع البيانات',
+          label: 'إسترجاع البيانات',
+          onClick: () => setOpenRestoreDataModal(true),
+        },
+      ],
+    },
   ];
 
   const theme: ThemeConfig = {
@@ -167,69 +189,96 @@ const Layout: React.FC<any> = (props: any) => {
     },
     hashed: false,
   };
+  useEffect(() => {
+    window.electron.ipcRenderer.on('backed-up-data', (res: any) => {
+      if (res.error) {
+        console.log(res);
+        return notification.error({ message: res.error });
+      } else {
+        notification.success({
+          message: res.message,
+          description: `"database_backup" إسم الملف`,
+        });
+        //todo refresh the app (reload)
+      }
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('backed-up-data');
+    };
+  }, []);
+
   return (
-    <ConfigProvider
-      theme={theme}
-      direction="rtl"
-      locale={{
-        ...locale,
-        Calendar: {
-          ...locale.DatePicker,
-          lang: {
-            ...locale.DatePicker?.lang,
-            shortWeekDays: ['أحد', 'إث', 'ث', 'إر', 'خم', 'جم', 'سب'],
-            now: 'الأن',
+    <>
+      <ConfigProvider
+        theme={theme}
+        direction="rtl"
+        notification={{ style: { direction: 'rtl' } }}
+        locale={{
+          ...locale,
+          Calendar: {
+            ...locale.DatePicker,
+            lang: {
+              ...locale.DatePicker?.lang,
+              shortWeekDays: ['أحد', 'إث', 'ث', 'إر', 'خم', 'جم', 'سب'],
+              now: 'الأن',
+            },
           },
-        },
-      }}
-    >
-      <App
-        message={{ rtl: true }}
-        notification={{ rtl: true, maxCount: 1, placement: 'topLeft' }}
+        }}
       >
-        <AntLayout>
-          <Header style={{ display: 'flex', alignItems: 'center' }}>
-            <Menu
-              theme="dark"
-              mode="horizontal"
-              items={items}
-              style={{
-                flex: 1,
+        <App
+          message={{ rtl: true }}
+          notification={{ rtl: true, maxCount: 1, placement: 'topLeft' }}
+        >
+          <AntLayout>
+            <Header style={{ display: 'flex', alignItems: 'center' }}>
+              <Menu
+                theme="dark"
+                mode="horizontal"
+                items={items}
+                style={{
+                  flex: 1,
+                }}
+              />
+              <div onClick={() => shouldNavigate('/')} className="logo">
+                logo
+              </div>
+            </Header>
+            <Content>
+              <div>{props.children}</div>
+            </Content>
+            <Footer style={{ textAlign: 'center' }}> الأسبوع المغلق ©</Footer>
+            <Modal
+              className="warn-modal"
+              open={openWarnModal}
+              title={
+                <Typography.Title level={3}>
+                  هل أنت متأكد؟ <WarningOutlined />
+                </Typography.Title>
+              }
+              destroyOnClose
+              okButtonProps={{ danger: true, type: 'primary' }}
+              okText="اقبل"
+              cancelText="رجوع"
+              onCancel={() => setOpenWarnModal(false)}
+              onOk={() => {
+                navigate(nextRoute || '/');
+                setOpenWarnModal(false);
               }}
-            />
-            <div onClick={() => shouldNavigate('/')} className="logo">
-              logo
-            </div>
-          </Header>
-          <Content>
-            <div>{props.children}</div>
-          </Content>
-          <Footer style={{ textAlign: 'center' }}> الأسبوع المغلق ©</Footer>
-          <Modal
-            className="warn-modal"
-            open={openWarnModal}
-            title={
-              <Typography.Title level={3}>
-                هل أنت متأكد؟ <WarningOutlined />
+            >
+              <Typography.Title level={5}>
+                ستفقد التغييرات التي أجريتها إذا لم تقم بحفظها!
               </Typography.Title>
-            }
-            destroyOnClose
-            okButtonProps={{ danger: true, type: 'primary' }}
-            okText="اقبل"
-            cancelText="رجوع"
-            onCancel={() => setOpenWarnModal(false)}
-            onOk={() => {
-              navigate(nextRoute || '/');
-              setOpenWarnModal(false);
-            }}
-          >
-            <Typography.Title level={5}>
-              ستفقد التغييرات التي أجريتها إذا لم تقم بحفظها!
-            </Typography.Title>
-          </Modal>
-        </AntLayout>
-      </App>
-    </ConfigProvider>
+            </Modal>
+          </AntLayout>
+        </App>
+      </ConfigProvider>
+      {openRestoreDataModal && (
+        <RestoreDataModal
+          open={openRestoreDataModal}
+          setOpen={setOpenRestoreDataModal}
+        />
+      )}
+    </>
   );
 };
 

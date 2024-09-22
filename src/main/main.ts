@@ -10,7 +10,14 @@
  */
 import path from 'path';
 import dayjs from 'dayjs';
-import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  shell,
+  ipcMain,
+  dialog,
+  globalShortcut,
+} from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
 import MenuBuilder from './menu';
@@ -33,6 +40,7 @@ import './controller/Groups';
 import './controller/Exams';
 import './controller/Surveillance';
 import './controller/Classroom';
+import './controller/Misc';
 
 class AppUpdater {
   constructor() {
@@ -81,8 +89,6 @@ const createWindow = async () => {
     .sync()
     .then(async () => {
       console.log('db synced');
-      console.log('ispackaged', app.isPackaged);
-      console.log('pathh', path.join(__dirname + '/' + 'data.json'));
       // Seed Database
       log.info('db synced:');
 
@@ -148,6 +154,9 @@ const createWindow = async () => {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+  ipcMain.on('reload-app', (event) => {
+    mainWindow?.webContents.reload();
+  });
   // Handle the before-quit event
   //todo uncomment on prod
   // mainWindow.on('close', function (event) {
@@ -203,6 +212,17 @@ app
       // On macOS it's common to re-create a window in the app when the
       // dock icon is clicked and there are no other windows open.
       if (mainWindow === null) createWindow();
+    });
+    // Register a global shortcut for opening DevTools
+    globalShortcut.register('CommandOrControl+Shift+I', () => {
+      if (mainWindow) {
+        mainWindow.webContents.openDevTools();
+      }
+    });
+
+    // Deregister shortcuts when all windows are closed
+    app.on('will-quit', () => {
+      globalShortcut.unregisterAll();
     });
   })
   .catch(console.log);

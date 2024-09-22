@@ -65,10 +65,16 @@ h5 {
   .ant-select-selector {
   box-shadow: none;
 }
-.ant-notification-notice-message {
-  white-space: pre-line;
-  direction: rtl;
+.ant-notification {
+  .ant-notification-notice-message {
+    white-space: pre-line;
+    direction: rtl;
+  }
+  .ant-notification-notice-description {
+    direction: rtl;
+  }
 }
+
 .warn-modal {
   .anticon-warning {
     color: #f6c300;
@@ -88,3 +94,4 @@ h5 {
 @import './styles/Classrooms.scss';
 @import './styles/ProgramClassroom.scss';
 @import './styles/Print.scss';
+@import './components/restore-data-modal/RestoreDataModal.scss';
