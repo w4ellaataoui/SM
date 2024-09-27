@@ -35,7 +35,14 @@ h5 {
   font-family: var(--font-secondary);
 }
 .logo {
-  color: white;
+  cursor: pointer;
+  max-height: 100%;
+  img {
+    width: 50px;
+    height: 75px;
+    object-fit: cover;
+    cursor: pointer;
+  }
 }
 .ant-layout {
   .ant-layout-header {
@@ -84,6 +91,7 @@ h5 {
     text-align: start;
   }
 }
+
 @import './styles/Classes.scss';
 @import './styles/Subjects.scss';
 @import './styles/Professors.scss';

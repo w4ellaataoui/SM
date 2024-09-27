@@ -21,7 +21,6 @@ ipcMain.on('backup-data', async function (event, _query) {
     'exams-range': store.get('exams-range'),
     school: store.get('school'),
   };
-  console.log('store', storeBackup);
   // Copy the file from app's directory to the Desktop
   fs.copyFile(sourcePath, destinationPath, (err: any) => {
     if (err) {
@@ -33,9 +32,9 @@ ipcMain.on('backup-data', async function (event, _query) {
   });
   const storeJsonString = JSON.stringify(storeBackup, null, 2);
   // Get the system's temp directory
-  const tempDirectory = app.getPath('temp');
+  const homeDirectory = app.getPath('home');
   // Define the path for the JSON file
-  const storeBackupFilePath = path.join(tempDirectory, 'SM_Store_Backup.json');
+  const storeBackupFilePath = path.join(homeDirectory, 'SM_Store_Backup.json');
 
   // Write the JSON string to a file in the temp directory
   fs.writeFile(storeBackupFilePath, storeJsonString, 'utf8', (err: Error) => {
@@ -46,7 +45,6 @@ ipcMain.on('backup-data', async function (event, _query) {
         log: storeBackupFilePath,
       });
     }
-    console.log(`JSON file successfully saved to ${storeBackupFilePath}`);
     return event.sender.send('backed-up-data', {
       message: 'لقد تم حفظ البيانات على سطح المكتب!',
     });
@@ -63,18 +61,16 @@ ipcMain.on('restore-data', async (event, filePath) => {
         error: 'لقد حدت خطأ أثناء إسترجاع البيانات!',
       });
     }
-    console.log('Database restored successfully!', filePath, destinationPath);
   });
-  const tempDirectory = app.getPath('temp');
+  const homeDirectory = app.getPath('home');
 
   // Define the path to the JSON file
-  const storeBackupfilePath = path.join(tempDirectory, 'SM_Store_Backup.json');
-
+  const storeBackupfilePath = path.join(homeDirectory, 'SM_Store_Backup.json');
   // Read the JSON file from the temp directory
   await fs.readFile(
     storeBackupfilePath,
     'utf8',
-    (err: Error, storeData: any) => {
+    async (err: Error, storeData: any) => {
       if (err) {
         console.error('Error reading the JSON file:', err);
         return event.sender.send('restored-data', {
@@ -88,6 +84,7 @@ ipcMain.on('restore-data', async (event, filePath) => {
         Object.keys(restoredStore).forEach((key) =>
           store.set(key, restoredStore[key]),
         );
+
         return event.sender.send('restored-data', {
           message: 'لقد تم إسترجاع البيانات !',
         });

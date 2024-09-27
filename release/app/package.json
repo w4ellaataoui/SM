@@ -1,11 +1,11 @@
 {
-  "name": "semaine-bloque",
+  "name": "semaine-bloquee",
   "version": "1.0.0",
-  "description": "A foundation for scalable desktop apps",
+  "description": "",
   "license": "MIT",
   "author": {
-    "name": "Electron React Boilerplate Maintainers",
-    "email": "electronreactboilerplate@gmail.com",
+    "name": "W&H",
+    "email": "laataoui@gmail.com",
     "url": "https://github.com/electron-react-boilerplate"
   },
   "main": "./dist/main/main.js",

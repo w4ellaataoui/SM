@@ -17,6 +17,7 @@ import {
   ipcMain,
   dialog,
   globalShortcut,
+  screen,
 } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
@@ -80,7 +81,7 @@ const installExtensions = async () => {
 };
 
 const createWindow = async () => {
-  // log.transports.file.resolvePath = () => path.join(__dirname, 'logs/main.log');
+  log.transports.file.resolvePath = () => path.join(__dirname, 'logs/main.log');
 
   log.info('App starting...');
   log.info('packaged:' + app.isPackaged);
@@ -100,9 +101,8 @@ const createWindow = async () => {
           sequelize.models,
         )
         .then(function () {
-          // doStuffAfterLoad();
+          // doStuffAfterLoad
           log.info('data loaded');
-
           console.log('data loaded');
         })
         .catch((e: any) => {
@@ -125,12 +125,13 @@ const createWindow = async () => {
   const getAssetPath = (...paths: string[]): string => {
     return path.join(RESOURCES_PATH, ...paths);
   };
+  const { width, height } = screen.getPrimaryDisplay().workAreaSize;
 
   mainWindow = new BrowserWindow({
     show: false,
-    width: 1440,
-    height: 728,
-    icon: getAssetPath('icon.png'),
+    width,
+    height,
+    icon: getAssetPath('logo-SM.png'),
     webPreferences: {
       preload: app.isPackaged
         ? path.join(__dirname, 'preload.js')
@@ -147,7 +148,7 @@ const createWindow = async () => {
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();
     } else {
-      mainWindow.show();
+      mainWindow.maximize();
     }
   });
 
@@ -157,27 +158,28 @@ const createWindow = async () => {
   ipcMain.on('reload-app', (event) => {
     mainWindow?.webContents.reload();
   });
-  // Handle the before-quit event
-  //todo uncomment on prod
-  // mainWindow.on('close', function (event) {
-  //   if (mainWindow && !mainWindow.isDestroyed()) {
-  //     event.preventDefault(); // Prevent the window from closing immediately
+  mainWindow.on('close', function (event) {
+    if (app.isPackaged && mainWindow && !mainWindow.isDestroyed()) {
+      event.preventDefault(); // Prevent the window from closing immediately
 
-  //     // Display a confirmation dialog
-  //     const choice = dialog.showMessageBoxSync(mainWindow, {
-  //       type: 'question',
-  //       buttons: ['نعم ', 'لا'],
-  //       title: 'تأكيد الخروج',
-  //       message: 'هل أنت متأكد من رغبتك في الخروج?',
-  //     });
+      // Display a confirmation dialog
+      const choice = dialog.showMessageBoxSync(mainWindow, {
+        type: 'question',
+        buttons: ['نعم ', 'لا'],
+        title: 'تأكيد الخروج',
+        message: 'هل أنت متأكد من رغبتك في الخروج?',
+      });
 
-  //     // If the user chooses 'Yes', close the window and quit the app
-  //     if (choice === 0) {
-  //       mainWindow.destroy();
-  //       app.quit();
-  //     }
-  //   }
-  // });
+      // If the user chooses 'Yes', close the window and quit the app
+      if (choice === 0) {
+        mainWindow.destroy();
+        app.quit();
+      }
+    } else {
+      mainWindow?.destroy();
+      app.quit();
+    }
+  });
   const menuBuilder = new MenuBuilder(mainWindow);
   menuBuilder.buildMenu();
 

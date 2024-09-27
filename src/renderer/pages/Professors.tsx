@@ -8,6 +8,7 @@ import {
   Space,
   Table,
   Tooltip,
+  Typography,
   notification as notifications,
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
@@ -22,6 +23,7 @@ import {
 import { DefaultOptionType } from 'antd/es/select';
 import Icon from '@ant-design/icons/lib/components/Icon';
 import Title from 'antd/es/typography/Title';
+import { rtl } from '../utils/helpers';
 
 export const Professors = () => {
   const [notification, contextHolder] = notifications.useNotification({
@@ -44,6 +46,9 @@ export const Professors = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const handleViewClasses = (profId: number) => {
     window.electron.ipcRenderer.sendMessage('fetch-prof-classes', { profId });
+  };
+  const handleRemoveAssignment = (id: number) => {
+    window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
   };
   const columns: ColumnsType<Professor> = [
     {
@@ -285,13 +290,36 @@ export const Professors = () => {
       key: 'name',
       title: 'الإسم',
       align: 'right',
-      render: (_, record) => record.Class.name,
+      render: (_, record) => rtl(record.Class.name),
     },
     {
       key: 'subjet',
       title: 'المادة',
       align: 'right',
       render: (_, record) => record.SubjectProf?.Subject?.name,
+    },
+    {
+      key: 'actions',
+      align: 'left',
+      render: (_, record) => (
+        <Tooltip title="حذف من اللائحة">
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() =>
+              Modal.confirm({
+                title: ' هل أنت متأكد؟ ',
+                type: 'warn',
+                onOk: () => handleRemoveAssignment(record.id),
+                okButtonProps: { danger: true, icon: <DeleteOutlined /> },
+                okText: 'حذف',
+                cancelText: 'رجوع',
+                maskClosable: true,
+              })
+            }
+          />
+        </Tooltip>
+      ),
     },
   ];
   const handleDeleteProf = (id: number) => {
@@ -368,7 +396,16 @@ export const Professors = () => {
       window.electron.ipcRenderer.removeAllListeners('fetched-profs');
     };
   }, [specialityFilter]);
+  useEffect(() => {
+    window.electron.ipcRenderer.on('removed-prof-from-class', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
 
+      setProfClasses((prev: any) => prev.filter((c: any) => c.id !== res.data));
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('removed-prof-from-class');
+    };
+  }, [profClasses]);
   return (
     <div className={'professorsWrapper'} ref={containerRef}>
       <h1>الأساتذة</h1>

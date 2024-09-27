@@ -135,6 +135,20 @@ ipcMain.on('assign-prof-to-classes', async function (event, data) {
     console.log('err', error);
   }
 });
+ipcMain.on('remove-prof-from-class', async function (event, id) {
+  try {
+    await Teaches.destroy({
+      where: { id },
+    });
+
+    event.sender.send('removed-prof-from-class', {
+      data: id,
+    });
+  } catch (error) {
+    event.sender.send('removed-prof-from-class', { error: 'لقد حدث خطأ!' });
+    console.log('err', error);
+  }
+});
 ipcMain.on('fetch-class-profs', async function (event, query) {
   try {
     const classes = await Class.findByPk(query.classId, {

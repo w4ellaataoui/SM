@@ -189,8 +189,8 @@
     "webpack-merge": "^5.9.0"
   },
   "build": {
-    "productName": "Semaine Bloqué",
-    "appId": "org.erb.SemaineBloque",
+    "productName": "الأسبوع المغلق",
+    "appId": "org.erb.SemaineBloquée",
     "asar": true,
     "asarUnpack": "**\\*.{node,dll}",
     "files": [

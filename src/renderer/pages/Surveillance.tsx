@@ -286,7 +286,7 @@ export const Surveillance = () => {
       }
     }
   }, [reset]);
-  return !!calendar?.length ? (
+  return !!calendar?.length && !!profs.length ? (
     <div className="surveillance-wrapper">
       <Flex justify="space-between">
         <Flex align="center" gap={10}>
@@ -593,7 +593,7 @@ export const Surveillance = () => {
     <Alert
       showIcon
       type="warning"
-      message="الرجاء برمجة رزنامة الاسبوع المغلق أولاً"
+      message="الرجاء برمجة رزنامة الاسبوع المغلق و إضافة اساتذة أولاً"
     />
   );
 };

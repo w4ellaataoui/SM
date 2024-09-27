@@ -17,7 +17,7 @@ import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-
+import logo from './public/logo-SM-transparent.png';
 import { WarningOutlined } from '@ant-design/icons';
 import { RestoreDataModal } from './components';
 
@@ -145,7 +145,17 @@ const Layout: React.FC<any> = (props: any) => {
         {
           key: 'حفظ البيانات',
           label: 'حفظ البيانات',
-          onClick: () => backupData(),
+          onClick: () =>
+            Modal.confirm({
+              title: 'تأكيد',
+              content:
+                'سيتم حفظ نسخة من البيانات الحالية على سطح المكتب، لتمكينك من استرجاعها في وقت لاحق',
+              onOk: () => backupData(),
+              okText: 'واصل',
+              cancelText: 'رجوع',
+              styles: { content: { direction: 'rtl' } },
+              maskClosable: true,
+            }),
         },
         {
           key: 'إسترجاع البيانات',
@@ -240,7 +250,7 @@ const Layout: React.FC<any> = (props: any) => {
                 }}
               />
               <div onClick={() => shouldNavigate('/')} className="logo">
-                logo
+                <img src={logo} alt="logo" />
               </div>
             </Header>
             <Content>
