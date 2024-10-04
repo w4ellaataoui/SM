@@ -8,7 +8,7 @@ import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Alert, Typography } from 'antd';
-import { rtl } from '../../utils/helpers';
+import { formatClassName, rtl } from '../../utils/helpers';
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -111,7 +111,7 @@ export const ClassCalendar = () => {
             },
             { text: rtl('رزنامة الفروض التأليفية'), style: 'title' },
             {
-              text: rtl(currentClass.name.replace('\u200E', ' ')),
+              text: formatClassName(currentClass.name),
               style: ['subtitle'],
             },
 

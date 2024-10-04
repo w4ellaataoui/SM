@@ -78,3 +78,9 @@ export function customRTLCompareLevels(a: any, b: any) {
   return 0;
 }
 export const rtl = (text: string) => text.split(' ').reverse().join('  ');
+
+export const formatClassName = (name: string) => {
+  const classNameArray = name.split('\u200E');
+
+  return classNameArray[0] + classNameArray[1] + ' ' + classNameArray[2];
+};

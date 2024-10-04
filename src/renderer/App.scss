@@ -48,6 +48,22 @@ h5 {
   .ant-layout-header {
     padding: 0 25px;
     height: 70px;
+    .header-menu {
+      .ant-menu-submenu-title {
+        display: flex;
+        align-items: center;
+        color: #eaeaea;
+
+        .ant-menu-item-icon {
+          font-size: 17px;
+        }
+        &:first-of-type {
+          .ant-menu-item-icon {
+            font-size: 17px;
+          }
+        }
+      }
+    }
   }
   .ant-layout-content {
     padding: 25px;

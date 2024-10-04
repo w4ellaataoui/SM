@@ -18,7 +18,13 @@ import duration from 'dayjs/plugin/duration';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import logo from './public/logo-SM-transparent.png';
-import { WarningOutlined } from '@ant-design/icons';
+import {
+  ClusterOutlined,
+  DatabaseOutlined,
+  PrinterOutlined,
+  SaveOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
 import { RestoreDataModal } from './components';
 
 require('dayjs/locale/ar-tn');
@@ -53,6 +59,7 @@ const Layout: React.FC<any> = (props: any) => {
     {
       key: 'data',
       label: 'معطيات عامة',
+      icon: <DatabaseOutlined style={{ color: '#E4B1F0' }} />,
       children: [
         {
           key: 'المستوايات',
@@ -94,6 +101,7 @@ const Layout: React.FC<any> = (props: any) => {
     {
       key: 'program',
       label: 'برمجة الأسبوع المغلق',
+      icon: <ClusterOutlined style={{ color: '#B7E0FF' }} />,
       children: [
         {
           key: 'حصص المراقبة',
@@ -110,6 +118,7 @@ const Layout: React.FC<any> = (props: any) => {
     {
       key: 'print',
       label: 'طباعة',
+      icon: <PrinterOutlined style={{ color: '#E78F81' }} />,
       children: [
         {
           key: 'استدعاءات الأساتذة',
@@ -141,6 +150,8 @@ const Layout: React.FC<any> = (props: any) => {
     {
       key: 'backup',
       label: 'حفظ/إسترجاع البيانات',
+      icon: <SaveOutlined style={{ color: '#86D293' }} />,
+
       children: [
         {
           key: 'حفظ البيانات',
@@ -244,6 +255,7 @@ const Layout: React.FC<any> = (props: any) => {
               <Menu
                 theme="dark"
                 mode="horizontal"
+                className="header-menu"
                 items={items}
                 style={{
                   flex: 1,

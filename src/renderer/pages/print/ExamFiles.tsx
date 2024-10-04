@@ -8,7 +8,7 @@ import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Alert, Typography, notification as notifications } from 'antd';
-import { rtl } from '../../utils/helpers';
+import { formatClassName, rtl } from '../../utils/helpers';
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -133,13 +133,15 @@ export const ExamFiles = () => {
                       ],
                     },
                     {
-                      text: rtl(`القسم: ${exam.Class.name} `)
-                        .concat('\n')
-                        .concat(
-                          exam.Group
-                            ? `${exam.Group?.name.replace('‎', ' ')}`
-                            : '',
-                        ),
+                      text:
+                        formatClassName(exam.Class.name) +
+                        rtl(`القسم: `)
+                          .concat('\n')
+                          .concat(
+                            exam.Group
+                              ? `${exam.Group?.name.replace('‎', ' ')}`
+                              : '',
+                          ),
                       style: 'box-text',
                       margin: [0, -55, 50, 0],
                     },
