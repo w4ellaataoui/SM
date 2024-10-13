@@ -109,6 +109,18 @@ ipcMain.on('delete-subject', async function (event, id) {
     });
   }
 });
+ipcMain.on('add-subject-to-level', async function (event, payload) {
+  try {
+    const levelSubject = await LevelSubject.create(payload);
+    await levelSubject.save();
+    event.sender.send('added-subject-to-level', levelSubject.toJSON());
+  } catch (error) {
+    console.error(error);
+    event.sender.send('added-subject-to-level', {
+      error: 'لقد حدث خطأ في حفظ المادة!',
+    });
+  }
+});
 ipcMain.on('fetch-subjects-by-level', async function (event, query) {
   if (!query.levelId)
     return event.sender.send('fetched-subjects', {

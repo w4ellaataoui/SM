@@ -4,6 +4,7 @@ import {
   Button,
   Checkbox,
   Col,
+  Flex,
   Form,
   Input,
   InputNumber,
@@ -19,12 +20,15 @@ import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
 import { DefaultOptionType } from 'antd/es/select';
+import { AddSubjectToLevel } from '../components/AddSubjectToLevel';
 export const Subjects = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [levelsOptions, setLevelsOptions] = useState<DefaultOptionType[]>([]);
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [openAddLevelModal, setOpenAddLevelModal] = useState(false);
   const [subjectToUpdate, setSubjectToUpdate] = useState<Subject>();
   const [openEditSubjectModal, setOpenEditSubjectModal] = useState(false);
   const [form] = Form.useForm();
@@ -97,10 +101,7 @@ export const Subjects = () => {
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-subjects');
     window.electron.ipcRenderer.sendMessage('fetch-levels');
-    window.electron.ipcRenderer.on('fetched-subjects', (res: any) => {
-      if (res.error) return notifications.error({ message: res.error });
-      setSubjects(res.data);
-    });
+
     window.electron.ipcRenderer.on('fetched-levels', (data: any) => {
       setLevelsOptions(
         data.levels.map((lvl: Level) => ({
@@ -136,27 +137,43 @@ export const Subjects = () => {
       }
     });
   }, []);
-
+  useEffect(() => {
+    window.electron.ipcRenderer.on('fetched-subjects', (res: any) => {
+      if (res.error) return notifications.error({ message: res.error });
+      setSubjects(res.data);
+      if (subjectToUpdate)
+        setSubjectToUpdate(
+          res.data.find(
+            (subject: Subject) => subject.id === subjectToUpdate.id,
+          ),
+        );
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('fetched-subjects');
+    };
+  }, [subjectToUpdate]);
   return (
     <div className={'subjectsWrapper'}>
       <h1>المواد</h1>
       <br />
-      <Row gutter={[15, 15]}>
+      <Row gutter={[15, 15]} align={'top'}>
         <Col xs={24} md={16} className="tableWrapper">
           <Table
             size="small"
             rootClassName={'subjectsTable'}
             columns={columns}
             dataSource={subjects}
-            pagination={{
-              pageSize: 13,
-              showTotal: (total) =>
-                `${total} ${total === 1 || total > 10 ? 'مادة' : 'مواد'}`,
-            }}
+            pagination={false}
+            footer={() => (
+              <Typography.Text>
+                {`${subjects.length} ${subjects.length === 1 || subjects.length > 10 ? 'مادة' : 'مواد'}`}
+              </Typography.Text>
+            )}
           />
         </Col>
         <Col xs={24} md={8} className="addWrapper">
           <Button
+            size="large"
             icon={<PlusCircleOutlined />}
             onClick={() => setOpenAddModal(true)}
           >
@@ -407,7 +424,17 @@ export const Subjects = () => {
               {`  ${subjectToUpdate?.name} `}
             </Typography.Text>
           </Typography.Title>
-          <Typography.Text>تدرس ل:</Typography.Text>
+          <Flex align="center" justify="space-between">
+            <Typography.Text>تدرس ل:</Typography.Text>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              iconPosition="end"
+              onClick={() => setOpenAddLevelModal(true)}
+            >
+              إضافة مستوى
+            </Button>
+          </Flex>
           <Form
             form={editForm}
             onFinish={handleSubjectChange}
@@ -565,6 +592,13 @@ export const Subjects = () => {
             </Form.Item>
           </Form>
         </Modal>
+      )}
+      {openAddLevelModal && (
+        <AddSubjectToLevel
+          open={openAddLevelModal}
+          onClose={() => setOpenAddLevelModal(false)}
+          subject={subjectToUpdate!}
+        />
       )}
       {contextHolder}
     </div>
