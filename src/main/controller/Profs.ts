@@ -56,7 +56,7 @@ ipcMain.on('update-prof', async function (event, data) {
   try {
     const prof = await Prof.findByPk(data.id, { rejectOnEmpty: true });
     await prof.update(data.prof);
-
+    // todo test if the prof has affected classes for the changed subjects before removing them
     //Delete old teached subject
     await SubjectProf.destroy({
       where: { profId: data.id },

@@ -149,25 +149,32 @@ export const Surveillance = () => {
     window.electron.ipcRenderer.on('fetched-possible-sessions', (res: any) => {
       setAssignableSessions(res.possibleSessions);
       setProfsAssignedSessions(
-        res.profsAssignedSessions.map((session: any) => ({
-          backgroundColor: session.isBackup ? '#f6ffed' : '#f9f0ff',
-          textColor: session.isBackup ? '#389e0d' : '#531dab',
-          //textColor
-          title: `${
-            session.levelSubjectId
-              ? `${session.LevelSubject.Subject.name}\n(${
-                  session.Group ? session.Group.name : session.Class.name
-                })`
-              : 'إحتياط'
-          } `,
-          start: dayjs(session.startDate).toISOString(),
-          end: dayjs(session.endDate).toISOString(),
-          sessionId: session.id,
-          isBackup: !!session.isBackup,
-          //added to use the same filter func as controller:
-          startDate: dayjs(session.startDate).toISOString(),
-          endDate: dayjs(session.endDate).toISOString(),
-        })),
+        res.profsAssignedSessions.map((session: any) => {
+          const duration = dayjs(session.endDate).diff(
+            dayjs(session.startDate),
+            'minutes',
+          );
+          return {
+            backgroundColor: session.isBackup ? '#f6ffed' : '#f9f0ff',
+            textColor: session.isBackup ? '#389e0d' : '#531dab',
+            //textColor
+            title: `${
+              !session.isBackup
+                ? `${session.LevelSubject.Subject.name}\n(${
+                    session.Group ? session.Group.name : session.Class.name
+                  })`
+                : 'إحتياط'
+            } `,
+            className: duration < 90 ? 'compact' : '',
+            start: dayjs(session.startDate).toISOString(),
+            end: dayjs(session.endDate).toISOString(),
+            sessionId: session.id,
+            isBackup: !!session.isBackup,
+            //added to use the same filter func as controller:
+            startDate: dayjs(session.startDate).toISOString(),
+            endDate: dayjs(session.endDate).toISOString(),
+          };
+        }),
       );
       setTotalHours({
         work: calculateSumOfDurations(
@@ -460,7 +467,7 @@ export const Surveillance = () => {
           {/* calendar */}
           <FullCalendar
             ref={calendarRef}
-            height={400}
+            height={450}
             eventClick={handleRemoveSession}
             events={profsAssignedSessions}
             timeZone="UTC"
@@ -490,7 +497,7 @@ export const Surveillance = () => {
             }}
             slotMinTime={'08:00:00'}
             slotMaxTime={'18:30:00'}
-            slotDuration={'00:10:00'}
+            slotDuration={'00:30:00'}
             initialView="timeGridWeek"
             allDaySlot={false}
           />

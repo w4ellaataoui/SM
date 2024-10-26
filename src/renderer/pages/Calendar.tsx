@@ -57,10 +57,13 @@ export const Calendar = () => {
   const [subjectsToPass, setSubjectsToPass] = useState<SubjectToPass[]>();
   const [trimester, setTrimester] = useState('الثلاثي الأول');
   const storedExamsRange: any = window.electron.store.get('exams-range');
-  const [examsRange, setExamsRange] = useState<[Dayjs, Dayjs]>(
-    storedExamsRange
+  const [viewType, setViewType] = useState('timeGridWeek');
+  const [examsRange, setExamsRange] = useState<
+    [Dayjs | undefined, Dayjs | undefined]
+  >(
+    storedExamsRange[0]
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
-      : [dayjs().startOf('week'), dayjs().endOf('week')],
+      : [undefined, undefined],
   );
   const [selectedLevelId, setSelectedLevelId] = useState(1);
   const [levels, setLevels] = useState<Level[]>([]);
@@ -78,7 +81,6 @@ export const Calendar = () => {
   const [messageApi, messageContextHolder] = message.useMessage({
     maxCount: 1,
   });
-
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
   const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
     const calendarContainer = calendarRef.current.elRef.current;
@@ -126,8 +128,6 @@ export const Calendar = () => {
       if (res.error) return notifications.error({ message: res.error });
       else {
         setPlannedExams([]);
-        const calendarApi = calendarRef.current?.getApi();
-        calendarApi.removeAllEvents();
         notification.info({ message: 'لقد تم حذف الرزنامة	' });
       }
     });
@@ -139,8 +139,8 @@ export const Calendar = () => {
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       window.electron.store.set('exams-range', [
-        examsRange[0].toISOString(),
-        examsRange[1].toISOString(),
+        examsRange[0]?.toISOString(),
+        examsRange[1]?.toISOString(),
       ]);
       notifications.success({ message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!' });
     });
@@ -182,6 +182,7 @@ export const Calendar = () => {
         messageApi.error({
           content: 'القاعات المتاحة لا تسمح بهذا التعيين',
           onClick: () => messageApi.destroy(),
+          duration: 1000,
         });
       } else {
         setLastDroppedEvent(eventToUpdate);
@@ -197,7 +198,10 @@ export const Calendar = () => {
         levelId: selectedLevelId,
       });
   }, [selectedLevelId]);
-
+  useEffect(() => {
+    if (!examsRange[0])
+      setExamsRange([dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]);
+  }, [storedExamsRange]);
   const handleDrop = (eventDropInfo: any) => {
     const calendarEvents = calendarRef.current
       ?.getApi()
@@ -250,6 +254,8 @@ export const Calendar = () => {
     });
   };
   const handleResetCalendar = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    calendarApi?.removeAllEvents();
     window.electron.ipcRenderer.sendMessage('reset-calendar');
   };
   return (
@@ -273,7 +279,9 @@ export const Calendar = () => {
               className="submit-btn"
               type="primary"
               size="large"
-              disabled={plannedExams.length === 0}
+              disabled={
+                plannedExams.length === 0 || !examsRange[0] || !examsRange[1]
+              }
               onClick={handleSaveCalendar}
             >
               برمجة الاسبوع المغلق
@@ -282,12 +290,13 @@ export const Calendar = () => {
           <Space>
             <Typography.Text> أيام الاسبوع المغلق:</Typography.Text>
             <DatePicker.RangePicker
+              allowClear={false}
               onChange={(range) => {
                 if (range && range[0] && range[1]) {
                   setExamsRange(range as [Dayjs, Dayjs]);
                   window.electron.store.set('exams-range', [
-                    range[0].toISOString(),
-                    range[1].toISOString(),
+                    range[0]?.toISOString(),
+                    range[1]?.toISOString(),
                   ]);
                 }
               }}
@@ -321,14 +330,19 @@ export const Calendar = () => {
               حذف الرزنامة
             </Button>
           </Space>
-          <Typography.Text className="total-groups">
+
+          <Typography.Text
+            className="total-groups"
+            style={{ display: examsRange[0] ? 'block' : 'none' }}
+          >
             <Typography.Text strong>
               {selectedLevel?.totalGroups}
             </Typography.Text>
             {`:  مجموع أقسام / أفواج  ${selectedLevel?.name}`}
           </Typography.Text>
         </Flex>
-        <Flex gap={10}>
+        {/* //todo make this invisible using css when no dates is defined same for total groups */}
+        <Flex gap={10} style={{ display: examsRange[0] ? 'flex' : 'none' }}>
           <div className="subjects-panel">
             <div className="sticky-header">
               <Select
@@ -372,6 +386,10 @@ export const Calendar = () => {
             <FullCalendar
               ref={calendarRef}
               events={storedCalendar}
+              datesSet={(info) => {
+                var currentViewType = info.view.type;
+                setViewType(currentViewType);
+              }}
               timeZone="UTC"
               direction="rtl"
               titleFormat={{ month: '2-digit', day: '2-digit' }}
@@ -382,8 +400,8 @@ export const Calendar = () => {
               }}
               locale="ar-tn"
               validRange={{
-                start: examsRange[0].endOf('day').toISOString(),
-                end: examsRange[1].endOf('day').toISOString(),
+                start: examsRange[0]?.endOf('day')?.toISOString(),
+                end: examsRange[1]?.endOf('day')?.toISOString(),
               }}
               locales={[arLocale]}
               plugins={[interactionPlugin, timeGridPlugin]}
@@ -419,6 +437,8 @@ export const Calendar = () => {
               }}
               navLinks={true}
               allDaySlot={false}
+              // eventMinWidth={100}
+              eventMaxStack={viewType === 'timeGridWeek' ? 4 : 20}
             />
           </div>
         </Flex>

@@ -81,7 +81,6 @@ export const Classrooms = () => {
         classroom: data,
       });
     } else {
-      console.log('hii', data);
       window.electron.ipcRenderer.sendMessage('add-classroom', {
         classroom: data,
       });
@@ -99,17 +98,17 @@ export const Classrooms = () => {
     window.electron.ipcRenderer.on('added-classroom', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       window.electron.ipcRenderer.sendMessage('fetch-classrooms');
-      notification.success({ message: 'تم إضافة القاعة ' });
+      notification.success({ message: 'تم إضافة القاعة', duration: 1.5 });
     });
     window.electron.ipcRenderer.on('classroom-updated', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       window.electron.ipcRenderer.sendMessage('fetch-classrooms');
-      notification.success({ message: 'تم تحديث القاعة ' });
+      notification.success({ message: 'تم تحديث القاعة', duration: 1.5 });
     });
     window.electron.ipcRenderer.on('classroom-deleted', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
       setClassrooms((prev) => prev.filter((classroom) => classroom.id !== res));
-      notification.success({ message: 'تم حذف القاعة ' });
+      notification.success({ message: 'تم حذف القاعة', duration: 1.5 });
     });
     window.electron.ipcRenderer.sendMessage('fetch-classrooms');
   }, []);

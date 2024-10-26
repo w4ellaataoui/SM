@@ -184,7 +184,21 @@ ipcMain.on('fetch-all-exams', async function (event, query) {
         },
         {
           model: Class,
-          include: [{ model: Level }],
+          include: [
+            { model: Level },
+            {
+              association: 'teachedBy',
+              through: { attributes: [] },
+              include: [
+                {
+                  model: Prof,
+                },
+                {
+                  model: Subject,
+                },
+              ],
+            },
+          ],
         },
         {
           association: 'observer',

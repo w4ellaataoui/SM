@@ -13,7 +13,6 @@ ipcMain.on('backup-data', async function (event, _query) {
     desktopPath,
     `database_backup-${dayjs().format('DD-MM-YYYY_HH-mm')}.sqlite`,
   );
-  //todo save store data in a temp file
   const storeBackup = {
     calendar: store.get('calendar'),
     trimester: store.get('trimester'),

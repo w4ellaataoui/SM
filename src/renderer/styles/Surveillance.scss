@@ -57,6 +57,12 @@
         white-space: break-spaces;
         direction: ltr;
       }
+      &.compact {
+        .fc-event-title {
+          font-size: 9px;
+          line-height: 1.2;
+        }
+      }
     }
   }
   * {

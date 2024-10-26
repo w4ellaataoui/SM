@@ -220,7 +220,6 @@ const Layout: React.FC<any> = (props: any) => {
           message: res.message,
           description: `"database_backup" إسم الملف`,
         });
-        //todo refresh the app (reload)
       }
     });
     return () => {
