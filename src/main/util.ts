@@ -1,6 +1,7 @@
 /* eslint import/prefer-default-export: off */
 import { URL } from 'url';
 import path from 'path';
+import { Dayjs } from 'dayjs';
 
 export function resolveHtmlPath(htmlFileName: string) {
   if (process.env.NODE_ENV === 'development') {
@@ -20,3 +21,11 @@ export function customRTLCompareExams(a: any, b: any) {
   if (reversedA > reversedB) return 1;
   return 0;
 }
+
+// export const isBeforeOrEqual = (date1: Dayjs, date2: Dayjs) =>
+//   date1.isBefore(date2, 'minute') || date1.isSame(date2, 'minute');
+// export const isAfterOrEqual = (date1: Dayjs, date2: Dayjs) =>
+//   date1.isAfter(date2, 'minute') || date1.isSame(date2, 'minute');
+// export function xor(a: boolean, b: boolean) {
+//   return a ? !b : b;
+// }
