@@ -5,10 +5,6 @@
     .ant-space-item:has(.submit-btn, .reset-btn) {
       margin-right: auto;
     }
-    .total-groups {
-      text-align: right;
-      direction: ltr;
-    }
   }
   .subjects-panel {
     height: 65vh;
@@ -17,6 +13,13 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding-left: 7px;
+    .total-groups {
+      text-align: right;
+      direction: ltr;
+      font-size: 12px;
+      display: block;
+      margin-block-end: 5px;
+    }
     .sticky-header {
       position: sticky;
       top: 0;
@@ -37,6 +40,8 @@
   }
   .calendar-wrapper {
     width: 100%;
+    max-height: calc(100vh - 134px);
+    overflow-y: hidden;
     .fc-header-toolbar {
       .fc-button-group {
         gap: 10px;
@@ -56,5 +61,8 @@
         }
       }
     }
+  }
+  .ant-footer {
+    display: none;
   }
 }

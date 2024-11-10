@@ -55,7 +55,6 @@ export const ExamFiles = () => {
           return [
             {
               columns: [
-                {},
                 {
                   stack: [
                     {
@@ -66,7 +65,7 @@ export const ExamFiles = () => {
                           stack: [
                             ' ',
                             rtl(
-                              `${dayjs(exam.startDate).format('YYYY/MM/DD')} `,
+                              `${dayjs(exam.startDate).format('dddd YYYY/MM/DD')} `,
                             ),
                           ],
                         },
@@ -334,6 +333,7 @@ export const ExamFiles = () => {
                     },
                   ],
                 },
+                {},
               ],
             },
             index === exams.length - 1

@@ -10,8 +10,8 @@ import {
   notification,
   message,
 } from 'antd';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Level, Subject } from '../utils/types';
+import { useEffect, useRef, useState } from 'react';
+import { Level } from '../utils/types';
 import FullCalendar from '@fullcalendar/react';
 import interactionPlugin, {
   Draggable,
@@ -20,19 +20,12 @@ import interactionPlugin, {
 import timeGridPlugin from '@fullcalendar/timegrid';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
 import dayjs, { Dayjs } from 'dayjs';
-import { colors } from '../utils/constants';
 import { EventApi } from '@fullcalendar/core';
 import { DeleteOutlined } from '@ant-design/icons';
 import { DisabledWrapper } from '../components';
 import { useNavigate } from 'react-router-dom';
+import { CalendarSubjectPanel } from '../components/CalendarSubjectPanel';
 
-type SubjectToPass = {
-  id: number; //levelSubjectId (to create exams)
-  Subject: Subject;
-  examDuration1: number;
-  examDuration2: number;
-  examDuration3: number;
-};
 const trimesterOptions = [
   {
     label: 'الثلاثي الأول',
@@ -53,8 +46,6 @@ const trimesterOptions = [
 export const Calendar = () => {
   const navigate = useNavigate();
   const calendarRef = useRef<any>(null);
-  const examsContainer = useRef<any>();
-  const [subjectsToPass, setSubjectsToPass] = useState<SubjectToPass[]>();
   const [trimester, setTrimester] = useState('الثلاثي الأول');
   const storedExamsRange: any = window.electron.store.get('exams-range');
   const [viewType, setViewType] = useState('timeGridWeek');
@@ -65,9 +56,7 @@ export const Calendar = () => {
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
       : [undefined, undefined],
   );
-  const [selectedLevelId, setSelectedLevelId] = useState(1);
   const [levels, setLevels] = useState<Level[]>([]);
-  const selectedLevel = levels.find((lvl) => lvl.id === selectedLevelId);
 
   const [classroomsCount, setClassroomsCount] = useState();
   const [lastDroppedEvent, setLastDroppedEvent] = useState<EventApi>();
@@ -118,7 +107,6 @@ export const Calendar = () => {
     window.electron.ipcRenderer.on('fetched-levels', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       setLevels(res.levels);
-      if (res.levels.length) setSelectedLevelId(res.levels[0].id);
     });
     window.electron.ipcRenderer.on('fetched-classrooms-count', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -132,10 +120,6 @@ export const Calendar = () => {
       }
     });
 
-    window.electron.ipcRenderer.on('fetched-subjects-by-level', (res: any) => {
-      if (res.error) return notifications.error({ message: res.error });
-      setSubjectsToPass(res.data);
-    });
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       window.electron.store.set('exams-range', [
@@ -153,12 +137,7 @@ export const Calendar = () => {
       );
     });
   }, []);
-  useEffect(() => {
-    //to make sure items are draggable
-    new Draggable(examsContainer.current, {
-      itemSelector: '.subject',
-    });
-  }, [levels]);
+
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-availability', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -192,12 +171,7 @@ export const Calendar = () => {
       window.electron.ipcRenderer.removeAllListeners('fetched-availability');
     };
   }, [lastDroppedEvent]);
-  useEffect(() => {
-    if (selectedLevelId !== undefined)
-      window.electron.ipcRenderer.sendMessage('fetch-subjects-by-level', {
-        levelId: selectedLevelId,
-      });
-  }, [selectedLevelId]);
+
   useEffect(() => {
     if (!examsRange[0])
       setExamsRange([dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]);
@@ -231,18 +205,26 @@ export const Calendar = () => {
       ...plannedExams,
       args.event.toPlainObject().extendedProps.LevelSubjectId,
     ]);
+    const calendarEl = document.querySelector(
+      '.fc-scroller.fc-scroller-liquid-absolute',
+    );
+    const scrollPosition = calendarEl?.scrollTop || 0;
+    // After adding the event, restore the scroll position
+    setTimeout(() => {
+      if (calendarEl) calendarEl.scrollTop = scrollPosition;
+    }, 50); // Use a small delay to ensure the event has been added
   };
-  const getDuration = (duration: number) => {
-    if (!duration) return '01:00';
-    const hours = Math.floor(duration);
-    const mins = 60 * (duration - hours);
-    return dayjs
-      .duration({
-        hours,
-        minutes: mins,
-      })
-      .format('HH:mm');
-  };
+  // const getDuration = (duration: number) => {
+  //   if (!duration) return '01:00';
+  //   const hours = Math.floor(duration);
+  //   const mins = 60 * (duration - hours);
+  //   return dayjs
+  //     .duration({
+  //       hours,
+  //       minutes: mins,
+  //     })
+  //     .format('HH:mm');
+  // };
   const handleSaveCalendar = () => {
     const calendarEvents = calendarRef.current
       ?.getApi()
@@ -331,7 +313,7 @@ export const Calendar = () => {
             </Button>
           </Space>
 
-          <Typography.Text
+          {/* <Typography.Text
             className="total-groups"
             style={{ display: examsRange[0] ? 'block' : 'none' }}
           >
@@ -339,49 +321,15 @@ export const Calendar = () => {
               {selectedLevel?.totalGroups}
             </Typography.Text>
             {`:  مجموع أقسام / أفواج  ${selectedLevel?.name}`}
-          </Typography.Text>
+          </Typography.Text> */}
         </Flex>
-        {/* //todo make this invisible using css when no dates is defined same for total groups */}
         <Flex gap={10} style={{ display: examsRange[0] ? 'flex' : 'none' }}>
-          <div className="subjects-panel">
-            <div className="sticky-header">
-              <Select
-                value={selectedLevelId}
-                onChange={(value) => setSelectedLevelId(value)}
-                options={levels.map((level) => ({
-                  value: level.id,
-                  label: level.name,
-                }))}
-              />
-            </div>
-            <Flex vertical gap={10} ref={examsContainer}>
-              {subjectsToPass
-                ?.filter((subject) => !plannedExams.includes(subject.id))
-                .map((subjectToPass) => (
-                  <Tag
-                    key={subjectToPass.id}
-                    data-event={JSON.stringify({
-                      title: `${subjectToPass.Subject.name}\n ‎ ${selectedLevel?.abbrev} `,
-                      duration: getDuration(
-                        //@ts-ignore
-                        subjectToPass[
-                          `examDuration${trimesterOptions.find((tr) => tr.value === trimester)?.title}`
-                        ],
-                      ),
-                      backgroundColor: colors[selectedLevelId],
-                      extendedProps: {
-                        LevelSubjectId: subjectToPass.id,
-                        levelId: selectedLevelId,
-                      },
-                    })}
-                    className="subject"
-                    color={colors[selectedLevelId]}
-                  >
-                    {subjectToPass.Subject.name}
-                  </Tag>
-                ))}
-            </Flex>
-          </div>
+          <CalendarSubjectPanel
+            plannedExams={plannedExams}
+            trimester={trimester}
+            levels={levels}
+          />
+
           <div className="calendar-wrapper">
             <FullCalendar
               ref={calendarRef}
