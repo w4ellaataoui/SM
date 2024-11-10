@@ -312,16 +312,6 @@ export const Calendar = () => {
               حذف الرزنامة
             </Button>
           </Space>
-
-          {/* <Typography.Text
-            className="total-groups"
-            style={{ display: examsRange[0] ? 'block' : 'none' }}
-          >
-            <Typography.Text strong>
-              {selectedLevel?.totalGroups}
-            </Typography.Text>
-            {`:  مجموع أقسام / أفواج  ${selectedLevel?.name}`}
-          </Typography.Text> */}
         </Flex>
         <Flex gap={10} style={{ display: examsRange[0] ? 'flex' : 'none' }}>
           <CalendarSubjectPanel

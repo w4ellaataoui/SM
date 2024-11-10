@@ -40,8 +40,6 @@
   }
   .calendar-wrapper {
     width: 100%;
-    max-height: calc(100vh - 134px);
-    overflow-y: hidden;
     .fc-header-toolbar {
       .fc-button-group {
         gap: 10px;
@@ -62,7 +60,7 @@
       }
     }
   }
-  .ant-footer {
+  .ant-layout-footer {
     display: none;
   }
 }
