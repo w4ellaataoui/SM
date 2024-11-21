@@ -8,6 +8,10 @@
  * When running `npm run build` or `npm run build:main`, this file is compiled to
  * `./src/main.js` using webpack. This gives us some performance wins.
  */
+require('dotenv').config();
+
+import { hasAccess } from './googleSheets';
+
 import path from 'path';
 import dayjs from 'dayjs';
 import {
@@ -141,14 +145,24 @@ const createWindow = async () => {
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 
-  mainWindow.on('ready-to-show', () => {
+  mainWindow.on('ready-to-show', async () => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
     }
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();
     } else {
-      mainWindow.maximize();
+      const shouldOpen = await hasAccess();
+      if (shouldOpen) {
+        mainWindow.maximize();
+      } else {
+        dialog.showMessageBoxSync(mainWindow, {
+          type: 'warning',
+          buttons: ['إغلاق'],
+          title: 'تنويه',
+          message: 'انتهت الفترة التجريبية الخاصة بك',
+        });
+      }
     }
   });
 

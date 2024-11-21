@@ -52,9 +52,10 @@ export const Calendar = () => {
   const [examsRange, setExamsRange] = useState<
     [Dayjs | undefined, Dayjs | undefined]
   >(
-    storedExamsRange[0]
+    storedExamsRange?.[0]
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
-      : [undefined, undefined],
+      : //todo fallback not working
+        [undefined, undefined],
   );
   const [levels, setLevels] = useState<Level[]>([]);
 
@@ -173,8 +174,11 @@ export const Calendar = () => {
   }, [lastDroppedEvent]);
 
   useEffect(() => {
-    if (!examsRange[0])
-      setExamsRange([dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]);
+    if (!examsRange?.[0])
+      setExamsRange([
+        dayjs(storedExamsRange?.[0]),
+        dayjs(storedExamsRange?.[1]),
+      ]);
   }, [storedExamsRange]);
   const handleDrop = (eventDropInfo: any) => {
     const calendarEvents = calendarRef.current
@@ -214,17 +218,7 @@ export const Calendar = () => {
       if (calendarEl) calendarEl.scrollTop = scrollPosition;
     }, 50); // Use a small delay to ensure the event has been added
   };
-  // const getDuration = (duration: number) => {
-  //   if (!duration) return '01:00';
-  //   const hours = Math.floor(duration);
-  //   const mins = 60 * (duration - hours);
-  //   return dayjs
-  //     .duration({
-  //       hours,
-  //       minutes: mins,
-  //     })
-  //     .format('HH:mm');
-  // };
+
   const handleSaveCalendar = () => {
     const calendarEvents = calendarRef.current
       ?.getApi()
@@ -262,7 +256,9 @@ export const Calendar = () => {
               type="primary"
               size="large"
               disabled={
-                plannedExams.length === 0 || !examsRange[0] || !examsRange[1]
+                plannedExams.length === 0 ||
+                !examsRange?.[0] ||
+                !examsRange?.[1]
               }
               onClick={handleSaveCalendar}
             >
@@ -313,7 +309,13 @@ export const Calendar = () => {
             </Button>
           </Space>
         </Flex>
-        <Flex gap={10} style={{ display: examsRange[0] ? 'flex' : 'none' }}>
+        <Flex
+          gap={10}
+          style={{
+            opacity: examsRange?.[0] ? '1' : '0',
+            pointerEvents: examsRange?.[0] ? 'all' : 'none',
+          }}
+        >
           <CalendarSubjectPanel
             plannedExams={plannedExams}
             trimester={trimester}

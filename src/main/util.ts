@@ -2,6 +2,7 @@
 import { URL } from 'url';
 import path from 'path';
 import { Dayjs } from 'dayjs';
+import { exec } from 'child_process';
 
 export function resolveHtmlPath(htmlFileName: string) {
   if (process.env.NODE_ENV === 'development') {
@@ -22,10 +23,23 @@ export function customRTLCompareExams(a: any, b: any) {
   return 0;
 }
 
-// export const isBeforeOrEqual = (date1: Dayjs, date2: Dayjs) =>
-//   date1.isBefore(date2, 'minute') || date1.isSame(date2, 'minute');
-// export const isAfterOrEqual = (date1: Dayjs, date2: Dayjs) =>
-//   date1.isAfter(date2, 'minute') || date1.isSame(date2, 'minute');
-// export function xor(a: boolean, b: boolean) {
-//   return a ? !b : b;
-// }
+export function setEnvVariable(key: string, value: string) {
+  // Format value to escape special characters, especially for keys like private keys
+  const formattedValue = value.replace(/"/g, '\\"'); // Escape double quotes
+  const command = `setx ${key} "${formattedValue}" /M`; // `/M` makes it a system-wide variable
+
+  exec(command, (error, stdout, stderr) => {
+    if (error) {
+      console.error(
+        `Error setting environment variable ${key}:`,
+        error.message,
+      );
+      return;
+    }
+    if (stderr) {
+      console.error(`Error setting environment variable ${key}:`, stderr);
+      return;
+    }
+    console.log(`Successfully set environment variable ${key}.`);
+  });
+}
