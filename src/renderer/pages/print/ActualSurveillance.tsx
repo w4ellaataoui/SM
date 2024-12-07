@@ -139,11 +139,11 @@ export const ActualSurveillance = () => {
                       alignment: 'center',
                     },
                     {
-                      text: dayjs(exam.endDate).format('HH:mm'),
+                      text: dayjs(exam.endDate).utc().format('HH:mm'),
                       alignment: 'center',
                     },
                     {
-                      text: dayjs(exam.startDate).format('HH:mm'),
+                      text: dayjs(exam.startDate).utc().format('HH:mm'),
                       alignment: 'center',
                     },
                     rtl(exam.LevelSubject?.Subject?.name || ''),

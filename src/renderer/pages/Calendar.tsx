@@ -52,10 +52,9 @@ export const Calendar = () => {
   const [examsRange, setExamsRange] = useState<
     [Dayjs | undefined, Dayjs | undefined]
   >(
-    storedExamsRange?.[0]
+    !!storedExamsRange?.[0]
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
-      : //todo fallback not working
-        [undefined, undefined],
+      : [undefined, undefined],
   );
   const [levels, setLevels] = useState<Level[]>([]);
 
@@ -123,10 +122,6 @@ export const Calendar = () => {
 
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      window.electron.store.set('exams-range', [
-        examsRange[0]?.toISOString(),
-        examsRange[1]?.toISOString(),
-      ]);
       notifications.success({ message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!' });
     });
     window.electron.ipcRenderer.on('fetched-calendar', (res: any) => {
@@ -174,7 +169,7 @@ export const Calendar = () => {
   }, [lastDroppedEvent]);
 
   useEffect(() => {
-    if (!examsRange?.[0])
+    if (!examsRange?.[0] && !!storedExamsRange?.[0])
       setExamsRange([
         dayjs(storedExamsRange?.[0]),
         dayjs(storedExamsRange?.[1]),
@@ -227,6 +222,7 @@ export const Calendar = () => {
     window.electron.ipcRenderer.sendMessage('generate-exams', {
       calendar: calendarEvents,
       trimester,
+      examsRange: [examsRange[0]?.toISOString(), examsRange[1]?.toISOString()],
     });
   };
   const handleResetCalendar = () => {
@@ -268,14 +264,11 @@ export const Calendar = () => {
           <Space>
             <Typography.Text> أيام الاسبوع المغلق:</Typography.Text>
             <DatePicker.RangePicker
+              placeholder={['من', 'إلى']}
               allowClear={false}
               onChange={(range) => {
                 if (range && range[0] && range[1]) {
                   setExamsRange(range as [Dayjs, Dayjs]);
-                  window.electron.store.set('exams-range', [
-                    range[0]?.toISOString(),
-                    range[1]?.toISOString(),
-                  ]);
                 }
               }}
               value={examsRange}
@@ -339,10 +332,14 @@ export const Calendar = () => {
                 right: 'timeGridWeek,timeGridDay',
               }}
               locale="ar-tn"
-              validRange={{
-                start: examsRange[0]?.endOf('day')?.toISOString(),
-                end: examsRange[1]?.endOf('day')?.toISOString(),
-              }}
+              validRange={
+                !!examsRange?.[0]
+                  ? {
+                      start: examsRange?.[0]?.endOf('day')?.toISOString(),
+                      end: examsRange?.[1]?.endOf('day')?.toISOString(),
+                    }
+                  : undefined
+              }
               locales={[arLocale]}
               plugins={[interactionPlugin, timeGridPlugin]}
               droppable={true}

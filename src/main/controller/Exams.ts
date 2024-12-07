@@ -66,6 +66,7 @@ ipcMain.on('generate-exams', async function (event, query) {
       });
     } else {
       await generateExams(query.calendar, query.trimester);
+      store.set('exams-range', [query.examsRange[0], query.examsRange[1]]);
       event.sender.send('generated-exams', {});
     }
   } catch (error) {

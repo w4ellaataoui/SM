@@ -86,11 +86,11 @@ export const BackupsLists = () => {
                   ],
                   ...backups.map((backup: any, index: number) => [
                     {
-                      text: dayjs(backup.endDate).format('HH:mm'),
+                      text: dayjs(backup.endDate).utc().format('HH:mm'),
                       alignment: 'center',
                     },
                     {
-                      text: dayjs(backup.startDate).format('HH:mm'),
+                      text: dayjs(backup.startDate).utc().format('HH:mm'),
                       alignment: 'center',
                     },
                     {
