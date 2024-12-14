@@ -6,8 +6,8 @@ export const sequelize = new Sequelize('database', 'user', 'password', {
   },
   logging: false,
   pool: {
-    max: 5,
-    min: 0,
+    max: 1,
+    min: 1,
     idle: 10000,
   },
   storage: './database.sqlite',

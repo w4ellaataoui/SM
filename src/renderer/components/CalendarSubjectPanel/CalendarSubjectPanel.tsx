@@ -86,16 +86,14 @@ export const CalendarSubjectPanel: FC<CalendarSubjectPanelProps> = ({
         {`  مجموع أقسام / أفواج  ${selectedLevel?.name} :`}
         <Typography.Text strong>{selectedLevel?.totalGroups}</Typography.Text>
       </Typography.Text>
-      <div className="sticky-header">
-        <Select
-          value={selectedLevelId}
-          onChange={(value) => setSelectedLevelId(value)}
-          options={levels.map((level) => ({
-            value: level.id,
-            label: level.name,
-          }))}
-        />
-      </div>
+      <Select
+        value={selectedLevelId}
+        onChange={(value) => setSelectedLevelId(value)}
+        options={levels.map((level) => ({
+          value: level.id,
+          label: level.name,
+        }))}
+      />
       <Flex vertical gap={10} ref={examsContainer}>
         {subjectsToPass
           ?.filter((subject) => !plannedExams.includes(subject.id))

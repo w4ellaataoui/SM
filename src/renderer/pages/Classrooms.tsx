@@ -5,17 +5,17 @@ import {
   Modal,
   Space,
   Table,
+  Typography,
   notification as notifications,
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
-import { Classroom, Subject } from '../utils/types';
+import { Classroom } from '../utils/types';
 import { ColumnsType } from 'antd/es/table';
 import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons';
-import { DefaultOptionType } from 'antd/es/select';
 
 export const Classrooms = () => {
   const [notification, contextHolder] = notifications.useNotification({
@@ -127,10 +127,16 @@ export const Classrooms = () => {
       <Table
         columns={columns}
         dataSource={classrooms}
-        pagination={{
-          pageSize: 8,
-          showTotal: (total) => `${total} ${total > 1 ? 'قاعات' : 'قاعة'}`,
-        }}
+        // pagination={{
+        //   pageSize: 8,
+        //   showTotal: (total) => `${total} ${total > 1 ? 'قاعات' : 'قاعة'}`,
+        // }}
+        pagination={false}
+        footer={() => (
+          <Typography.Text strong>
+            {`${classrooms.length} ${classrooms.length > 1 ? 'قاعات' : 'قاعة'}`}
+          </Typography.Text>
+        )}
         locale={{ emptyText: 'أضف القاعات' }}
         sticky
       />

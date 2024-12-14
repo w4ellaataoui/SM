@@ -10,8 +10,6 @@
  */
 require('dotenv').config();
 
-import { hasAccess } from './googleSheets';
-
 import path from 'path';
 import dayjs from 'dayjs';
 import {
@@ -152,17 +150,7 @@ const createWindow = async () => {
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();
     } else {
-      const shouldOpen = await hasAccess();
-      if (shouldOpen) {
-        mainWindow.maximize();
-      } else {
-        dialog.showMessageBoxSync(mainWindow, {
-          type: 'warning',
-          buttons: ['إغلاق'],
-          title: 'تنويه',
-          message: 'انتهت الفترة التجريبية الخاصة بك',
-        });
-      }
+      mainWindow.maximize();
     }
   });
 

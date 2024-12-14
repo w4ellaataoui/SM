@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Alert, Typography, notification as notifications } from 'antd';
 import { formatClassName, rtl } from '../../utils/helpers';
+import PdfPrinter from 'pdfmake';
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -226,7 +227,7 @@ export const ExamFiles = () => {
                               x: 0,
                               y: 0,
                               w: 300,
-                              h: 45,
+                              h: 85,
                               r: 10,
                               lineWidth: 2,
                             },
@@ -243,7 +244,19 @@ export const ExamFiles = () => {
                             },
                           ],
                           style: 'total-text',
-                          margin: [0, -35, 0, 0],
+                          margin: [0, -70, 0, 0],
+                        },
+                        {
+                          text: '\n الحاضرون:',
+                          bold: true,
+                          style: 'sub-total',
+                          margin: [200, -15, 0, 0],
+                        },
+                        {
+                          text: 'الغائبون: ' + '             ***',
+                          bold: true,
+                          style: 'sub-total',
+                          margin: [-100, -15, 0, 0],
                         },
                       ],
                     },
@@ -320,14 +333,14 @@ export const ExamFiles = () => {
                         },
                         {
                           text: [
-                            '.......................................        ..........................................',
+                            '..............................                    ..................................',
                             '\n\n',
-                            '.......................................        ..........................................',
+                            '..............................                    ..................................',
                             '\n\n',
-                            '.......................................        ..........................................',
+                            '..............................                    ..................................',
                           ],
                           style: ['box-text'],
-                          margin: [0, -130, 65, 0],
+                          margin: [0, -130, 95, 0],
                         },
                       ],
                     },
@@ -674,10 +687,12 @@ export const ExamFiles = () => {
         notes: {
           marginTop: 50,
         },
+        'sub-total': {
+          font: 'Amiri',
+          lineHeight: 0.6,
+        },
       },
     };
-    //Creating pdf with pdfmake and downloading it
-    //
     const pdfDocGenerator = pdfMake.createPdf(docDefinition);
     pdfDocGenerator.getDataUrl((dataUrl) => {
       const targetElement = document.querySelector('#pdf-container');

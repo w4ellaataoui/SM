@@ -11,12 +11,13 @@ import {
   Home,
   Levels,
   ProfDistribution,
-  Professors,
   ProfSummons,
+  Professors,
   ProgramClassrooms,
   Subjects,
   Surveillance,
 } from './pages';
+import { LevelCalendar } from './pages/print/LevelCalendar';
 
 const AppRouter = () => {
   return (
@@ -42,6 +43,7 @@ const AppRouter = () => {
             element={<ActualSurveillance />}
           />
           <Route path="/print-backup-lists" element={<BackupsLists />} />
+          <Route path="/print-calendar" element={<LevelCalendar />} />
           <Route path="/print-class-calendar" element={<ClassCalendar />} />
           <Route path="/print-exam-files" element={<ExamFiles />} />
         </Routes>

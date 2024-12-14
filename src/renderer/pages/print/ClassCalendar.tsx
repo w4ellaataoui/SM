@@ -1,24 +1,24 @@
-//importing pdfmake to generate our PDF file
+import { Alert, Typography } from 'antd';
+import dayjs from 'dayjs';
+// importing pdfmake to generate our PDF file
 import pdfMake from 'pdfmake/build/pdfmake';
-//importing the fonts whichever present inside vfs_fonts file
+// importing the fonts whichever present inside vfs_fonts file
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing the encoded font file into our project
-import { amiri, amiriBold, arial, arialBold } from './fonts';
 import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
-import dayjs from 'dayjs';
-import { Alert, Typography } from 'antd';
 import { formatClassName, rtl } from '../../utils/helpers';
+// importing the encoded font file into our project
+import { amiri, amiriBold, arial, arialBold } from './fonts';
 
-//Making use of all the fonts defined
+// Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
-//Adding our own font into the vfs
+// Adding our own font into the vfs
 window.pdfMake.vfs['Arial.ttf'] = arial;
 window.pdfMake.vfs['Arial-Bold.ttf'] = arialBold;
 window.pdfMake.vfs['Amiri.ttf'] = amiri;
 window.pdfMake.vfs['Amiri-Bold.ttf'] = amiriBold;
 
-export const ClassCalendar = () => {
+export function ClassCalendar() {
   const [schoolData, setSchoolData] = useState<any>();
   const [trimester, setTrimester] = useState();
   const [noData, setNoData] = useState(false);
@@ -44,7 +44,7 @@ export const ClassCalendar = () => {
     return groupedExams;
   }
   function printPDF(classes: []) {
-    //Specifying the fonts which we are going to use in our PDF
+    // Specifying the fonts which we are going to use in our PDF
     pdfMake.fonts = {
       Arial: {
         normal: 'Arial.ttf',
@@ -57,12 +57,12 @@ export const ClassCalendar = () => {
         bold: 'Amiri-Bold.ttf',
       },
     };
-    //Defining the text which we need to include in our PDF
-    var docDefinition: TDocumentDefinitions = {
+    // Defining the text which we need to include in our PDF
+    const docDefinition: TDocumentDefinitions = {
       info: { title: 'رزنامة الفروض التأليفية' },
       pageSize: 'A4',
       language: 'arabe',
-      //Specifying content of our file
+      // Specifying content of our file
       content: classes
         .map((currentClass: any, index) => {
           return [
@@ -207,7 +207,7 @@ export const ClassCalendar = () => {
                           : []),
                       ].concat(
                         ...exams.slice(1).map((exam: any) =>
-                          //replace this with the logic above(coz this is a copy paste from the other component)
+                          // replace this with the logic above(coz this is a copy paste from the other component)
                           [
                             [
                               exam.classroom?.name || '',
@@ -307,7 +307,7 @@ export const ClassCalendar = () => {
           ];
         })
         .flat() as Content,
-      //Specifying our imported font as default style
+      // Specifying our imported font as default style
       defaultStyle: {
         font: 'Arial',
         fontSize: 12,
@@ -377,7 +377,7 @@ export const ClassCalendar = () => {
         },
       },
     };
-    //Creating pdf with pdfmake and downloading it
+    // Creating pdf with pdfmake and downloading it
     //
     const pdfDocGenerator = pdfMake.createPdf(docDefinition);
 
@@ -392,7 +392,7 @@ export const ClassCalendar = () => {
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-classes-exams');
     window.electron.ipcRenderer.on('fetched-classes-exams', (res: any) => {
-      if (!!res?.data.length) {
+      if (res?.data.length) {
         const formattedData = res.data.map((currentClass: any) => {
           if (!currentClass.divided) return currentClass;
           Object.keys(currentClass.exams).forEach((day) => {
@@ -431,4 +431,4 @@ export const ClassCalendar = () => {
       )}
     </div>
   );
-};
+}

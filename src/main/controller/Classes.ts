@@ -45,14 +45,26 @@ ipcMain.on('update-class-size', async function (event, query) {
   try {
     const classInstance = await Class.findByPk(query.id, {
       rejectOnEmpty: true,
+      include: [{ model: Group, as: 'groups' }],
     });
     classInstance.size = query.size;
+    console.log('groups', classInstance.get('groups'));
+    const groups: any = classInstance.get('groups');
+    if (classInstance.divided) {
+      const firstGroupSize = groups[0].size;
+      groups[1].size = classInstance.size! - firstGroupSize;
+      await groups[1].save();
+    }
     await classInstance.save();
     event.sender.send('updated-class-size', {
       class: { id: classInstance.id, size: classInstance.size },
+      updatedGroup: classInstance.divided
+        ? { id: groups[1].id, size: groups[1].size }
+        : null,
       error: false,
     });
   } catch (error) {
+    console.log('ee', error);
     event.sender.send('updated-class-size', {
       error: 'لقد حدث خطأ في حفظ الحجم!',
     });

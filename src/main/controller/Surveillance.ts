@@ -13,6 +13,7 @@ import { store } from '../store';
 import { mainWindow } from '../main';
 import dayjs from 'dayjs';
 import { Op } from 'sequelize';
+const arLocale = require('dayjs/locale/ar');
 
 ipcMain.on('generate-backups', async function (event, query) {
   const storedbackupPercentage = store.get('backupPercentage');
@@ -207,7 +208,9 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
     // Grouping exams by startDate
     const groupedSessions = cleanedAssignableSessions.reduce(
       (acc: any, session: any) => {
-        const startDate = dayjs(session.startDate).format('MM/DD');
+        const startDate = dayjs(session.startDate)
+          .locale(arLocale)
+          .format('dddd MM/DD');
         if (!acc[startDate]) {
           acc[startDate] = [];
         }

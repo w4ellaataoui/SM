@@ -7,24 +7,24 @@ import {
   Space,
   Tag,
   Typography,
-  notification,
   message,
+  notification,
 } from 'antd';
+import dayjs, { Dayjs } from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
-import { Level } from '../utils/types';
-import FullCalendar from '@fullcalendar/react';
+import { useNavigate } from 'react-router-dom';
+import { DeleteOutlined } from '@ant-design/icons';
+import { EventApi } from '@fullcalendar/core';
+import arLocale from '@fullcalendar/core/locales/ar-tn';
 import interactionPlugin, {
   Draggable,
   EventDragStopArg,
 } from '@fullcalendar/interaction';
+import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import arLocale from '@fullcalendar/core/locales/ar-tn';
-import dayjs, { Dayjs } from 'dayjs';
-import { EventApi } from '@fullcalendar/core';
-import { DeleteOutlined } from '@ant-design/icons';
 import { DisabledWrapper } from '../components';
-import { useNavigate } from 'react-router-dom';
 import { CalendarSubjectPanel } from '../components/CalendarSubjectPanel';
+import { Level } from '../utils/types';
 
 const trimesterOptions = [
   {
@@ -132,6 +132,9 @@ export const Calendar = () => {
         res.calendar.map((exam: any) => exam.extendedProps.LevelSubjectId),
       );
     });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('removed-calendar');
+    };
   }, []);
 
   useEffect(() => {
@@ -157,7 +160,7 @@ export const Calendar = () => {
         messageApi.error({
           content: 'القاعات المتاحة لا تسمح بهذا التعيين',
           onClick: () => messageApi.destroy(),
-          duration: 1000,
+          duration: 5,
         });
       } else {
         setLastDroppedEvent(eventToUpdate);
@@ -357,6 +360,7 @@ export const Calendar = () => {
                 hour: 'numeric',
                 minute: '2-digit',
                 hour12: false,
+                separator: '\n↓\n',
               }}
               slotMinTime={'08:00:00'}
               slotMaxTime={'18:30:00'}

@@ -1,6 +1,7 @@
 import {
   Button,
   DatePicker,
+  Flex,
   Form,
   Input,
   Modal,
@@ -410,38 +411,46 @@ export const Professors = () => {
     <div className={'professorsWrapper'} ref={containerRef}>
       <h1>الأساتذة</h1>
       <br />
-      <Select
-        className="speciality-filter"
-        placeholder="الإختصاص"
-        allowClear
-        showSearch
-        onChange={(value) => {
-          setSpecialityFilter(value);
-        }}
-        options={subjectsOptions}
-        filterOption={(inputValue, option) =>
-          option?.label
-            ?.toString()
-            ?.toUpperCase()
-            .indexOf(inputValue.toUpperCase()) !== -1
-        }
-      />
-      <Button
-        onClick={() => setOpenAddModal(true)}
-        className="addBtn"
-        type="default"
-        icon={<PlusCircleOutlined />}
-      >
-        إضافة
-      </Button>
+      <Flex align="center" gap={10} className="toolbar">
+        <Select
+          className="speciality-filter"
+          placeholder="الإختصاص"
+          allowClear
+          showSearch
+          onChange={(value) => {
+            setSpecialityFilter(value);
+          }}
+          options={subjectsOptions}
+          filterOption={(inputValue, option) =>
+            option?.label
+              ?.toString()
+              ?.toUpperCase()
+              .indexOf(inputValue.toUpperCase()) !== -1
+          }
+        />
+        <Button
+          onClick={() => setOpenAddModal(true)}
+          className="addBtn"
+          type="default"
+          icon={<PlusCircleOutlined />}
+        >
+          إضافة
+        </Button>
+      </Flex>
       <Table
         columns={columns}
         dataSource={profs}
-        pagination={{
-          pageSize: 8,
-          showTotal: (total) => `${total} ${total > 1 ? 'أساتذة' : 'أستاذ'}`,
-        }}
+        // pagination={{
+        //   pageSize: 8,
+        //   showTotal: (total) => `${total} ${total > 1 ? 'أساتذة' : 'أستاذ'}`,
+        // }}
+        pagination={false}
         locale={{ emptyText: 'أضف الأساتذة' }}
+        footer={() => (
+          <Typography.Text strong>
+            {`${profs.length} ${profs.length > 1 ? 'أساتذة' : 'أستاذ'}`}
+          </Typography.Text>
+        )}
       />
       {openAddModal && (
         <Modal

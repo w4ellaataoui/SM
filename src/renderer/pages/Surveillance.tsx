@@ -52,7 +52,7 @@ export const Surveillance = () => {
   const [openAddBackupModal, setOpenAddBackupModal] = useState(false);
   const [addBackupForm] = Form.useForm();
   const formStartDate = Form.useWatch('start', addBackupForm);
-
+  console.log('aa', assignableSessions);
   const [storedBackupPercentage, setStoredBackupPercentage] = useState<
     number | null
   >(window.electron.store.get('backupPercentage'));

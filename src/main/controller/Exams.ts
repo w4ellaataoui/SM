@@ -1,5 +1,7 @@
-import { dialog, ipcMain, MessageBoxOptions } from 'electron';
-import { store } from '../store';
+import dayjs from 'dayjs';
+import { MessageBoxOptions, dialog, ipcMain } from 'electron';
+import { Op } from 'sequelize';
+import { mainWindow } from '../main';
 import {
   Backup,
   Class,
@@ -12,11 +14,32 @@ import {
   Prof,
   Subject,
 } from '../models';
-import dayjs from 'dayjs';
-import { mainWindow } from '../main';
-import { Op } from 'sequelize';
+import { store } from '../store';
 import { customRTLCompareExams } from '../util';
 const arLocale = require('dayjs/locale/ar');
+
+function groupExamsByLevel(exams: any[]) {
+  return exams.reduce((acc: any, exam: any) => {
+    const level = exam.Class.Level.name;
+    const startDate = dayjs(exam.startDate).format('YYYY-MM-DD HH:mm');
+
+    if (!acc[level]) {
+      acc[level] = [];
+    }
+
+    // Only add if no exam with same startDate exists
+    const hasExamAtSameTime = acc[level].some(
+      (existingExam: any) =>
+        dayjs(existingExam.startDate).format('YYYY-MM-DD HH:mm') === startDate,
+    );
+
+    if (!hasExamAtSameTime) {
+      acc[level].push(exam);
+    }
+
+    return acc;
+  }, {});
+}
 
 ipcMain.on('generate-exams', async function (event, query) {
   try {
@@ -246,6 +269,14 @@ ipcMain.on('fetch-all-exams', async function (event, query) {
       return event.sender.send('fetched-all-exams', {
         examsDays: JSON.parse(JSON.stringify(examDays, null, 2)),
         exams: JSON.parse(JSON.stringify(examsPerLevelArray, null, 2)),
+      });
+    } else if (query?.asCalendar) {
+      const calendar = { ...groupedExamsByDate };
+      Object.keys(calendar).forEach((date) => {
+        calendar[date] = groupExamsByLevel(calendar[date]);
+      });
+      return event.sender.send('fetched-all-exams', {
+        calendar: JSON.parse(JSON.stringify(calendar, null, 2)),
       });
     } else {
       event.sender.send('fetched-all-exams', {

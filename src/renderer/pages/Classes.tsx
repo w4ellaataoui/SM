@@ -44,12 +44,6 @@ export const Classes = () => {
       align: 'right',
       render: (size, record) => (
         <InputNumber
-          disabled={!!record.groups.length}
-          title={
-            !!record.groups.length
-              ? 'الرجاء إبطال نظام الأفواج أولاً لتغير عدد التلاميذ'
-              : ''
-          }
           onChange={(value) => handleSizeChange(value, record)}
           defaultValue={size}
           placeholder="العدد"
@@ -261,7 +255,22 @@ export const Classes = () => {
       else {
         setClasses((prev) =>
           prev.map((c) =>
-            c.id === res.class.id ? { ...c, size: res.class.size } : c,
+            c.id === res.class.id
+              ? {
+                  ...c,
+                  size: res.class.size,
+                  groups: res.updatedGroup
+                    ? c.groups.map((group) =>
+                        group.id === res.updatedGroup.id
+                          ? { ...group, size: res.updatedGroup.size }
+                          : {
+                              ...group,
+                              size: res.class.size - res.updatedGroup.size,
+                            },
+                      )
+                    : c.groups,
+                }
+              : c,
           ),
         );
         notification.success({ message: 'تم تغيير حجم القسم', duration: 2 });
@@ -318,7 +327,14 @@ export const Classes = () => {
         locale={{
           emptyText: 'الرجاء تحديد المستويات أوّلا',
         }}
-        pagination={{ pageSize: 8, showTotal: (total) => `${total} أقسام` }}
+        // pagination={{
+        //   pageSize: 20,
+        //   showTotal: (total) => `${total} قسم`,
+        // }}
+        pagination={false}
+        footer={() => (
+          <Typography.Text strong>{`${classes.length} قسم`}</Typography.Text>
+        )}
         rowKey="id"
       />
       {openClassDetailsModal && (

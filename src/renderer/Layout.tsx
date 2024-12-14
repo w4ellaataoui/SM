@@ -1,23 +1,22 @@
-import React, { useEffect, useState } from 'react';
 import {
   Layout as AntLayout,
-  Menu,
-  ConfigProvider,
   App,
+  ConfigProvider,
+  Menu,
   MenuProps,
   Modal,
   Typography,
   notification,
 } from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
-import { useLocation, useNavigate } from 'react-router-dom';
-import dayjs from 'dayjs';
 import locale from 'antd/es/locale/fr_FR';
-import updateLocale from 'dayjs/plugin/updateLocale';
+import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
-import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-import logo from './public/logo-SM-transparent.png';
+import updateLocale from 'dayjs/plugin/updateLocale';
+import utc from 'dayjs/plugin/utc';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ClusterOutlined,
   DatabaseOutlined,
@@ -26,6 +25,7 @@ import {
   WarningOutlined,
 } from '@ant-design/icons';
 import { RestoreDataModal } from './components';
+import logo from './public/logo-SM-transparent.png';
 
 require('dayjs/locale/ar-tn');
 dayjs.locale('ar-tn');
@@ -120,6 +120,11 @@ const Layout: React.FC<any> = (props: any) => {
       label: 'طباعة',
       icon: <PrinterOutlined style={{ color: '#E78F81' }} />,
       children: [
+        {
+          key: 'calendar',
+          label: 'رزنامة الفروض',
+          onClick: () => shouldNavigate('/print-calendar'),
+        },
         {
           key: 'استدعاءات الأساتذة',
           label: 'إستدعاءات الأساتذة',
