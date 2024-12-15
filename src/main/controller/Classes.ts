@@ -1,4 +1,5 @@
-import sequelize from 'sequelize';
+import { MessageBoxOptions, dialog, ipcMain } from 'electron';
+import sequelize, { Op } from 'sequelize';
 import {
   Backup,
   Class,
@@ -10,11 +11,10 @@ import {
   Subject,
   Teaches,
 } from './../models';
-import { dialog, ipcMain, MessageBoxOptions } from 'electron';
+import { mainWindow } from '../main';
 import { store } from '../store';
 import { generateExams } from './Exams';
-import { Op } from 'sequelize';
-import { mainWindow } from '../main';
+
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
     const { count, rows: data } = await Class.findAndCountAll({
@@ -168,7 +168,7 @@ ipcMain.on('fetch-class-profs', async function (event, query) {
       include: [
         {
           association: 'teachedBy',
-          through: { attributes: [] },
+          through: { attributes: ['id'] },
           include: [
             {
               model: Prof,

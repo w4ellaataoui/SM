@@ -12,19 +12,20 @@ import {
   Typography,
   notification as notifications,
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
-import { Professor, Subject } from '../utils/types';
+import { DefaultOptionType } from 'antd/es/select';
 import { ColumnsType } from 'antd/es/table';
+import Title from 'antd/es/typography/Title';
 import dayjs from 'dayjs';
+import { useEffect, useRef, useState } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons';
-import { DefaultOptionType } from 'antd/es/select';
 import Icon from '@ant-design/icons/lib/components/Icon';
-import Title from 'antd/es/typography/Title';
+import { Classroom } from '../public/img';
 import { rtl } from '../utils/helpers';
+import { Professor, Subject } from '../utils/types';
 
 export const Professors = () => {
   const [notification, contextHolder] = notifications.useNotification({
@@ -130,153 +131,7 @@ export const Professors = () => {
             type="text"
             icon={
               <Tooltip title="لائحة الأقسام">
-                <Icon
-                  component={() => (
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      enable-background="new 0 0 256 256"
-                      viewBox="0 0 256 256"
-                      width="25px"
-                      height="25px"
-                    >
-                      <path
-                        fill="#BAC0CE"
-                        d="M95.687 253.5L95.687 253.5c-3.381 0-6.122-2.741-6.122-6.122V59.025h12.245v188.352C101.81 250.759 99.068 253.5 95.687 253.5zM159.293 253.5L159.293 253.5c-3.381 0-6.122-2.741-6.122-6.122V59.025h12.245v188.352C165.415 250.759 162.674 253.5 159.293 253.5z"
-                      ></path>
-                      <path
-                        fill="#FF9A5C"
-                        d="M71.053 18.2l2.771 45.418c.446 7.311 6.505 13.012 13.83 13.012h80.691c7.325 0 13.384-5.701 13.83-13.012l2.771-45.418c.486-7.969-5.846-14.7-13.83-14.7H84.883C76.899 3.5 70.567 10.23 71.053 18.2zM220.389 134.951H35.611c-3.589 0-6.498-2.909-6.498-6.498v0c0-3.589 2.909-6.498 6.498-6.498h184.779c3.589 0 6.498 2.909 6.498 6.498v0C226.887 132.042 223.978 134.951 220.389 134.951z"
-                      ></path>
-                      <rect
-                        width="156.472"
-                        height="27.732"
-                        x="50.023"
-                        y="134.951"
-                        fill="#FF9A5C"
-                      ></rect>
-                      <path
-                        fill="#83DEFF"
-                        d="M128 121.955H64.243c-2.936 0-5.316-2.38-5.316-5.316v0c0-2.936 2.38-5.316 5.316-5.316H128V121.955zM191.757 121.955H128v-10.632h63.757c2.936 0 5.316 2.38 5.316 5.316v0C197.073 119.575 194.693 121.955 191.757 121.955z"
-                      ></path>
-                      <path
-                        fill="#EDF9FC"
-                        d="M128 111.323H66.435V96.697h46.939C121.452 96.697 128 103.245 128 111.323L128 111.323zM128 111.323h61.565V96.697h-46.939C134.548 96.697 128 103.245 128 111.323L128 111.323z"
-                      ></path>
-                      <path
-                        fill="#FF9A5C"
-                        d="M71.053,18.2l2.771,45.418c0.446,7.311,6.505,13.012,13.83,13.012h80.691
-            c7.325,0,13.384-5.701,13.83-13.012l2.771-45.418c0.486-7.969-5.846-14.7-13.83-14.7H84.883C76.899,3.5,70.567,10.23,71.053,18.2z
-            "
-                      ></path>
-                      <path
-                        fill="#EDF9FC"
-                        d="M169.041,63.735c-1.546,0-2.636-1.286-2.551-2.704c0.082-1.398,1.306-2.48,2.694-2.388
-              c1.409,0.081,2.48,1.296,2.399,2.704C171.5,62.684,170.378,63.735,169.041,63.735z M169.531,55.592c-0.052,0-0.103,0-0.153-0.01
-              c-1.471-0.088-2.48-1.343-2.398-2.694l2.183-35.653c0.082-1.398,1.295-2.48,2.694-2.388c1.408,0.082,2.48,1.296,2.399,2.704
-              l-2.173,35.643C172,54.541,170.877,55.592,169.531,55.592z"
-                      ></path>
-                      <path
-                        fill="#FF8F57"
-                        d="M94.232 63.617L91.461 18.2c-.486-7.969 5.846-14.7 13.83-14.7H84.883c-7.984 0-14.316 6.73-13.83 14.7l2.771 45.418c.446 7.311 6.505 13.012 13.83 13.012h20.408C100.738 76.629 94.679 70.928 94.232 63.617zM51.562 128.453c0-3.589 2.909-6.498 6.498-6.498H35.611c-3.589 0-6.498 2.909-6.498 6.498s2.909 6.498 6.498 6.498H58.06C54.471 134.951 51.562 132.042 51.562 128.453z"
-                      ></path>
-                      <path
-                        fill="#FF9A5C"
-                        d="M220.389,134.951H35.611c-3.589,0-6.498-2.909-6.498-6.498v0c0-3.589,2.909-6.498,6.498-6.498h184.779
-            c3.589,0,6.498,2.909,6.498,6.498v0C226.887,132.042,223.978,134.951,220.389,134.951z"
-                      ></path>
-                      <path
-                        fill="#FF8F57"
-                        d="M38.737,134.951v112.906c0,3.116,2.526,5.643,5.643,5.643c3.116,0,5.643-2.526,5.643-5.643V134.951H38.737
-            z"
-                      ></path>
-                      <path
-                        fill="#FF9A5C"
-                        d="M206.495,134.951v112.906c0,3.116,2.526,5.643,5.643,5.643l0,0c3.116,0,5.643-2.526,5.643-5.643V134.951
-            H206.495z"
-                      ></path>
-                      <path
-                        fill="#FCC6AE"
-                        d="M176.945,174.829H79.055c-3.354,0-6.073-2.719-6.073-6.073v0c0-3.354,2.719-6.073,6.073-6.073h97.889
-            c3.354,0,6.073,2.719,6.073,6.073v0C183.017,172.11,180.298,174.829,176.945,174.829z"
-                      ></path>
-                      <path
-                        fill="none"
-                        stroke="#384249"
-                        stroke-dasharray="300 15 300"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                        d="
-            M184.947,18.2l-2.771,45.418c-0.446,7.311-6.505,13.012-13.83,13.012H87.654c-7.325,0-13.384-5.701-13.83-13.012L71.053,18.2
-            c-0.486-7.969,5.846-14.7,13.83-14.7h86.234C179.101,3.5,185.433,10.23,184.947,18.2z"
-                      ></path>
-                      <path
-                        fill="none"
-                        stroke="#384249"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                        d="M220.389 134.951H35.611c-3.589 0-6.498-2.909-6.498-6.498v0c0-3.589 2.909-6.498 6.498-6.498h184.779c3.589 0 6.498 2.909 6.498 6.498v0C226.887 132.042 223.978 134.951 220.389 134.951zM128 121.955H64.243c-2.936 0-5.316-2.38-5.316-5.316v0c0-2.936 2.38-5.316 5.316-5.316H128V121.955zM191.757 121.955H128v-10.632h63.757c2.936 0 5.316 2.38 5.316 5.316v0C197.073 119.575 194.693 121.955 191.757 121.955zM128 111.323H66.435V96.697h46.939C121.452 96.697 128 103.245 128 111.323L128 111.323zM128 111.323h61.565V96.697h-46.939C134.548 96.697 128 103.245 128 111.323L128 111.323z"
-                      ></path>
-                      <rect
-                        width="12.245"
-                        height="20.068"
-                        x="89.565"
-                        y="76.629"
-                        fill="none"
-                        stroke="#384249"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                      ></rect>
-                      <rect
-                        width="12.245"
-                        height="20.068"
-                        x="153.17"
-                        y="76.629"
-                        fill="none"
-                        stroke="#384249"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                      ></rect>
-                      <path
-                        fill="none"
-                        stroke="#384249"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                        d="M176.945 174.829H79.055c-3.354 0-6.073-2.719-6.073-6.073v0c0-3.354 2.719-6.073 6.073-6.073h97.889c3.354 0 6.073 2.719 6.073 6.073v0C183.017 172.11 180.298 174.829 176.945 174.829zM38.737 134.951v112.906c0 3.116 2.526 5.643 5.643 5.643 3.116 0 5.643-2.526 5.643-5.643V134.951H38.737zM206.495 134.951v112.906c0 3.116 2.526 5.643 5.643 5.643l0 0c3.116 0 5.643-2.526 5.643-5.643V134.951H206.495z"
-                      ></path>
-                      <rect
-                        width="156.472"
-                        height="27.732"
-                        x="50.023"
-                        y="134.951"
-                        fill="none"
-                        stroke="#384249"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                      ></rect>
-                      <path
-                        fill="none"
-                        stroke="#384249"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-miterlimit="10"
-                        stroke-width="5"
-                        d="M89.565 174.829c0 6.753 0 65.775 0 72.549 0 3.381 2.741 6.122 6.122 6.122s6.122-2.741 6.122-6.122c0-6.741 0-65.813 0-72.549H89.565zM153.17 174.829c0 6.753 0 65.775 0 72.549 0 3.381 2.741 6.122 6.122 6.122s6.122-2.741 6.122-6.122c0-6.741 0-65.813 0-72.549H153.17z"
-                      ></path>
-                    </svg>
-                  )}
-                ></Icon>
+                <Icon component={() => <Classroom />}></Icon>
               </Tooltip>
             }
             onClick={() => handleViewClasses(record.id)}

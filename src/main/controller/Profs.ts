@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
-import { Class, Prof, Subject, SubjectProf, Teaches } from './../models';
 import { ipcMain } from 'electron';
+import { Class, Prof, Subject, SubjectProf, Teaches } from './../models';
+
 ipcMain.on('fetch-profs', async function (event, query) {
   const where = query?.specialityFilter
     ? { specialityId: query?.specialityFilter }
@@ -127,7 +128,6 @@ ipcMain.on('fetch-prof-classes', async function (event, query) {
         { model: Class },
       ],
     });
-
     event.sender.send('fetched-prof-classes', {
       data: JSON.parse(JSON.stringify(classes, null, 2)),
     });
