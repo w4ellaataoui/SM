@@ -223,7 +223,6 @@ export const ActualSurveillance = () => {
 
     window.electron.ipcRenderer.on('fetched-all-exams', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
-      console.log(res);
 
       if (!!Object.keys(res?.exams).length) printPDF(res.exams);
       else {

@@ -1,4 +1,3 @@
-import FullCalendar from '@fullcalendar/react';
 import {
   Alert,
   Button,
@@ -16,13 +15,14 @@ import {
   Typography,
   notification,
 } from 'antd';
+import locale from 'antd/es/locale/ar_EG';
 import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
+import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
+import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { calculateSumOfDurations } from '../utils/helpers';
-import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
-import locale from 'antd/es/locale/ar_EG';
 
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
@@ -52,7 +52,6 @@ export const Surveillance = () => {
   const [openAddBackupModal, setOpenAddBackupModal] = useState(false);
   const [addBackupForm] = Form.useForm();
   const formStartDate = Form.useWatch('start', addBackupForm);
-  console.log('aa', assignableSessions);
   const [storedBackupPercentage, setStoredBackupPercentage] = useState<
     number | null
   >(window.electron.store.get('backupPercentage'));

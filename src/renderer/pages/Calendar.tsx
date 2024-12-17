@@ -46,7 +46,9 @@ const trimesterOptions = [
 export const Calendar = () => {
   const navigate = useNavigate();
   const calendarRef = useRef<any>(null);
-  const [trimester, setTrimester] = useState('الثلاثي الأول');
+  const [trimester, setTrimester] = useState<string | undefined>(
+    'الثلاثي الأول',
+  );
   const storedExamsRange: any = window.electron.store.get('exams-range');
   const [viewType, setViewType] = useState('timeGridWeek');
   const [examsRange, setExamsRange] = useState<
@@ -245,16 +247,26 @@ export const Calendar = () => {
           <Space>
             <Typography.Text> رزنامة:</Typography.Text>
             <Select
+              tagRender={(props) => <Tag closable={false}>{props.label}</Tag>}
+              className="trimester-select"
+              size="large"
               value={trimester}
-              //todo add enum to map trimester to an integer to use in getDuration
               options={trimesterOptions}
-              onChange={(val) => setTrimester(val)}
+              onChange={(val) => {
+                setTrimester(val.at(-1));
+              }}
+              showSearch
+              allowClear
+              mode="tags"
+              maxTagCount={1}
             />
             <Button
               className="submit-btn"
               type="primary"
               size="large"
+              title={!trimester ? 'يجب اختيار الثلاثي' : ''}
               disabled={
+                !trimester ||
                 plannedExams.length === 0 ||
                 !examsRange?.[0] ||
                 !examsRange?.[1]
@@ -314,7 +326,7 @@ export const Calendar = () => {
         >
           <CalendarSubjectPanel
             plannedExams={plannedExams}
-            trimester={trimester}
+            trimester={trimester || ''}
             levels={levels}
           />
 

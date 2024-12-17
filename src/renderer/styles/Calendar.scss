@@ -1,4 +1,12 @@
 .calendar-page {
+  .trimester-select {
+    min-width: 200px;
+    .ant-tag {
+      background-color: transparent;
+      border: none;
+      font-size: 14px;
+    }
+  }
   .settings-section {
     width: 100%;
     margin-bottom: 20px;
