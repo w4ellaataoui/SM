@@ -1,0 +1,34 @@
+import dayjs from 'dayjs';
+import { ipcMain } from 'electron';
+import { getSchoolLicence } from '../sanity';
+import { store } from '../store';
+import { cacheLicence, checkLicence } from '../util';
+
+ipcMain.on('check-licence', async function (event, query) {
+  //also maybe check last modified date if its more than 24hrs refetch the infos
+  try {
+    const { isValid } = await checkLicence(query.licence);
+    if (!isValid)
+      return event.sender.send('checked-licence', {
+        error: 'لقد انتهت مدّة الاشتراك الخاصة بك',
+      });
+    event.sender.send('checked-licence', { subscribed: true });
+  } catch (error: any) {
+    event.sender.send('checked-licence', { error: error.message ?? 'حدث خطأ' });
+  }
+});
+ipcMain.on('enter-licence-key', async function (event, query) {
+  try {
+    const { isValid } = await checkLicence(query.licence, true);
+    if (!isValid)
+      return event.sender.send('entered-licence-key', {
+        error: 'مفتاح الاشتراك غير صالح للاستخدام',
+      });
+    store.set('licence', query.licence);
+    event.sender.send('entered-licence-key', {
+      message: 'تم إدخال مفتاح الاشتراك بنجاح',
+    });
+  } catch (error) {
+    event.sender.send('entered-licence-key', { error: 'حدث خطأ' });
+  }
+});

@@ -1,0 +1,15 @@
+.licence-modal {
+  .modal-title {
+    margin-bottom: 24px;
+  }
+  .ant-modal-footer {
+    padding-top: 40px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 10px;
+    display: flex;
+  }
+  .ant-form-item {
+    font-weight: 500;
+  }
+}

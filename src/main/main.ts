@@ -10,30 +10,8 @@
  */
 require('dotenv').config();
 
-import path from 'path';
-import dayjs from 'dayjs';
-import {
-  app,
-  BrowserWindow,
-  shell,
-  ipcMain,
-  dialog,
-  globalShortcut,
-  screen,
-} from 'electron';
-import { autoUpdater } from 'electron-updater';
-import log from 'electron-log';
-import MenuBuilder from './menu';
-import { resolveHtmlPath } from './util';
-import { sequelize } from './db';
-import sequelize_fixtures from 'sequelize-fixtures';
-import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
-dayjs.extend(utc);
-dayjs.extend(timezone);
 //Store
 import './store';
-
 //controllers
 import './controller/Subjects';
 import './controller/Levels';
@@ -44,6 +22,36 @@ import './controller/Exams';
 import './controller/Surveillance';
 import './controller/Classroom';
 import './controller/Misc';
+import './controller/Licence';
+
+import path from 'path';
+import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
+import {
+  BrowserWindow,
+  app,
+  dialog,
+  globalShortcut,
+  ipcMain,
+  screen,
+  shell,
+} from 'electron';
+import log from 'electron-log';
+import { autoUpdater } from 'electron-updater';
+import sequelize_fixtures from 'sequelize-fixtures';
+import { sequelize } from './db';
+import MenuBuilder from './menu';
+import { store } from './store';
+import {
+  cacheLicence,
+  checkLicence,
+  removeCachedLicence,
+  resolveHtmlPath,
+} from './util';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 class AppUpdater {
   constructor() {
@@ -146,6 +154,21 @@ const createWindow = async () => {
   mainWindow.on('ready-to-show', async () => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
+    }
+    try {
+      const licence = store.get('licence') as string;
+      if (licence) {
+        await checkLicence(licence, true);
+      }
+    } catch (error: any) {
+      console.log(error);
+      dialog.showMessageBoxSync(mainWindow, {
+        type: 'error',
+        buttons: ['غلق'],
+        title: 'لقد حدث خطأ',
+        message: error.message,
+      });
+      removeCachedLicence();
     }
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();

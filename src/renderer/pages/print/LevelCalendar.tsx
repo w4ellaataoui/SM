@@ -27,7 +27,6 @@ export const LevelCalendar = () => {
   const [noData, setNoData] = useState(false);
 
   function printPDF(calendar: any) {
-    console.log('oooooooo', calendar);
     //Specifying the fonts which we are going to use in our PDF
     pdfMake.fonts = {
       Arial: {
@@ -41,7 +40,6 @@ export const LevelCalendar = () => {
         bold: 'Amiri-Bold.ttf',
       },
     };
-    console.log('oook');
     const content = [
       {
         columns: [
@@ -332,7 +330,6 @@ export const LevelCalendar = () => {
 
     window.electron.ipcRenderer.on('fetched-all-exams', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
-      console.log(res);
 
       if (!!Object.keys(res?.calendar).length) printPDF(res.calendar);
       else {

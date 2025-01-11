@@ -20,11 +20,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ClusterOutlined,
   DatabaseOutlined,
+  KeyOutlined,
   PrinterOutlined,
   SaveOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { RestoreDataModal } from './components';
+import { LicenceModal, RestoreDataModal } from './components';
 import logo from './public/logo-SM-transparent.png';
 
 require('dayjs/locale/ar-tn');
@@ -44,16 +45,28 @@ const Layout: React.FC<any> = (props: any) => {
   const navigate = useNavigate();
   const [openWarnModal, setOpenWarnModal] = useState(false);
   const [openRestoreDataModal, setOpenRestoreDataModal] = useState(false);
-  const shouldNavigate = (route: string) => {
+  const [openLicenceModal, setOpenLicenceModal] = useState(false);
+  const licence = window.electron.store.get('licence');
+  const shouldNavigate = (route: string, requireLicence: boolean = false) => {
+    setNextRoute(route);
+
     if (location.pathname === '/calendar') {
-      setNextRoute(route);
-      setOpenWarnModal(true);
+      return setOpenWarnModal(true);
+    }
+    if (requireLicence) {
+      if (!licence) return setOpenLicenceModal(true);
+      return window.electron.ipcRenderer.sendMessage('check-licence', {
+        licence,
+      });
     } else {
       navigate(route);
     }
   };
   const backupData = () => {
     window.electron.ipcRenderer.sendMessage('backup-data');
+  };
+  const handleOpenLicenceModal = () => {
+    setOpenLicenceModal(true);
   };
   const items: MenuProps['items'] = [
     {
@@ -123,32 +136,32 @@ const Layout: React.FC<any> = (props: any) => {
         {
           key: 'calendar',
           label: 'رزنامة الفروض',
-          onClick: () => shouldNavigate('/print-calendar'),
+          onClick: () => shouldNavigate('/print-calendar', true),
         },
         {
           key: 'استدعاءات الأساتذة',
           label: 'إستدعاءات الأساتذة',
-          onClick: () => shouldNavigate('/print-prof-summons'),
+          onClick: () => shouldNavigate('/print-prof-summons', true),
         },
         {
           key: 'قائمة المراقبة الفعلية',
           label: 'قائمة المراقبة الفعلية',
-          onClick: () => shouldNavigate('/print-actual-surveillance'),
+          onClick: () => shouldNavigate('/print-actual-surveillance', true),
         },
         {
           key: 'قائمة الاحتياط',
           label: 'قائمة الاحتياط',
-          onClick: () => shouldNavigate('/print-backup-lists'),
+          onClick: () => shouldNavigate('/print-backup-lists', true),
         },
         {
           key: 'رزنامة الأقسام',
           label: 'رزنامة الأقسام',
-          onClick: () => shouldNavigate('/print-class-calendar'),
+          onClick: () => shouldNavigate('/print-class-calendar', true),
         },
         {
           key: 'ملفات الامتحانات',
           label: 'ملفات الامتحانات',
-          onClick: () => shouldNavigate('/print-exam-files'),
+          onClick: () => shouldNavigate('/print-exam-files', true),
         },
       ],
     },
@@ -179,6 +192,12 @@ const Layout: React.FC<any> = (props: any) => {
           onClick: () => setOpenRestoreDataModal(true),
         },
       ],
+    },
+    {
+      key: 'إدخال مفتاح الاشتراك',
+      label: 'إدخال مفتاح الاشتراك',
+      onClick: () => handleOpenLicenceModal(),
+      icon: <KeyOutlined style={{ color: '#ff8080' }} />,
     },
   ];
 
@@ -231,7 +250,23 @@ const Layout: React.FC<any> = (props: any) => {
       window.electron.ipcRenderer.removeAllListeners('backed-up-data');
     };
   }, []);
-
+  useEffect(() => {
+    window.electron.ipcRenderer.on('checked-licence', (res: any) => {
+      if (res.error) {
+        return notification.error({ message: res.error });
+      }
+      if (res.subscribed) {
+        navigate(nextRoute || '/');
+      } else {
+        return notification.error({
+          message: 'الرجاء الاشتراك لفتح هاته الخاصية',
+        });
+      }
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('checked-licence');
+    };
+  }, [nextRoute]);
   return (
     <>
       <ConfigProvider
@@ -303,6 +338,9 @@ const Layout: React.FC<any> = (props: any) => {
           open={openRestoreDataModal}
           setOpen={setOpenRestoreDataModal}
         />
+      )}
+      {openLicenceModal && (
+        <LicenceModal open={openLicenceModal} setOpen={setOpenLicenceModal} />
       )}
     </>
   );
