@@ -4,13 +4,10 @@ const https = require('https');
 
 import { exec } from 'child_process';
 import fs from 'fs';
-import * as http from 'http';
-import { hostname } from 'os';
 import path from 'path';
 /* eslint import/prefer-default-export: off */
 import { URL } from 'url';
 import dayjs from 'dayjs';
-import { app } from 'electron';
 import { getSchoolLicence } from './sanity';
 
 export const PW = 'Mdv123Mdv!';
@@ -65,12 +62,15 @@ export const checkLicence = async (licence: string, ignoreCache?: boolean) => {
       storedLicence && !ignoreCache
         ? storedLicence
         : await getSchoolLicence(licence);
-    //replace dayjs with aws lambda date check
-    const serviceDate = await today();
+    const serviceDate =
+      !ignoreCache && storedLicence && school?.serviceDate
+        ? school.serviceDate
+        : await today();
     const now = dayjs.utc(serviceDate as string);
     const isValid = !!school && dayjs(school.expiryDate).isAfter(now, 'day');
     const expiryDate = school?.expiryDate;
-    if (!storedLicence) cacheLicence(isValid, expiryDate);
+    if (!storedLicence || ignoreCache)
+      cacheLicence(isValid, expiryDate, serviceDate);
     return {
       isValid,
       expiryDate,
@@ -82,9 +82,13 @@ export const checkLicence = async (licence: string, ignoreCache?: boolean) => {
   }
 };
 
-export function cacheLicence(isValid: boolean, expiryDate: string) {
+export function cacheLicence(
+  isValid: boolean,
+  expiryDate: string,
+  serviceDate: string,
+) {
   const licencePath = path.join(process.cwd(), 'licence.sm');
-  const licenceData = JSON.stringify({ isValid, expiryDate });
+  const licenceData = JSON.stringify({ isValid, expiryDate, serviceDate });
   const encryptedLicence = encryptFile(licenceData, PW);
   fs.writeFileSync(licencePath, encryptedLicence);
 }
@@ -114,6 +118,12 @@ function readProtectedFile(filePath: string, password: string) {
     return null;
   }
 }
+export function removeCachedLicence() {
+  const licencePath = path.join(process.cwd(), 'licence.sm');
+  if (fs.existsSync(licencePath)) {
+    fs.unlinkSync(licencePath);
+  }
+}
 
 // Replace with your Lambda URL and AWS credentials
 const lambdaUrl =
@@ -123,7 +133,7 @@ const awsRegion = 'eu-north-1';
 const awsAccessKey = 'AKIA5V6I7AASUBMGE6XX';
 const awsSecretKey = 'ff1ESm1QorHe4XF40mkRFM4ldVJxZlXByqXPltH7';
 
-async function today() {
+async function today(): Promise<string> {
   // Prepare the request details
   const options = {
     host: new URL(lambdaUrl).hostname,

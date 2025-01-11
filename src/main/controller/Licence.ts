@@ -19,13 +19,12 @@ ipcMain.on('check-licence', async function (event, query) {
 });
 ipcMain.on('enter-licence-key', async function (event, query) {
   try {
-    const { isValid, expiryDate } = await checkLicence(query.licence, true);
+    const { isValid } = await checkLicence(query.licence, true);
     if (!isValid)
       return event.sender.send('entered-licence-key', {
         error: 'مفتاح الاشتراك غير صالح للاستخدام',
       });
     store.set('licence', query.licence);
-    cacheLicence(isValid, expiryDate);
     event.sender.send('entered-licence-key', {
       message: 'تم إدخال مفتاح الاشتراك بنجاح',
     });

@@ -43,7 +43,12 @@ import sequelize_fixtures from 'sequelize-fixtures';
 import { sequelize } from './db';
 import MenuBuilder from './menu';
 import { store } from './store';
-import { cacheLicence, checkLicence, resolveHtmlPath } from './util';
+import {
+  cacheLicence,
+  checkLicence,
+  removeCachedLicence,
+  resolveHtmlPath,
+} from './util';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -153,8 +158,7 @@ const createWindow = async () => {
     try {
       const licence = store.get('licence') as string;
       if (licence) {
-        const { isValid, expiryDate } = await checkLicence(licence, true);
-        cacheLicence(isValid, expiryDate);
+        await checkLicence(licence, true);
       }
     } catch (error: any) {
       console.log(error);
@@ -164,8 +168,7 @@ const createWindow = async () => {
         title: 'لقد حدث خطأ',
         message: error.message,
       });
-      mainWindow.destroy();
-      app.quit();
+      removeCachedLicence();
     }
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();

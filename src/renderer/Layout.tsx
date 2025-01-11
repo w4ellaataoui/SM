@@ -141,27 +141,27 @@ const Layout: React.FC<any> = (props: any) => {
         {
           key: 'استدعاءات الأساتذة',
           label: 'إستدعاءات الأساتذة',
-          onClick: () => shouldNavigate('/print-prof-summons'),
+          onClick: () => shouldNavigate('/print-prof-summons', true),
         },
         {
           key: 'قائمة المراقبة الفعلية',
           label: 'قائمة المراقبة الفعلية',
-          onClick: () => shouldNavigate('/print-actual-surveillance'),
+          onClick: () => shouldNavigate('/print-actual-surveillance', true),
         },
         {
           key: 'قائمة الاحتياط',
           label: 'قائمة الاحتياط',
-          onClick: () => shouldNavigate('/print-backup-lists'),
+          onClick: () => shouldNavigate('/print-backup-lists', true),
         },
         {
           key: 'رزنامة الأقسام',
           label: 'رزنامة الأقسام',
-          onClick: () => shouldNavigate('/print-class-calendar'),
+          onClick: () => shouldNavigate('/print-class-calendar', true),
         },
         {
           key: 'ملفات الامتحانات',
           label: 'ملفات الامتحانات',
-          onClick: () => shouldNavigate('/print-exam-files'),
+          onClick: () => shouldNavigate('/print-exam-files', true),
         },
       ],
     },
