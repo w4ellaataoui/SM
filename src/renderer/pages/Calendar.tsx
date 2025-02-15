@@ -273,7 +273,7 @@ export const Calendar = () => {
               }
               onClick={handleSaveCalendar}
             >
-              برمجة الاسبوع المغلق
+              حفظ الاسبوع المغلق
             </Button>
           </Space>
           <Space>

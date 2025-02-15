@@ -1,4 +1,8 @@
+import dayjs from 'dayjs';
 import { MessageBoxOptions, dialog, ipcMain } from 'electron';
+import sequelize from 'sequelize';
+import { Op } from 'sequelize';
+import { mainWindow } from '../main';
 import {
   Backup,
   Class,
@@ -8,11 +12,7 @@ import {
   Prof,
   Subject,
 } from '../models';
-import sequelize from 'sequelize';
 import { store } from '../store';
-import { mainWindow } from '../main';
-import dayjs from 'dayjs';
-import { Op } from 'sequelize';
 const arLocale = require('dayjs/locale/ar');
 
 ipcMain.on('generate-backups', async function (event, query) {
@@ -192,12 +192,11 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
       ...session.toJSON(),
       isBackup: !session.levelSubjectId,
     }));
-
+    console.log('prof assigned sessions', profsAssignedSessions);
     const assignableSessions = getProfAssignableSessions(
       allSessions,
       profsAssignedSessions,
     );
-
     const cleanedAssignableSessions = assignableSessions.map((session: any) => {
       if (session.Group?.id === null) {
         delete session.Group;

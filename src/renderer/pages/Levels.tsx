@@ -1,8 +1,8 @@
 import { App, Button, Checkbox, Form, InputNumber, Modal, Space } from 'antd';
-import { useEffect, useState } from 'react';
-import styles from '../styles/Level.module.scss';
-import { ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { CheckboxValueType } from 'antd/es/checkbox/Group';
+import { useEffect, useState } from 'react';
+import { ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
+import styles from '../styles/Level.module.scss';
 import { arraysHaveSameValues } from '../utils/helpers';
 import { Level } from '../utils/types';
 export const Levels = () => {
@@ -98,6 +98,7 @@ export const Levels = () => {
                     <>
                       <ArrowLeftOutlined />
                       <InputNumber
+                        className={styles.classInput}
                         parser={(value) => value && Math.floor(parseInt(value))}
                         suffix={levelClassses[level.id] > 1 ? 'أقسام' : 'قسم'}
                         onChange={(value) => {

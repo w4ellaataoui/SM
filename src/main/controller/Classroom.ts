@@ -1,8 +1,8 @@
-import { ipcMain } from 'electron';
-import { Classroom } from '../models/Classroom';
-import { Class, Exam } from '../models';
-import { Op } from 'sequelize';
 import dayjs from 'dayjs';
+import { ipcMain } from 'electron';
+import { Op } from 'sequelize';
+import { Class, Exam } from '../models';
+import { Classroom } from '../models/Classroom';
 
 ipcMain.on('fetch-classrooms', async function (event, _query) {
   try {
@@ -210,7 +210,9 @@ ipcMain.on(
             return classrooms;
           }),
         );
-        maxOverlappingOccupancy = Math.max(...allOverlappingOccupancy);
+        maxOverlappingOccupancy = allOverlappingOccupancy?.length
+          ? Math.max(...allOverlappingOccupancy)
+          : 0;
       }
       // Sum up the occupied classrooms
       const totalOccupiedClassrooms = overlappingWithEachOther.length

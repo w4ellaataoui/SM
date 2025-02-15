@@ -8,14 +8,14 @@ import {
   Typography,
   notification as notifications,
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
-import { Classroom } from '../utils/types';
 import { ColumnsType } from 'antd/es/table';
+import { useEffect, useRef, useState } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons';
+import { Classroom } from '../utils/types';
 
 export const Classrooms = () => {
   const [notification, contextHolder] = notifications.useNotification({
@@ -172,7 +172,7 @@ export const Classrooms = () => {
                 },
               ]}
             >
-              <Input placeholder="إسم القاعة" />
+              <Input placeholder="إسم القاعة" autoFocus />
             </Form.Item>
           </Form>
         </Modal>

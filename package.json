@@ -1,5 +1,6 @@
 {
   "description": "A foundation for scalable desktop apps",
+  "version": "1.0.1",
   "keywords": [
     "electron",
     "boilerplate",
@@ -262,8 +263,9 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "SM",
-      "repo": "SM"
+      "owner": "waellaataoui",
+      "repo": "SM",
+      "releaseType": "release"
     }
   },
   "collective": {

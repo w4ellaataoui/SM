@@ -234,6 +234,7 @@ const Layout: React.FC<any> = (props: any) => {
     },
     hashed: false,
   };
+
   useEffect(() => {
     window.electron.ipcRenderer.on('backed-up-data', (res: any) => {
       if (res.error) {
@@ -246,8 +247,21 @@ const Layout: React.FC<any> = (props: any) => {
         });
       }
     });
+    const handleUpdateNotification = (message: any, type: any) => {
+      notification.open({
+        type: type,
+        message: message,
+        key: 'update-notification',
+      });
+    };
+    window.electron.ipcRenderer.on(
+      'update-notification',
+      handleUpdateNotification,
+    );
+
     return () => {
       window.electron.ipcRenderer.removeAllListeners('backed-up-data');
+      window.electron.ipcRenderer.removeAllListeners('update-notification');
     };
   }, []);
   useEffect(() => {

@@ -24,6 +24,7 @@ import './controller/Classroom';
 import './controller/Misc';
 import './controller/Licence';
 
+import fs from 'fs';
 import path from 'path';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
@@ -40,6 +41,7 @@ import {
 import log from 'electron-log';
 import { autoUpdater } from 'electron-updater';
 import sequelize_fixtures from 'sequelize-fixtures';
+import { UpdateNotifier } from './UpdateNotifier';
 import { sequelize } from './db';
 import MenuBuilder from './menu';
 import { store } from './store';
@@ -52,14 +54,6 @@ import {
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
-
-class AppUpdater {
-  constructor() {
-    log.transports.file.level = 'info';
-    autoUpdater.logger = log;
-    autoUpdater.checkForUpdatesAndNotify();
-  }
-}
 
 export let mainWindow: BrowserWindow | null = null;
 const isProd = process.env.NODE_ENV === 'production';
@@ -74,6 +68,13 @@ const isDebug =
 
 if (isDebug || true) {
   require('electron-debug')();
+}
+// Create the logs directory if it doesn't exist
+const logsDir = app.isPackaged
+  ? path.join(process.resourcesPath, 'logs')
+  : path.join(__dirname, 'logs');
+if (!fs.existsSync(logsDir)) {
+  fs.mkdirSync(logsDir, { recursive: true });
 }
 log.transports.file.level = 'info';
 
@@ -91,7 +92,7 @@ const installExtensions = async () => {
 };
 
 const createWindow = async () => {
-  log.transports.file.resolvePath = () => path.join(__dirname, 'logs/main.log');
+  log.transports.file.resolvePath = () => path.join(logsDir, 'main.log');
 
   log.info('App starting...');
   log.info('packaged:' + app.isPackaged);
@@ -213,10 +214,6 @@ const createWindow = async () => {
     shell.openExternal(edata.url);
     return { action: 'deny' };
   });
-
-  // Remove this if your app does not use auto updates
-  // eslint-disable-next-line
-  // new AppUpdater();
 };
 
 /**
@@ -235,6 +232,9 @@ app
   .whenReady()
   .then(() => {
     createWindow();
+    if (mainWindow) {
+      new UpdateNotifier(mainWindow, log);
+    }
     app.on('activate', () => {
       // On macOS it's common to re-create a window in the app when the
       // dock icon is clicked and there are no other windows open.
