@@ -5,6 +5,7 @@ import {
   ipcRenderer,
 } from 'electron';
 import { autoUpdater } from 'electron-updater';
+import { store } from './store';
 
 export class UpdateNotifier {
   private window: BrowserWindow | null = null;
@@ -12,6 +13,8 @@ export class UpdateNotifier {
   constructor(window: BrowserWindow, logger: any) {
     this.window = window;
     autoUpdater.logger = logger;
+    autoUpdater.disableDifferentialDownload = true;
+    autoUpdater.autoDownload = false;
     // Configure update server
     autoUpdater.setFeedURL({
       provider: 'github', // Or any other provider you're using
@@ -34,7 +37,7 @@ export class UpdateNotifier {
 
     autoUpdater.on('update-available', (info) => {
       autoUpdater.logger?.info('update avaiable...');
-
+      store.set('isUpdating', true);
       const options: MessageBoxOptions = {
         type: 'info',
         title: 'تحديث البرنامج',
@@ -45,28 +48,33 @@ export class UpdateNotifier {
       dialog.showMessageBox(this.window!, options).then((result) => {
         if (result.response === 0) {
           autoUpdater.downloadUpdate();
+        } else {
+          store.set('isUpdating', false);
         }
       });
     });
 
     autoUpdater.on('update-not-available', () => {
       autoUpdater.logger?.info('no update');
+      store.set('isUpdating', false);
+
       // this.sendNotification('لا توجد تحديثات متاحة.');
     });
 
     autoUpdater.on('error', (err) => {
       autoUpdater.logger?.info('error' + err.message);
-
+      store.set('isUpdating', true);
       this.sendNotification('حدث خطأ أثناء التحقق من التحديثات:', 'error');
     });
 
     autoUpdater.on('download-progress', (progressObj) => {
       autoUpdater.logger?.info('progress' + progressObj.percent);
-      if (progressObj.percent && progressObj.percent % 5 === 0) {
-        this.sendNotification(`جاري تحميل التحديث: ${progressObj.percent}%`);
+      if (progressObj.percent && Math.floor(progressObj.percent) % 5 === 0) {
+        this.sendNotification(
+          `جاري تحميل التحديث: ${Math.floor(progressObj.percent)}%`,
+        );
       }
     });
-
     autoUpdater.on('update-downloaded', () => {
       autoUpdater.logger?.info('update downloaded');
 
@@ -82,6 +90,10 @@ export class UpdateNotifier {
           autoUpdater.quitAndInstall();
         }
       });
+    });
+
+    autoUpdater.on('update-cancelled', () => {
+      store.set('isUpdating', true);
     });
   }
 

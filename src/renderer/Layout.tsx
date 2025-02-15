@@ -234,7 +234,6 @@ const Layout: React.FC<any> = (props: any) => {
     },
     hashed: false,
   };
-
   useEffect(() => {
     window.electron.ipcRenderer.on('backed-up-data', (res: any) => {
       if (res.error) {
@@ -247,16 +246,16 @@ const Layout: React.FC<any> = (props: any) => {
         });
       }
     });
-    const handleUpdateNotification = (message: any, type: any) => {
-      notification.open({
-        type: type,
-        message: message,
-        key: 'update-notification',
-      });
-    };
+
     window.electron.ipcRenderer.on(
       'update-notification',
-      handleUpdateNotification,
+      (message: any, type: any) => {
+        notification.open({
+          type: type || 'info',
+          message: message,
+          key: 'update-notification',
+        });
+      },
     );
 
     return () => {

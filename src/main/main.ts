@@ -171,6 +171,7 @@ const createWindow = async () => {
       });
       removeCachedLicence();
     }
+    log.info('app version' + app.getVersion());
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();
     } else {
@@ -185,7 +186,13 @@ const createWindow = async () => {
     mainWindow?.webContents.reload();
   });
   mainWindow.on('close', function (event) {
-    if (app.isPackaged && mainWindow && !mainWindow.isDestroyed()) {
+    const isUpdating = store.get('isUpdating');
+    if (
+      app.isPackaged &&
+      mainWindow &&
+      !mainWindow.isDestroyed() &&
+      !isUpdating
+    ) {
       event.preventDefault(); // Prevent the window from closing immediately
 
       // Display a confirmation dialog
