@@ -157,6 +157,29 @@ const createWindow = async () => {
       throw new Error('"mainWindow" is not defined');
     }
     try {
+      //restore DB after update
+      const isUpdateInstalled = store.get('update-installed');
+      if (isUpdateInstalled) {
+        try {
+          const homeDirectory = app.getPath('home');
+          const dbBackupFilePath = path.join(homeDirectory, 'database.sqlite');
+
+          const destinationPath = path.join(process.cwd() + '/database.sqlite');
+          log.info(
+            'recovering database after update ' +
+              dbBackupFilePath +
+              ' to ' +
+              destinationPath,
+          );
+          fs.copyFileSync(dbBackupFilePath, destinationPath);
+          fs.unlinkSync(dbBackupFilePath);
+          // todo delete updater files async!?
+          // Reset the update flag
+          store.set('update-installed', false);
+        } catch (err) {
+          log.info('Error during database restoration:' + err);
+        }
+      }
       const licence = store.get('licence') as string;
       if (licence) {
         await checkLicence(licence, true);

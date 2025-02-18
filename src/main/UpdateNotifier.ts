@@ -1,6 +1,10 @@
+import fs from 'fs';
+import path from 'path';
+import dayjs from 'dayjs';
 import {
   BrowserWindow,
   MessageBoxOptions,
+  app,
   dialog,
   ipcRenderer,
 } from 'electron';
@@ -87,7 +91,21 @@ export class UpdateNotifier {
 
       dialog.showMessageBox(this.window!, options).then((result) => {
         if (result.response === 0) {
-          autoUpdater.quitAndInstall();
+          //backup db
+          const sourcePath = path.join(process.cwd() + '/database.sqlite');
+          // Get the home directory
+          const homeDirectory = app.getPath('home');
+          // Define the path for the JSON file
+          const dbBackupFilePath = path.join(homeDirectory, 'database.sqlite');
+          try {
+            fs.copyFileSync(sourcePath, dbBackupFilePath);
+            store.set('update-installed', true);
+            autoUpdater.quitAndInstall();
+          } catch (err) {
+            //todo test this case
+            console.error('Error during backup:', err);
+            this.sendNotification('لقد حدث خطأ أثناء التحديث!', 'error');
+          }
         }
       });
     });

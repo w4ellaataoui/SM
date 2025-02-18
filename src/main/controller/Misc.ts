@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { app, ipcMain } from 'electron';
 import { store } from '../store';
+
 const path = require('path');
 const fs = require('fs');
 
@@ -30,7 +31,7 @@ ipcMain.on('backup-data', async function (event, _query) {
     }
   });
   const storeJsonString = JSON.stringify(storeBackup, null, 2);
-  // Get the system's temp directory
+  // Get the home directory
   const homeDirectory = app.getPath('home');
   // Define the path for the JSON file
   const storeBackupFilePath = path.join(homeDirectory, 'SM_Store_Backup.json');
