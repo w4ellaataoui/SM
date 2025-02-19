@@ -22,7 +22,7 @@ import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import arLocale from '@fullcalendar/core/locales/ar-tn';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { calculateSumOfDurations } from '../utils/helpers';
+import { calculateSumOfDurations, uuid } from '../utils/helpers';
 
 export const Surveillance = () => {
   const [notifications, contextHolder] = notification.useNotification({
@@ -427,7 +427,7 @@ export const Surveillance = () => {
           </Flex>
           <Row gutter={10} wrap={false} className="sessions-wrapper">
             {Object.entries<[]>(assignableSessions).map(([date, sessions]) => (
-              <Col lg={3} key={date}>
+              <Col lg={3} key={uuid()}>
                 <Typography.Text className="date">{date}</Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
                   {sessions.map((session: any) => (

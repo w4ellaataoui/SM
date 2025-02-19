@@ -232,7 +232,7 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
 const getProfAssignableSessions = (
   allSessions: Array<any>,
   assignedSessions: Array<any>,
-) => {
+): Array<any> => {
   const filteredSessions = allSessions.filter((session) =>
     assignedSessions.every(
       (as) =>
