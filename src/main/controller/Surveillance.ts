@@ -192,7 +192,6 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
       ...session.toJSON(),
       isBackup: !session.levelSubjectId,
     }));
-    console.log('prof assigned sessions', profsAssignedSessions);
     const assignableSessions = getProfAssignableSessions(
       allSessions,
       profsAssignedSessions,
