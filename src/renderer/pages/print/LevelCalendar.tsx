@@ -136,11 +136,11 @@ export const LevelCalendar = () => {
                       index === 0
                         ? [
                             {
-                              text: dayjs(exam.endDate).format('HH:mm'),
+                              text: dayjs.utc(exam.endDate).format('HH:mm'),
                               style: 'subject-cell',
                             },
                             {
-                              text: dayjs(exam.startDate).format('HH:mm'),
+                              text: dayjs.utc(exam.startDate).format('HH:mm'),
                               style: 'subject-cell',
                             },
                             {

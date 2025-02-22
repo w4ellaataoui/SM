@@ -30,3 +30,4 @@ npm-debug.log.*
 database.sqlite
 *.env
 licence.sm
+src/main/logs

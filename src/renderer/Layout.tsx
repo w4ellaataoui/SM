@@ -42,6 +42,8 @@ const { Header, Content, Footer } = AntLayout;
 const Layout: React.FC<any> = (props: any) => {
   const location = useLocation();
   const [nextRoute, setNextRoute] = useState<string>();
+  const [nextRouteRequiresLicence, setNextRouteRequiresLicence] =
+    useState(false);
   const navigate = useNavigate();
   const [openWarnModal, setOpenWarnModal] = useState(false);
   const [openRestoreDataModal, setOpenRestoreDataModal] = useState(false);
@@ -49,8 +51,8 @@ const Layout: React.FC<any> = (props: any) => {
   const licence = window.electron.store.get('licence');
   const shouldNavigate = (route: string, requireLicence: boolean = false) => {
     setNextRoute(route);
-
     if (location.pathname === '/calendar') {
+      setNextRouteRequiresLicence(requireLicence);
       return setOpenWarnModal(true);
     }
     if (requireLicence) {
@@ -335,8 +337,24 @@ const Layout: React.FC<any> = (props: any) => {
               cancelText="رجوع"
               onCancel={() => setOpenWarnModal(false)}
               onOk={() => {
-                navigate(nextRoute || '/');
-                setOpenWarnModal(false);
+                if (nextRouteRequiresLicence) {
+                  if (!licence) {
+                    setOpenWarnModal(false);
+                    return setOpenLicenceModal(true);
+                  } else {
+                    setOpenWarnModal(false);
+                    setNextRouteRequiresLicence(false);
+                    return window.electron.ipcRenderer.sendMessage(
+                      'check-licence',
+                      {
+                        licence,
+                      },
+                    );
+                  }
+                } else {
+                  setOpenWarnModal(false);
+                  navigate(nextRoute || '/');
+                }
               }}
             >
               <Typography.Title level={5}>
