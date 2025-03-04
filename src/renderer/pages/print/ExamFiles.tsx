@@ -1,15 +1,18 @@
 //importing pdfmake to generate our PDF file
+
+import { Alert, Typography, notification as notifications } from 'antd';
+import dayjs from 'dayjs';
+import PdfPrinter from 'pdfmake';
 import pdfMake from 'pdfmake/build/pdfmake';
-//importing the fonts whichever present inside vfs_fonts file
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing the encoded font file into our project
-import { amiri, amiriBold, arial, arialBold } from './fonts';
 import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
-import dayjs from 'dayjs';
-import { Alert, Typography, notification as notifications } from 'antd';
 import { formatClassName, rtl } from '../../utils/helpers';
-import PdfPrinter from 'pdfmake';
+import { amiri, amiriBold, arial, arialBold } from './fonts';
+
+//importing the fonts whichever present inside vfs_fonts file
+
+//importing the encoded font file into our project
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -236,7 +239,9 @@ export const ExamFiles = () => {
                         {
                           text: [
                             {
-                              text: '.....',
+                              text: exam.Group
+                                ? exam.Group.size
+                                : exam.Class.size,
                             },
                             {
                               text: rtl('العدد الجملي للتلاميذ: '),

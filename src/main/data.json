@@ -4032,9 +4032,9 @@
     "data": {
       "levelId": "19",
       "subjectId": "13",
-      "examDuration1": "3.5",
-      "examDuration2": "3.5",
-      "examDuration3": "3.5",
+      "examDuration1": "2",
+      "examDuration2": "2",
+      "examDuration3": "2",
       "passable": 1
     }
   },
