@@ -121,29 +121,12 @@ ipcMain.on('assign-classroom', async function (event, examId, classroomId) {
   }
 });
 
-function getOverlappingExams(events: any[]) {
-  const overlappingExams: any[] = [];
-
-  for (let i = 0; i < events.length; i++) {
-    for (let j = i + 1; j < events.length; j++) {
-      const eventA = events[i];
-      const eventB = events[j];
-
-      // Check if events overlap
-      if (
-        (new Date(eventA.start) < new Date(eventB.end) &&
-          new Date(eventA.end) > new Date(eventB.start)) ||
-        (new Date(eventB.start) < new Date(eventA.end) &&
-          new Date(eventB.end) > new Date(eventA.start))
-      ) {
-        overlappingExams.push(eventA);
-        overlappingExams.push(eventB);
-      }
-    }
-  }
-
-  // Remove duplicates if any
-  return [...new Set(overlappingExams)];
+function getOverlappingAfterExamTarget(events: any[], targetEvent: any) {
+  return events.filter(
+    (event) =>
+      new Date(event.start) > new Date(targetEvent.start) &&
+      new Date(event.start) <= new Date(targetEvent.end),
+  );
 }
 
 function getOverlappingEventsWithTarget(
@@ -156,12 +139,26 @@ function getOverlappingEventsWithTarget(
       new Date(event.end) >= new Date(targetEvent.start),
   );
 }
-
+const getExamsStartedBeforeEvent = (events: any[], targetEvent: any): any[] => {
+  return events.filter(
+    (event) =>
+      new Date(event.start) <= new Date(targetEvent.start) &&
+      new Date(targetEvent.start) <= new Date(event.end),
+  );
+};
 ipcMain.on(
   'fetch-availability',
   async function (event, calendarEvents, exam, isUpdate) {
     try {
       const classroomsCount = await Classroom.count();
+      const examClasses = await Class.findAll({
+        where: {
+          LevelId: exam.extendedProps.levelId,
+        },
+      });
+      const requiredAvailableClassrooms = examClasses.reduce((acc, c) => {
+        return acc + (c.divided ? 2 : 1);
+      }, 0);
       const overlappingWithExam = getOverlappingEventsWithTarget(
         calendarEvents.filter(
           (e: any) =>
@@ -171,70 +168,61 @@ ipcMain.on(
         ),
         exam,
       );
-      const overlappingWithEachOther = getOverlappingExams(overlappingWithExam);
-      let classroomsOccupancy: number[] = [];
-      let maxOverlappingOccupancy: number = 0;
-      if (overlappingWithEachOther.length) {
-        classroomsOccupancy = await Promise.all(
-          overlappingWithEachOther.map(async (event: any) => {
+      const alreadyStartedExams = getExamsStartedBeforeEvent(
+        overlappingWithExam,
+        exam,
+      );
+      const alreadyOccupiedClassrooms = (
+        await Promise.all(
+          alreadyStartedExams.map(async (event: any) => {
             // Get total concerned classes for the event
             const classes = await Class.findAll({
               where: {
                 LevelId: event.extendedProps.levelId,
               },
             });
-
-            // Calculate the number of classrooms needed for this event
             const classrooms = classes.reduce((acc, c) => {
               return acc + (c.divided ? 2 : 1);
             }, 0);
-
             return classrooms;
           }),
-        );
-      } else {
-        const allOverlappingOccupancy = await Promise.all(
-          overlappingWithExam.map(async (event: any) => {
-            // Get total concerned classes for the event
-            const classes = await Class.findAll({
-              where: {
-                LevelId: event.extendedProps.levelId,
-              },
-            });
-
-            // Calculate the number of classrooms needed for this event
-            const classrooms = classes.reduce((acc, c) => {
-              return acc + (c.divided ? 2 : 1);
-            }, 0);
-
-            return classrooms;
-          }),
-        );
-        maxOverlappingOccupancy = allOverlappingOccupancy?.length
-          ? Math.max(...allOverlappingOccupancy)
-          : 0;
+        )
+      ).reduce((acc, classrooms) => acc + classrooms, 0);
+      if (
+        classroomsCount - alreadyOccupiedClassrooms <
+        requiredAvailableClassrooms
+      ) {
+        return event.sender.send('fetched-availability', {
+          isAvailabilityEnough: false,
+          levelSubjectId: exam.extendedProps.LevelSubjectId,
+          isUpdate,
+        });
       }
-      // Sum up the occupied classrooms
-      const totalOccupiedClassrooms = overlappingWithEachOther.length
-        ? classroomsOccupancy.reduce((acc, classrooms) => acc + classrooms, 0)
-        : maxOverlappingOccupancy;
-
-      const availableClassrooms = classroomsCount - totalOccupiedClassrooms;
-      //calculate required classrooms for the new event
-      const classes = await Class.findAll({
-        where: {
-          LevelId: exam.extendedProps.levelId,
-        },
-      });
-      const requiredAvailableClassrooms = classes.reduce((acc, c) => {
-        return acc + (c.divided ? 2 : 1);
-      }, 0);
+      const overlappingAfterExamStarts = getOverlappingAfterExamTarget(
+        calendarEvents,
+        exam,
+      );
+      const occupiedClassroomsAfterExamStarts = (
+        await Promise.all(
+          overlappingAfterExamStarts.map(async (event: any) => {
+            // Get total concerned classes for the event
+            const classes = await Class.findAll({
+              where: {
+                LevelId: event.extendedProps.levelId,
+              },
+            });
+            const classrooms = classes.reduce((acc, c) => {
+              return acc + (c.divided ? 2 : 1);
+            }, 0);
+            return classrooms;
+          }),
+        )
+      ).reduce((acc, classrooms) => acc + classrooms, 0);
 
       event.sender.send('fetched-availability', {
         isAvailabilityEnough:
-          requiredAvailableClassrooms <= availableClassrooms,
-        requiredClassrooms: requiredAvailableClassrooms,
-        availableClassrooms,
+          classroomsCount - occupiedClassroomsAfterExamStarts >=
+          requiredAvailableClassrooms,
         levelSubjectId: exam.extendedProps.LevelSubjectId,
         isUpdate,
       });

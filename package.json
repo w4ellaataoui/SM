@@ -280,7 +280,8 @@
   "electronmon": {
     "patterns": [
       "!**/**",
-      "src/main/**"
+      "src/main/**",
+      "!src/main/logs/*"
     ],
     "logLevel": "quiet"
   }
