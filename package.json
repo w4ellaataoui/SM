@@ -1,6 +1,6 @@
 {
   "description": "Logiciel Administratif pour les lycées et les collèges",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "electron",
     "boilerplate",
