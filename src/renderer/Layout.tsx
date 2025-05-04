@@ -296,8 +296,20 @@ const Layout: React.FC<any> = (props: any) => {
               ...locale.DatePicker?.lang,
               shortWeekDays: ['أحد', 'إث', 'ث', 'إر', 'خم', 'جم', 'سب'],
               now: 'الأن',
+              today: 'اليوم',
             },
           },
+          Empty: {
+            ...locale.Empty,
+            description: 'لا توجد بيانات',
+          },
+          DatePicker: {
+            ...locale.DatePicker,
+            lang: {
+              ...locale.DatePicker?.lang,
+              today: 'اليوم',
+            },
+          } as any,
         }}
       >
         <App

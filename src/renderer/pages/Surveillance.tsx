@@ -48,7 +48,24 @@ export const Surveillance = () => {
   }>();
   const [assignableSessions, setAssignableSessions] = useState([]);
   const [selectedProf, setSelectedProf] = useState();
+  const [selectedSpeciality, setSelectedSpeciality] = useState(null);
+  const [selectedSubject, setSelectedSubject] = useState<number | null>(null);
   const [profs, setProfs] = useState([]);
+  const [specialities, setSpecialities] = useState<any[]>([]);
+  const subjects = Object.values(assignableSessions)
+    .flat()
+    .reduce((acc: any[], session: any) => {
+      const existingSubject = acc.find(
+        (s) => s.value === (session?.levelSubjectId || 0),
+      );
+      if (!existingSubject && session.levelSubjectId) {
+        acc.push({
+          label: session.LevelSubject?.Subject?.name,
+          value: session.levelSubjectId,
+        });
+      }
+      return acc;
+    }, []);
   const [openAddBackupModal, setOpenAddBackupModal] = useState(false);
   const [addBackupForm] = Form.useForm();
   const formStartDate = Form.useWatch('start', addBackupForm);
@@ -206,8 +223,19 @@ export const Surveillance = () => {
         profData.map((prof: any) => ({
           label: prof.name,
           value: prof.id,
+          option: prof,
         })),
       );
+      setSpecialities([
+        {
+          label: 'الكل',
+          value: null,
+        },
+        ...profData.map((prof: any) => ({
+          label: prof.speciality.name,
+          value: prof.speciality.id,
+        })),
+      ]);
       if (!!profData.length) setSelectedProf(profData[0].id);
     });
     window.electron.ipcRenderer.on('unassigned-prof-sessions', (res: any) => {
@@ -367,9 +395,40 @@ export const Surveillance = () => {
             <Typography.Text strong>الأستاذ:</Typography.Text>
             <Select
               className="prof-select"
-              onChange={(val) => setSelectedProf(val)}
+              onChange={(val: any) => setSelectedProf(val)}
               value={selectedProf}
-              options={profs}
+              options={
+                selectedSpeciality
+                  ? profs.filter(
+                      (prof: any) =>
+                        prof.option.specialityId === selectedSpeciality,
+                    )
+                  : profs
+              }
+              showSearch
+              filterOption={(inputValue, option: any) =>
+                option?.label
+                  ?.toString()
+                  ?.toUpperCase()
+                  .indexOf(inputValue.toUpperCase()) !== -1
+              }
+            />
+            <Typography.Text strong>الإختصاص:</Typography.Text>
+            <Select
+              className="prof-select"
+              placeholder="إختصاص الاستاذ"
+              onChange={(val: any) => setSelectedSpeciality(val)}
+              value={selectedSpeciality}
+              defaultValue={null}
+              allowClear
+              options={specialities}
+              showSearch
+              filterOption={(inputValue, option: any) =>
+                option?.label
+                  ?.toString()
+                  ?.toUpperCase()
+                  .indexOf(inputValue.toUpperCase()) !== -1
+              }
             />
             <Typography.Text strong> ساعات العمل الفعلي:</Typography.Text>
             <Typography.Text type="secondary">
@@ -409,13 +468,42 @@ export const Surveillance = () => {
               محو حصص الاستاذ
             </Button>
           </Flex>
-          <Flex align="center" justify="space-between">
-            <Typography.Text
-              style={{ display: 'block', marginTop: '20px' }}
-              strong
-            >
-              الحصص المتاحة:
-            </Typography.Text>
+          <Flex
+            align="center"
+            justify="space-between"
+            style={{ marginTop: '20px' }}
+          >
+            <Flex align="center" gap={10}>
+              <Typography.Text strong>الحصص المتاحة:</Typography.Text>
+              <Select
+                className="prof-select"
+                placeholder="المادة"
+                onChange={(val: any) => setSelectedSubject(val)}
+                value={
+                  Object.values(assignableSessions).length
+                    ? selectedSubject
+                    : undefined
+                }
+                defaultValue={null}
+                allowClear
+                options={
+                  Object.values(assignableSessions).length
+                    ? [
+                        { label: 'الكل', value: null },
+                        { label: 'إحتياط', value: 0 },
+                        ...subjects,
+                      ]
+                    : []
+                }
+                showSearch
+                filterOption={(inputValue, option: any) =>
+                  option?.label
+                    ?.toString()
+                    ?.toUpperCase()
+                    .indexOf(inputValue.toUpperCase()) !== -1
+                }
+              />
+            </Flex>
             <Button
               onClick={() => setOpenAddBackupModal(true)}
               className="addBtn"
@@ -430,35 +518,43 @@ export const Surveillance = () => {
               <Col lg={3} key={uuid()}>
                 <Typography.Text className="date">{date}</Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
-                  {sessions.map((session: any) => (
-                    <Tag
-                      key={session.id}
-                      color={session.levelSubjectId ? 'purple' : 'green'}
-                      className="session"
-                      onClick={() => handleAssignSession(session)}
-                    >
-                      <Typography.Text className="name">
-                        {`${
-                          session.levelSubjectId
-                            ? `${session.LevelSubject.Subject.name}`
-                            : 'إحتياط'
-                        }`}
-                        {session.levelSubjectId && (
-                          <div className="class">
-                            {` (${
-                              session.Group
-                                ? session.Group.name
-                                : session.Class.name
-                            })`}
-                          </div>
-                        )}
-                      </Typography.Text>
-                      <Flex>
-                        {`${dayjs.utc(session.startDate).format('HH:mm')}`}
-                        {` إلى ${dayjs.utc(session.endDate).format('HH:mm')}`}
-                      </Flex>
-                    </Tag>
-                  ))}
+                  {sessions
+                    .filter((session: any) =>
+                      !!selectedSubject || selectedSubject === 0
+                        ? selectedSubject === 0
+                          ? !session.levelSubjectId
+                          : session.levelSubjectId === selectedSubject
+                        : true,
+                    )
+                    .map((session: any) => (
+                      <Tag
+                        key={session.id}
+                        color={session.levelSubjectId ? 'purple' : 'green'}
+                        className="session"
+                        onClick={() => handleAssignSession(session)}
+                      >
+                        <Typography.Text className="name">
+                          {`${
+                            session.levelSubjectId
+                              ? `${session.LevelSubject.Subject.name}`
+                              : 'إحتياط'
+                          }`}
+                          {session.levelSubjectId && (
+                            <div className="class">
+                              {` (${
+                                session.Group
+                                  ? session.Group.name
+                                  : session.Class.name
+                              })`}
+                            </div>
+                          )}
+                        </Typography.Text>
+                        <Flex>
+                          {`${dayjs.utc(session.startDate).format('HH:mm')}`}
+                          {` إلى ${dayjs.utc(session.endDate).format('HH:mm')}`}
+                        </Flex>
+                      </Tag>
+                    ))}
                 </Flex>
               </Col>
             ))}

@@ -201,12 +201,14 @@ export const ExamFiles = () => {
                               bold: true,
                             },
                             '\n\n',
-                            rtl(`   ${dayjs(exam.endDate).format('hh:mm')}   `),
+                            rtl(
+                              `   ${dayjs.utc(exam.endDate).format('hh:mm')}   `,
+                            ),
 
                             { text: 'إلى:', bold: true },
 
                             rtl(
-                              ` س   ${dayjs(exam.startDate).format('hh:mm')}   `,
+                              ` س   ${dayjs.utc(exam.startDate).format('hh:mm')}   `,
                             ),
 
                             {
