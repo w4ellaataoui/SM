@@ -28,6 +28,86 @@ export const Classes = () => {
   const [openClassDetailsModal, setOpenClassDetailsModal] = useState(false);
   const { notification } = App.useApp();
 
+  const handleRemoveAssignment = (id: number) => {
+    console.log('aaa', id);
+    window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
+  };
+  const profsColumns: ColumnsType<any> = [
+    {
+      key: 'subjet',
+      title: 'المادة',
+      align: 'right',
+      render: (_, record) => record.Subject?.name,
+    },
+    {
+      key: 'name',
+      title: 'الإسم و الّقب',
+      align: 'right',
+      render: (_, record) => record.Prof?.name,
+    },
+    {
+      key: 'specialty',
+      title: 'الإختصاص',
+      align: 'right',
+      render: (_, record) => record.Prof?.speciality?.name,
+    },
+    {
+      key: 'recruitmentDate',
+      title: 'تاريخ الإنتداب',
+      dataIndex: 'recruitmentDate',
+      align: 'right',
+      render: (_, record) =>
+        dayjs(record.Prof?.recruitmentDate).format('YY/MM/DD'),
+    },
+    {
+      key: 'actions',
+      align: 'left',
+      render: (_, record) => (
+        <Tooltip title="حذف من اللائحة" autoAdjustOverflow>
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() =>
+              Modal.confirm({
+                title: ' هل أنت متأكد؟ ',
+                type: 'warn',
+                onOk: () => handleRemoveAssignment(record.Teaches.id),
+                okButtonProps: { danger: true, icon: <DeleteOutlined /> },
+                okText: 'حذف',
+                cancelText: 'رجوع',
+                maskClosable: true,
+              })
+            }
+          />
+        </Tooltip>
+      ),
+    },
+  ];
+
+  const handleSizeChange = debounce((value: number, record: Class) => {
+    window.electron.ipcRenderer.sendMessage('update-class-size', {
+      id: record.id,
+      size: value,
+    });
+  }, 1000);
+  const handleChangeGroupSizes = (record: Class) => {
+    window.electron.ipcRenderer.sendMessage('change-groups-sizes', {
+      classId: record.id,
+      groups: record.groups,
+    });
+  };
+  const viewProfessors = (classId: number) => {
+    setSelectedClass(classId);
+    window.electron.ipcRenderer.sendMessage('fetch-class-profs', {
+      classId,
+    });
+  };
+  const handleDividedChange = (divided: boolean, record: Class) => {
+    window.electron.ipcRenderer.sendMessage('toggle-class-groups', {
+      classId: record.id,
+      divided,
+    });
+  };
   const columns: ColumnsType<Class & { changed?: boolean }> = [
     {
       key: 'name',
@@ -150,90 +230,11 @@ export const Classes = () => {
         <Button
           onClick={() => viewProfessors(record.id)}
           type="text"
-          icon={<Icon component={() => <Prof />}></Icon>}
+          icon={<Icon component={() => <Prof />} />}
         />
       ),
     },
   ];
-  const profsColumns: ColumnsType<any> = [
-    {
-      key: 'subjet',
-      title: 'المادة',
-      align: 'right',
-      render: (_, record) => record.Subject?.name,
-    },
-    {
-      key: 'name',
-      title: 'الإسم و الّقب',
-      align: 'right',
-      render: (_, record) => record.Prof?.name,
-    },
-    {
-      key: 'specialty',
-      title: 'الإختصاص',
-      align: 'right',
-      render: (_, record) => record.Prof?.speciality?.name,
-    },
-    {
-      key: 'recruitmentDate',
-      title: 'تاريخ الإنتداب',
-      dataIndex: 'recruitmentDate',
-      align: 'right',
-      render: (_, record) =>
-        dayjs(record.Prof?.recruitmentDate).format('YY/MM/DD'),
-    },
-    {
-      key: 'actions',
-      align: 'left',
-      render: (_, record) => (
-        <Tooltip title="حذف من اللائحة" autoAdjustOverflow>
-          <Button
-            danger
-            icon={<DeleteOutlined />}
-            onClick={() =>
-              Modal.confirm({
-                title: ' هل أنت متأكد؟ ',
-                type: 'warn',
-                onOk: () => handleRemoveAssignment(record.Teaches.id),
-                okButtonProps: { danger: true, icon: <DeleteOutlined /> },
-                okText: 'حذف',
-                cancelText: 'رجوع',
-                maskClosable: true,
-              })
-            }
-          />
-        </Tooltip>
-      ),
-    },
-  ];
-  const handleRemoveAssignment = (id: number) => {
-    console.log('aaa', id);
-    window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
-  };
-  const handleSizeChange = debounce((value: number, record: Class) => {
-    window.electron.ipcRenderer.sendMessage('update-class-size', {
-      id: record.id,
-      size: value,
-    });
-  }, 1000);
-  const handleChangeGroupSizes = (record: Class) => {
-    window.electron.ipcRenderer.sendMessage('change-groups-sizes', {
-      classId: record.id,
-      groups: record.groups,
-    });
-  };
-  const viewProfessors = (classId: number) => {
-    setSelectedClass(classId);
-    window.electron.ipcRenderer.sendMessage('fetch-class-profs', {
-      classId,
-    });
-  };
-  const handleDividedChange = (divided: boolean, record: Class) => {
-    window.electron.ipcRenderer.sendMessage('toggle-class-groups', {
-      classId: record.id,
-      divided,
-    });
-  };
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-classes', (res: any) => {
       setClasses(res.data);
@@ -274,7 +275,7 @@ export const Classes = () => {
     window.electron.ipcRenderer.on('toggled-class-groups', (res: any) => {
       if (res.error) notification.error({ message: res.error });
       else if (res.aborted) {
-        //reset checkbox;
+        // reset checkbox;
         const checkBox = document
           .getElementById(`toggle-wrapper-${res.classId}`)
           ?.querySelector('.ant-checkbox');
@@ -315,7 +316,7 @@ export const Classes = () => {
     };
   }, [selectedClass]);
   return (
-    <div className={'classesWrapper'}>
+    <div className="classesWrapper">
       <h1>اللأقسام</h1>
       <br />
       <Table
@@ -339,14 +340,14 @@ export const Classes = () => {
           className="class-details-modal"
           open={openClassDetailsModal}
           onCancel={() => setOpenClassDetailsModal(false)}
-          closable={true}
+          closable
           title={
             <Title className="title" level={2}>
               أساتذة القسم
             </Title>
           }
           footer={false}
-          width={'80%'}
+          width="80%"
         >
           <Title level={5} className="name">
             <span className="label">{`${classDetails.name}  `}</span>

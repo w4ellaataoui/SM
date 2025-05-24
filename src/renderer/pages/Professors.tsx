@@ -52,6 +52,39 @@ export const Professors = () => {
   const handleRemoveAssignment = (id: number) => {
     window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
   };
+
+  const handleDeleteProf = (id: number) => {
+    window.electron.ipcRenderer.sendMessage('delete-prof', id);
+  };
+  const handleAddProf = (data: any) => {
+    let profPayload = {
+      ...data,
+      recruitmentDate: data.recruitmentDate.toISOString(),
+      observation: observation
+        ? `${observation || ''} ${observation === 'تكملة' ? data.institution : ''}`
+        : undefined,
+    };
+    delete profPayload.subjectIds;
+    delete profPayload.institution;
+    if (idToEdit) {
+      window.electron.ipcRenderer.sendMessage('update-prof', {
+        id: idToEdit,
+        prof: profPayload,
+        subjectIds: data.subjectIds,
+      });
+    } else {
+      window.electron.ipcRenderer.sendMessage('add-prof', {
+        prof: profPayload,
+        subjectIds: data.subjectIds,
+      });
+    }
+
+    form.resetFields();
+    setTeachedSubjects([]);
+    setOpenAddModal(false);
+    setIdToEdit(null);
+  };
+
   const columns: ColumnsType<Professor> = [
     {
       key: 'name',
@@ -131,7 +164,7 @@ export const Professors = () => {
             type="text"
             icon={
               <Tooltip title="لائحة الأقسام">
-                <Icon component={() => <Classroom />}></Icon>
+                <Icon component={() => <Classroom />} />
               </Tooltip>
             }
             onClick={() => handleViewClasses(record.id)}
@@ -178,37 +211,6 @@ export const Professors = () => {
       ),
     },
   ];
-  const handleDeleteProf = (id: number) => {
-    window.electron.ipcRenderer.sendMessage('delete-prof', id);
-  };
-  const handleAddProf = (data: any) => {
-    let profPayload = {
-      ...data,
-      recruitmentDate: data.recruitmentDate.toISOString(),
-      observation: observation
-        ? `${observation || ''} ${observation === 'تكملة' ? data.institution : ''}`
-        : undefined,
-    };
-    delete profPayload.subjectIds;
-    delete profPayload.institution;
-    if (idToEdit) {
-      window.electron.ipcRenderer.sendMessage('update-prof', {
-        id: idToEdit,
-        prof: profPayload,
-        subjectIds: data.subjectIds,
-      });
-    } else {
-      window.electron.ipcRenderer.sendMessage('add-prof', {
-        prof: profPayload,
-        subjectIds: data.subjectIds,
-      });
-    }
-
-    form.resetFields();
-    setTeachedSubjects([]);
-    setOpenAddModal(false);
-    setIdToEdit(null);
-  };
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-profs', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -263,7 +265,7 @@ export const Professors = () => {
     };
   }, [profClasses]);
   return (
-    <div className={'professorsWrapper'} ref={containerRef}>
+    <div className="professorsWrapper" ref={containerRef}>
       <h1>الأساتذة</h1>
       <br />
       <Flex align="center" gap={10} className="toolbar">
@@ -327,7 +329,7 @@ export const Professors = () => {
           <Form className="prof-form" form={form} onFinish={handleAddProf}>
             <Form.Item
               label="إسم الأستاذ"
-              name={'name'}
+              name="name"
               required
               rules={[
                 {
@@ -340,7 +342,7 @@ export const Professors = () => {
             </Form.Item>
             <Form.Item
               label="الإختصاص"
-              name={'specialityId'}
+              name="specialityId"
               required
               rules={[
                 {
@@ -375,7 +377,7 @@ export const Professors = () => {
             </Form.Item>
             <Form.Item
               label="تاريخ الإنتداب"
-              name={'recruitmentDate'}
+              name="recruitmentDate"
               required
               rules={[
                 {
@@ -386,7 +388,7 @@ export const Professors = () => {
             >
               <DatePicker placeholder="تاريخ الإنتداب" />
             </Form.Item>
-            <Form.Item label="الملاحظة" name={'observation'}>
+            <Form.Item label="الملاحظة" name="observation">
               <Select
                 allowClear
                 placeholder="الملاحظة"
@@ -399,7 +401,7 @@ export const Professors = () => {
             {observation === 'تكملة' && (
               <Form.Item
                 label="مؤسسة التكملة"
-                name={'institution'}
+                name="institution"
                 rules={[
                   {
                     required: true,
@@ -412,7 +414,7 @@ export const Professors = () => {
             )}
             <Form.Item
               label="المواد التي يدرسها"
-              name={'subjectIds'}
+              name="subjectIds"
               required
               rules={[
                 {
@@ -447,14 +449,14 @@ export const Professors = () => {
           className="prof-classes-modal"
           open={openProfClassesModal}
           onCancel={() => setOpenProfClassesModal(false)}
-          closable={true}
+          closable
           title={
             <Title className="title" level={2}>
               أقسام الأستاذ
             </Title>
           }
           footer={false}
-          width={'80%'}
+          width="80%"
         >
           <Table
             columns={classesColumns}

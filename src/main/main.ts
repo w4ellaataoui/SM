@@ -1,18 +1,6 @@
 /* eslint global-require: off, no-console: off, promise/always-return: off */
 
-/**
- * This module executes inside of electron's main process. You can start
- * electron renderer process from here and communicate with the other processes
- * through IPC.
- *
- * When running `npm run build` or `npm run build:main`, this file is compiled to
- * `./src/main.js` using webpack. This gives us some performance wins.
- */
-require('dotenv').config();
-
-//Store
-import './store';
-//controllers
+// controllers
 import './controller/Subjects';
 import './controller/Levels';
 import './controller/Classes';
@@ -44,6 +32,15 @@ import sequelize_fixtures from 'sequelize-fixtures';
 import { UpdateNotifier } from './UpdateNotifier';
 import { sequelize } from './db';
 import MenuBuilder from './menu';
+/**
+ * This module executes inside of electron's main process. You can start
+ * electron renderer process from here and communicate with the other processes
+ * through IPC.
+ *
+ * When running `npm run build` or `npm run build:main`, this file is compiled to
+ * `./src/main.js` using webpack. This gives us some performance wins.
+ */
+// Store
 import { store } from './store';
 import {
   cacheLicence,
@@ -51,6 +48,8 @@ import {
   removeCachedLicence,
   resolveHtmlPath,
 } from './util';
+
+require('dotenv').config();
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -95,7 +94,7 @@ const createWindow = async () => {
   log.transports.file.resolvePath = () => path.join(logsDir, 'main.log');
 
   log.info('App starting...');
-  log.info('packaged:' + app.isPackaged);
+  log.info(`packaged:${app.isPackaged}`);
   log.info(path.join(process.resourcesPath, 'assets', 'data.json'));
   sequelize
     .sync()
@@ -108,7 +107,7 @@ const createWindow = async () => {
         .loadFile(
           app.isPackaged
             ? path.join(process.resourcesPath, 'assets', 'data.json')
-            : path.join(__dirname + '/' + 'data.json'),
+            : path.join(`${__dirname}/data.json`),
           sequelize.models,
         )
         .then(function () {
@@ -118,12 +117,12 @@ const createWindow = async () => {
         })
         .catch((e: any) => {
           console.log('fix errr', e);
-          log.info('err load json:' + e);
+          log.info(`err load json:${e}`);
         });
     })
     .catch((err: any) => {
       console.log('db err', err);
-      log.info('err sync  dv:' + err);
+      log.info(`err sync  dv:${err}`);
     });
   if (isDebug) {
     await installExtensions();
@@ -157,19 +156,18 @@ const createWindow = async () => {
       throw new Error('"mainWindow" is not defined');
     }
     try {
-      //restore DB after update
+      // restore DB after update
       const isUpdateInstalled = store.get('update-installed');
       if (isUpdateInstalled) {
         try {
           const homeDirectory = app.getPath('home');
           const dbBackupFilePath = path.join(homeDirectory, 'database.sqlite');
 
-          const destinationPath = path.join(process.cwd() + '/database.sqlite');
+          const destinationPath = path.join(`${process.cwd()}/database.sqlite`);
           log.info(
-            'recovering database after update ' +
-              dbBackupFilePath +
-              ' to ' +
-              destinationPath,
+            `recovering database after update ${dbBackupFilePath} to ${
+              destinationPath
+            }`,
           );
           fs.copyFileSync(dbBackupFilePath, destinationPath);
           fs.unlinkSync(dbBackupFilePath);
@@ -177,7 +175,7 @@ const createWindow = async () => {
           // Reset the update flag
           store.set('update-installed', false);
         } catch (err) {
-          log.info('Error during database restoration:' + err);
+          log.info(`Error during database restoration:${err}`);
         }
       }
       const licence = store.get('licence') as string;
@@ -194,7 +192,7 @@ const createWindow = async () => {
       });
       removeCachedLicence();
     }
-    log.info('app version' + app.getVersion());
+    log.info(`app version${app.getVersion()}`);
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();
     } else {

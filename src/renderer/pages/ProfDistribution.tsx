@@ -39,39 +39,43 @@ export const ProfDistribution = () => {
   const [classes, setClasses] = useState<Class[]>([]);
   const [profClasses, setProfClasses] = useState<any>([]);
   const [openProfClassesModal, setOpenProfClassesModal] = useState(false);
-  const columns: ColumnsType<any> = [
-    {
-      key: 'name',
-      title: 'الإسم و الّقب',
-      dataIndex: 'name',
-      align: 'right',
-      render: (_, record: any) => record.Prof.name,
-    },
-    {
-      key: 'specialty',
-      title: 'الإختصاص',
-      align: 'right',
-      render: (_, record: any) => record.Prof.speciality.name,
-    },
-    {
-      key: 'actions',
-      render: (_, record) => (
-        <Button
-          type="text"
-          icon={
-            <Tooltip title="لائحة الأقسام">
-              <Icon component={() => <Classroom />}></Icon>
-            </Tooltip>
-          }
-          onClick={(e) => {
-            e.stopPropagation();
-            handleViewClasses(record.Prof.id);
-          }}
-        />
-      ),
-      align: 'right',
-    },
-  ];
+
+
+
+
+  const handleProfSelection = (selectedRowKeys: Key[]) => {
+    setSelectedProf(selectedRowKeys[0]);
+  };
+  const handleClassSelection = (selectedRowKeys: Key[]) => {
+    setSelectedClasses(selectedRowKeys);
+  };
+  const handleAssignProfToClass = () => {
+    window.electron.ipcRenderer.sendMessage('assign-prof-to-classes', {
+      subjectProfId: selectedProf,
+      classes: selectedClasses,
+    });
+  };
+  const assignedProfHandler = (res: any) => {
+    if (res.error) return notifications.error({ message: res.error });
+    notifications.success({ message: 'تم تعيين الأستاذ' });
+
+    window.electron.ipcRenderer.sendMessage('fetch-unassigned-classes', {
+      subjectId: selectedSubject,
+    });
+    setSelectedClasses([]);
+  };
+  const handleViewClasses = (profId: number) => {
+    window.electron.ipcRenderer.sendMessage('fetch-prof-classes', { profId });
+  };
+  const handleRemoveAssignment = (id: number) => {
+    window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
+  };
+  const viewProfessors = (classId: number) => {
+    setSelectedClass(classId);
+    window.electron.ipcRenderer.sendMessage('fetch-class-profs', {
+      classId,
+    });
+  };
   const classesColumns: ColumnsType<Class> = [
     {
       key: 'name',
@@ -97,10 +101,43 @@ export const ProfDistribution = () => {
               viewProfessors(record.id);
             }}
             type="text"
-            icon={<Icon component={() => <Prof />}></Icon>}
+            icon={<Icon component={() => <Prof />} />}
           />
         </Flex>
       ),
+    },
+  ];
+  const columns: ColumnsType<any> = [
+    {
+      key: 'name',
+      title: 'الإسم و الّقب',
+      dataIndex: 'name',
+      align: 'right',
+      render: (_, record: any) => record.Prof.name,
+    },
+    {
+      key: 'specialty',
+      title: 'الإختصاص',
+      align: 'right',
+      render: (_, record: any) => record.Prof.speciality.name,
+    },
+    {
+      key: 'actions',
+      render: (_, record) => (
+        <Button
+          type="text"
+          icon={
+            <Tooltip title="لائحة الأقسام">
+              <Icon component={() => <Classroom />} />
+            </Tooltip>
+          }
+          onClick={(e) => {
+            e.stopPropagation();
+            handleViewClasses(record.Prof.id);
+          }}
+        />
+      ),
+      align: 'right',
     },
   ];
   const profClassesColumns: ColumnsType<any> = [
@@ -193,39 +230,6 @@ export const ProfDistribution = () => {
       ),
     },
   ];
-  const handleProfSelection = (selectedRowKeys: Key[]) => {
-    setSelectedProf(selectedRowKeys[0]);
-  };
-  const handleClassSelection = (selectedRowKeys: Key[]) => {
-    setSelectedClasses(selectedRowKeys);
-  };
-  const handleAssignProfToClass = () => {
-    window.electron.ipcRenderer.sendMessage('assign-prof-to-classes', {
-      subjectProfId: selectedProf,
-      classes: selectedClasses,
-    });
-  };
-  const assignedProfHandler = (res: any) => {
-    if (res.error) return notifications.error({ message: res.error });
-    notifications.success({ message: 'تم تعيين الأستاذ' });
-
-    window.electron.ipcRenderer.sendMessage('fetch-unassigned-classes', {
-      subjectId: selectedSubject,
-    });
-    setSelectedClasses([]);
-  };
-  const handleViewClasses = (profId: number) => {
-    window.electron.ipcRenderer.sendMessage('fetch-prof-classes', { profId });
-  };
-  const handleRemoveAssignment = (id: number) => {
-    window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
-  };
-  const viewProfessors = (classId: number) => {
-    setSelectedClass(classId);
-    window.electron.ipcRenderer.sendMessage('fetch-class-profs', {
-      classId,
-    });
-  };
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-active-subjects', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -378,14 +382,14 @@ export const ProfDistribution = () => {
           className="prof-classes-modal"
           open={openProfClassesModal}
           onCancel={() => setOpenProfClassesModal(false)}
-          closable={true}
+          closable
           title={
             <Title className="title" level={2}>
               أقسام الأستاذ
             </Title>
           }
           footer={false}
-          width={'80%'}
+          width="80%"
         >
           <Table
             columns={profClassesColumns}
@@ -399,14 +403,14 @@ export const ProfDistribution = () => {
           className="class-details-modal"
           open={openClassDetailsModal}
           onCancel={() => setOpenClassDetailsModal(false)}
-          closable={true}
+          closable
           title={
             <Title className="title" level={2}>
               أساتذة القسم
             </Title>
           }
           footer={false}
-          width={'80%'}
+          width="80%"
         >
           <Title level={5} className="name">
             <span className="label">{`${classDetails.name}  `}</span>

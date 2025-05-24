@@ -28,7 +28,9 @@ export const Classrooms = () => {
 
   const [form] = Form.useForm();
   const containerRef = useRef<HTMLDivElement>(null);
-
+  const handleDeleteClassroom = (id: number) => {
+    window.electron.ipcRenderer.sendMessage('delete-classroom', id);
+  };
   const columns: ColumnsType<Classroom> = [
     {
       key: 'name',
@@ -71,9 +73,6 @@ export const Classrooms = () => {
     },
   ];
 
-  const handleDeleteClassroom = (id: number) => {
-    window.electron.ipcRenderer.sendMessage('delete-classroom', id);
-  };
   const handleAddClassroom = (data: any) => {
     if (idToEdit) {
       window.electron.ipcRenderer.sendMessage('update-classroom', {
@@ -114,7 +113,7 @@ export const Classrooms = () => {
   }, []);
 
   return (
-    <div className={'classroomsWrapper'} ref={containerRef}>
+    <div className="classroomsWrapper" ref={containerRef}>
       <h1>القاعات</h1>
       <Button
         onClick={() => setOpenAddModal(true)}
@@ -163,7 +162,7 @@ export const Classrooms = () => {
           >
             <Form.Item
               label="إسم القاعة"
-              name={'name'}
+              name="name"
               required
               rules={[
                 {

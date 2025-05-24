@@ -90,7 +90,7 @@ export const Surveillance = () => {
     if (backupPercentage) {
       setBackupPercentage(backupPercentage);
       window.electron.ipcRenderer.sendMessage('generate-backups', {
-        backupPercentage: backupPercentage,
+        backupPercentage,
       });
     }
   };
@@ -114,7 +114,7 @@ export const Surveillance = () => {
   };
   const handleAddBackupSession = (data: any) => {
     const payload = {
-      //fix 1 hour decalage
+      // fix 1 hour decalage
       startDate: dayjs
         .utc(data.day)
         .set('hour', data.start.hour())
@@ -173,7 +173,7 @@ export const Surveillance = () => {
           return {
             backgroundColor: session.isBackup ? '#f6ffed' : '#f9f0ff',
             textColor: session.isBackup ? '#389e0d' : '#531dab',
-            //textColor
+            // textColor
             title: `${
               !session.isBackup
                 ? `${session.LevelSubject.Subject.name}\n(${
@@ -186,7 +186,7 @@ export const Surveillance = () => {
             end: dayjs(session.endDate).toISOString(),
             sessionId: session.id,
             isBackup: !!session.isBackup,
-            //added to use the same filter func as controller:
+            // added to use the same filter func as controller:
             startDate: dayjs(session.startDate).toISOString(),
             endDate: dayjs(session.endDate).toISOString(),
           };
@@ -590,9 +590,9 @@ export const Surveillance = () => {
               minute: '2-digit',
               hour12: false,
             }}
-            slotMinTime={'08:00:00'}
-            slotMaxTime={'18:30:00'}
-            slotDuration={'00:30:00'}
+            slotMinTime="08:00:00"
+            slotMaxTime="18:30:00"
+            slotDuration="00:30:00"
             initialView="timeGridWeek"
             allDaySlot={false}
           />
@@ -649,7 +649,7 @@ export const Surveillance = () => {
                   <TimePicker
                     hideDisabledOptions
                     allowClear={false}
-                    format={'HH:mm'}
+                    format="HH:mm"
                     showNow={false}
                     disabledTime={() => ({
                       disabledHours: disabledStartHours,
@@ -673,15 +673,15 @@ export const Surveillance = () => {
                 >
                   <TimePicker
                     hideDisabledOptions
-                    format={'HH:mm'}
+                    format="HH:mm"
                     showNow={false}
                     showSecond={false}
                     placeholder="النهاية"
                     locale={locale.DatePicker}
                     disabled={!formStartDate}
                     disabledTime={() => ({
-                      disabledHours: disabledHours,
-                      disabledMinutes: disabledMinutes,
+                      disabledHours,
+                      disabledMinutes,
                     })}
                   />
                 </Form.Item>

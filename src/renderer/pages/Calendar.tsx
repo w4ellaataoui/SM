@@ -54,7 +54,7 @@ export const Calendar = () => {
   const [examsRange, setExamsRange] = useState<
     [Dayjs | undefined, Dayjs | undefined]
   >(
-    !!storedExamsRange?.[0]
+    storedExamsRange?.[0]
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
       : [undefined, undefined],
   );
@@ -62,7 +62,7 @@ export const Calendar = () => {
 
   const [classroomsCount, setClassroomsCount] = useState();
   const [lastDroppedEvent, setLastDroppedEvent] = useState<EventApi>();
-  //init after fetching stored calendar
+  // init after fetching stored calendar
   const [storedCalendar, setStoredCalendar] = useState<any>();
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
@@ -116,10 +116,9 @@ export const Calendar = () => {
     });
     window.electron.ipcRenderer.on('removed-calendar', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      else {
-        setPlannedExams([]);
-        notification.info({ message: 'لقد تم حذف الرزنامة	' });
-      }
+
+      setPlannedExams([]);
+      notification.info({ message: 'لقد تم حذف الرزنامة	' });
     });
 
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
@@ -247,7 +246,9 @@ export const Calendar = () => {
           <Space>
             <Typography.Text> رزنامة:</Typography.Text>
             <Select
-              tagRender={(props) => <Tag closable={false}>{props.label}</Tag>}
+              tagRender={(props: any) => (
+                <Tag closable={false}>{props.label}</Tag>
+              )}
               className="trimester-select"
               size="large"
               value={trimester}
@@ -335,7 +336,7 @@ export const Calendar = () => {
               ref={calendarRef}
               events={storedCalendar}
               datesSet={(info) => {
-                var currentViewType = info.view.type;
+                const currentViewType = info.view.type;
                 setViewType(currentViewType);
               }}
               timeZone="UTC"
@@ -348,7 +349,7 @@ export const Calendar = () => {
               }}
               locale="ar-tn"
               validRange={
-                !!examsRange?.[0]
+                examsRange?.[0]
                   ? {
                       start: examsRange?.[0]?.endOf('day')?.toISOString(),
                       end: examsRange?.[1]?.endOf('day')?.toISOString(),
@@ -357,8 +358,8 @@ export const Calendar = () => {
               }
               locales={[arLocale]}
               plugins={[interactionPlugin, timeGridPlugin]}
-              droppable={true}
-              editable={true}
+              droppable
+              editable
               eventReceive={handleReceive}
               eventDrop={handleDrop}
               eventDragStop={handleEventRemove}
@@ -374,9 +375,9 @@ export const Calendar = () => {
                 hour12: false,
                 separator: '\n↓\n',
               }}
-              slotMinTime={'08:00:00'}
-              slotMaxTime={'18:30:00'}
-              slotDuration={'00:05:00'}
+              slotMinTime="08:00:00"
+              slotMaxTime="18:30:00"
+              slotDuration="00:05:00"
               initialView="timeGridWeek"
               views={{
                 timeGridWeek: {
@@ -388,7 +389,7 @@ export const Calendar = () => {
                   buttonText: 'عرض اليوم', // Customize the text for the timeGridWeek button
                 },
               }}
-              navLinks={true}
+              navLinks
               allDaySlot={false}
               // eventMinWidth={100}
               eventMaxStack={viewType === 'timeGridWeek' ? 4 : 20}
