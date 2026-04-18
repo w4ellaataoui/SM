@@ -1,9 +1,8 @@
-import dayjs from 'dayjs';
+import os from "os"
 import { ipcMain } from 'electron';
-import { getSchoolLicence } from '../sanity';
+import { storeMacAddressForSchool } from "../sanity";
 import { store } from '../store';
-import { cacheLicence, checkLicence } from '../util';
-
+import { checkLicence } from '../util';
 ipcMain.on('check-licence', async function (event, query) {
   //also maybe check last modified date if its more than 24hrs refetch the infos
   try {
@@ -19,11 +18,20 @@ ipcMain.on('check-licence', async function (event, query) {
 });
 ipcMain.on('enter-licence-key', async function (event, query) {
   try {
-    const { isValid } = await checkLicence(query.licence, true);
-    if (!isValid)
+    const { isValid,macAddress } = await checkLicence(query.licence, true);
+    const pcMacAddresses = Object.values(os.networkInterfaces())
+      .flat()
+      .filter((details:any) => details.family === 'IPv4' && !details.internal)
+      .map((detail:any) => detail.mac)
+      .join(',');
+      console.log("addreeee",Object.values(os.networkInterfaces())
+      .flat())
+      console.log("ffff",pcMacAddresses)
+    if (!isValid || (macAddress ? !pcMacAddresses.includes(macAddress) : false))
       return event.sender.send('entered-licence-key', {
         error: 'مفتاح الاشتراك غير صالح للاستخدام',
       });
+    storeMacAddressForSchool(query.licence, pcMacAddresses[0]);
     store.set('licence', query.licence);
     event.sender.send('entered-licence-key', {
       message: 'تم إدخال مفتاح الاشتراك بنجاح',

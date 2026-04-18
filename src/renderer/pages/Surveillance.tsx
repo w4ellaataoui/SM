@@ -515,7 +515,7 @@ export const Surveillance = () => {
           </Flex>
           <Row gutter={10} wrap={false} className="sessions-wrapper">
             {Object.entries<[]>(assignableSessions).map(([date, sessions]) => (
-              <Col lg={3} key={uuid()}>
+              <Col lg={3} key={uuid()} className='day-wrapper'>
                 <Typography.Text className="date">{date}</Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
                   {sessions

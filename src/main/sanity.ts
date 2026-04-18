@@ -15,3 +15,27 @@ export async function getSchoolLicence(licence: string) {
   );
   return school;
 }
+
+export async function storeMacAddressForSchool(licenseKey: string, macAddress: string): Promise<void> {
+    try {
+        // Query to find the school document with the matching license key
+        const query = `*[_type == "school" && licenseKey == $licenseKey][0]`;
+        const params = { licenseKey };
+        
+        // Get the school document
+        const school = await client.fetch(query, params);
+        
+        if (!school) {
+            throw new Error('School with the provided license key not found');
+        }
+
+        // Update the school document with the new macAddress
+        await client.patch(school._id)
+            .set({ macAddress })
+            .commit();
+        
+    } catch (error) {
+        console.error('Error storing macAddress:', error);
+        throw error;
+    }
+}

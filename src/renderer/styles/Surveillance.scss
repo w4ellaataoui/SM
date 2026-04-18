@@ -18,33 +18,38 @@
       color: blueviolet;
       margin-block: 10px;
     }
-
-    .sessions-group {
-      border-inline-end: 1px solid #eaeaea;
-      max-height: 270px;
-      overflow-y: auto;
-      &::-webkit-scrollbar {
-        width: 4px;
+    .day-wrapper{
+      &:has(.sessions-group:empty){
+        display: none;
       }
-
-      .session {
-        padding: 3px 5px;
-        cursor: pointer;
-        .name {
-          white-space: break-spaces;
-          font-weight: 400;
-          font-size: 12px;
-          color: inherit;
-          .class {
-            text-align: right;
-            direction: ltr;
-          }
+      .sessions-group {
+        border-inline-end: 1px solid #eaeaea;
+        max-height: 270px;
+        overflow-y: auto;
+        &::-webkit-scrollbar {
+          width: 4px;
         }
-        &:hover {
-          filter: brightness(110%);
+  
+        .session {
+          padding: 3px 5px;
+          cursor: pointer;
+          .name {
+            white-space: break-spaces;
+            font-weight: 400;
+            font-size: 12px;
+            color: inherit;
+            .class {
+              text-align: right;
+              direction: ltr;
+            }
+          }
+          &:hover {
+            filter: brightness(110%);
+          }
         }
       }
     }
+
   }
   .ant-divider-horizontal {
     margin: 10px 0;

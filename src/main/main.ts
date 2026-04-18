@@ -43,7 +43,6 @@ import MenuBuilder from './menu';
 // Store
 import { store } from './store';
 import {
-  cacheLicence,
   checkLicence,
   removeCachedLicence,
   resolveHtmlPath,

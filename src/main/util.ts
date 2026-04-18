@@ -74,6 +74,7 @@ export const checkLicence = async (licence: string, ignoreCache?: boolean) => {
     return {
       isValid,
       expiryDate,
+      macAddress:school?.macAddress
     };
   } catch (error: any) {
     throw new Error(
