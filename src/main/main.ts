@@ -30,7 +30,7 @@ import log from 'electron-log';
 import { autoUpdater } from 'electron-updater';
 import sequelize_fixtures from 'sequelize-fixtures';
 import { UpdateNotifier } from './UpdateNotifier';
-import { sequelize } from './db';
+import { sequelize, getDbPath } from './db';
 import MenuBuilder from './menu';
 /**
  * This module executes inside of electron's main process. You can start
@@ -162,7 +162,7 @@ const createWindow = async () => {
           const homeDirectory = app.getPath('home');
           const dbBackupFilePath = path.join(homeDirectory, 'database.sqlite');
 
-          const destinationPath = path.join(`${process.cwd()}/database.sqlite`);
+          const destinationPath = getDbPath();
           log.info(
             `recovering database after update ${dbBackupFilePath} to ${
               destinationPath

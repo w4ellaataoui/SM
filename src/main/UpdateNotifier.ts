@@ -10,6 +10,7 @@ import {
 } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { store } from './store';
+import { getDbPath } from './db';
 
 export class UpdateNotifier {
   private window: BrowserWindow | null = null;
@@ -92,7 +93,7 @@ export class UpdateNotifier {
       dialog.showMessageBox(this.window!, options).then((result) => {
         if (result.response === 0) {
           //backup db
-          const sourcePath = path.join(process.cwd() + '/database.sqlite');
+          const sourcePath = getDbPath();
           // Get the home directory
           const homeDirectory = app.getPath('home');
           // Define the path for the JSON file

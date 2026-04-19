@@ -47,11 +47,14 @@ export const Surveillance = () => {
     backup: number;
   }>();
   const [assignableSessions, setAssignableSessions] = useState([]);
-  const [selectedProf, setSelectedProf] = useState();
+  const [selectedProf, setSelectedProf] = useState<number | null>(null);
   const [selectedSpeciality, setSelectedSpeciality] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState<number | null>(null);
-  const [profs, setProfs] = useState([]);
+  const [profs, setProfs] = useState<
+    { label: string; value: number; option: any }[]
+  >([]);
   const [specialities, setSpecialities] = useState<any[]>([]);
+  console.log("aaa",assignableSessions)
   const subjects = Object.values(assignableSessions)
     .flat()
     .reduce((acc: any[], session: any) => {
@@ -60,7 +63,7 @@ export const Surveillance = () => {
       );
       if (!existingSubject && session.levelSubjectId) {
         acc.push({
-          label: session.LevelSubject?.Subject?.name,
+          label: `${session.LevelSubject?.Subject?.name} - ${session.LevelSubject?.Level?.name}`,
           value: session.levelSubjectId,
         });
       }
@@ -73,7 +76,7 @@ export const Surveillance = () => {
     number | null
   >(window.electron.store.get('backupPercentage'));
   const [backupPercentage, setBackupPercentage] = useState<number | null>(
-    storedBackupPercentage || 50,
+    storedBackupPercentage || 15,
   );
   const handleAssignSession = (session: any) => {
     try {
@@ -226,15 +229,20 @@ export const Surveillance = () => {
           option: prof,
         })),
       );
+      const uniqueSpecialities = Array.from(
+        new Map(
+          profData.map((prof: any) => [
+            prof.speciality.id,
+            { label: prof.speciality.name, value: prof.speciality.id },
+          ]),
+        ).values(),
+      );
       setSpecialities([
         {
           label: 'الكل',
           value: null,
         },
-        ...profData.map((prof: any) => ({
-          label: prof.speciality.name,
-          value: prof.speciality.id,
-        })),
+        ...uniqueSpecialities,
       ]);
       if (!!profData.length) setSelectedProf(profData[0].id);
     });
@@ -395,7 +403,10 @@ export const Surveillance = () => {
             <Typography.Text strong>الأستاذ:</Typography.Text>
             <Select
               className="prof-select"
-              onChange={(val: any) => setSelectedProf(val)}
+              onChange={(val: any) => {
+                setSelectedProf(val);
+                setSelectedSubject(null);
+              }}
               value={selectedProf}
               options={
                 selectedSpeciality
@@ -417,7 +428,17 @@ export const Surveillance = () => {
             <Select
               className="prof-select"
               placeholder="إختصاص الاستاذ"
-              onChange={(val: any) => setSelectedSpeciality(val)}
+              onChange={(val: any) => {
+                setSelectedSpeciality(val);
+                setSelectedProf(
+                  val
+                    ? (profs.find(
+                        (prof: any) =>
+                          prof.option.speciality?.id === val,
+                      )?.value ?? null)
+                    : (profs[0]?.value ?? null)
+                );
+              }}
               value={selectedSpeciality}
               defaultValue={null}
               allowClear
@@ -476,7 +497,7 @@ export const Surveillance = () => {
             <Flex align="center" gap={10}>
               <Typography.Text strong>الحصص المتاحة:</Typography.Text>
               <Select
-                className="prof-select"
+                className="subject-select"
                 placeholder="المادة"
                 onChange={(val: any) => setSelectedSubject(val)}
                 value={

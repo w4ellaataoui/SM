@@ -8,6 +8,7 @@ import {
   Class,
   Exam,
   Group,
+  Level,
   LevelSubject,
   Prof,
   Subject,
@@ -34,8 +35,12 @@ ipcMain.on('generate-backups', async function (event, query) {
       data.forEach((sessionGroup: any) => {
         backupsToCreate.push(
           ...Array(
-            Math.floor(
-              (sessionGroup.toJSON().examCount * query.backupPercentage) / 100,
+            Math.max(
+              1,
+              Math.floor(
+                (sessionGroup.toJSON().examCount * query.backupPercentage) /
+                  100,
+              ),
             ),
           ).fill({
             startDate: sessionGroup.startDate,
@@ -56,9 +61,13 @@ ipcMain.on('generate-backups', async function (event, query) {
                   .utc(sessionGroup.startDate)
                   .format('يوم MM/DD الساعة: HH:mm')} : ${
                   sessionGroup.toJSON().examCount
-                } حصص \u2190 حصص الاحتياط : ${Math.floor(
-                  (sessionGroup.toJSON().examCount * query.backupPercentage) /
-                    100,
+                } حصص \u2190 حصص الاحتياط : ${Math.max(
+                  1,
+                  Math.floor(
+                    (sessionGroup.toJSON().examCount *
+                      query.backupPercentage) /
+                      100,
+                  ),
                 )}     
         
             `,
@@ -146,7 +155,10 @@ ipcMain.on('fetch-possible-sessions', async function (event, query) {
         },
         {
           model: LevelSubject,
-          include: [{ model: Subject }],
+          include: [
+            { model: Subject },
+            { model: Level, attributes: ['name'] },
+          ],
         },
       ],
       order: [['startDate', 'ASC']],

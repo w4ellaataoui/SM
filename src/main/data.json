@@ -579,18 +579,8 @@
       "id"
     ],
     "data": {
-      "id": "32",
-      "name": "test"
-    }
-  },
-  {
-    "model": "Subject",
-    "keys": [
-      "id"
-    ],
-    "data": {
       "id": "33",
-      "name": "أوتك م"
+      "name": "STI"
     }
   },
   {

@@ -1,12 +1,13 @@
 import dayjs from 'dayjs';
 import { app, ipcMain } from 'electron';
 import { store } from '../store';
+import { getDbPath } from '../db';
 
 const path = require('path');
 const fs = require('fs');
 
 ipcMain.on('backup-data', async function (event, _query) {
-  const sourcePath = path.join(process.cwd() + '/database.sqlite');
+  const sourcePath = getDbPath();
 
   // Get the path of the user's Desktop
   const desktopPath = app.getPath('desktop');
@@ -51,7 +52,7 @@ ipcMain.on('backup-data', async function (event, _query) {
   });
 });
 ipcMain.on('restore-data', async (event, filePath) => {
-  const destinationPath = path.join(process.cwd() + '/database.sqlite');
+  const destinationPath = getDbPath();
 
   // Move the file to the app directory and rename it to database.sqlite
   await fs.copyFile(filePath, destinationPath, (err: any) => {
