@@ -19,12 +19,12 @@ export async function getSchoolLicence(licence: string) {
 export async function storeMacAddressForSchool(licenseKey: string, macAddress: string): Promise<void> {
     try {
         // Query to find the school document with the matching license key
-        const query = `*[_type == "school" && licenseKey == $licenseKey][0]`;
+        const query = `*[_type == "schools" && licenceKey == $licenseKey][0]`;
         const params = { licenseKey };
         
         // Get the school document
         const school = await client.fetch(query, params);
-        
+
         if (!school) {
             throw new Error('School with the provided license key not found');
         }
