@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { ipcMain } from 'electron';
+import { Op } from 'sequelize';
 import { Class, Prof, Subject, SubjectProf, Teaches } from './../models';
 
 ipcMain.on('fetch-profs', async function (event, query) {
@@ -79,15 +80,91 @@ ipcMain.on('update-prof', async function (event, data) {
     event.sender.send('prof-updated', { error: 'لقد حدث خطأ!' });
   }
 });
-ipcMain.on('delete-prof', async function (event, id) {
+ipcMain.on('delete-prof', async function (event, payload) {
   try {
-    await Prof.destroy({
-      where: { id },
-    });
-
-    event.sender.send('prof-deleted', id);
+    const ids: number[] = Array.isArray(payload) ? payload : [payload];
+    await Prof.destroy({ where: { id: { [Op.in]: ids } } });
+    event.sender.send('prof-deleted', ids);
   } catch (error) {
     event.sender.send('prof-deleted', { error: 'لقد حدث خطأ!' });
+  }
+});
+
+ipcMain.on('import-profs', async function (event, data) {
+  try {
+    const rows: Array<{
+      name: string;
+      speciality?: string | null;
+    }> = data?.rows || [];
+
+    if (!rows.length) throw new Error('no rows');
+
+    // Preload all subjects once and build a lookup by normalized name
+    const allSubjects = await Subject.findAll();
+    const normalize = (s: string) =>
+      s
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase()
+        .replace(/[\u06CC]/g, '\u064A')  // Farsi yeh → Arabic yeh
+        .replace(/[\u06A9]/g, '\u0643')  // Farsi kaf → Arabic kaf
+        .replace(/[\u0629]/g, '\u0647')  // teh marbuta → heh (optional loose match)
+        .replace(/^[\u0627\u0644]{2}/, ''); // strip leading ال
+    const subjectsByName = new Map<string, any>();
+    allSubjects.forEach((s: any) => {
+      subjectsByName.set(normalize(s.name), s);
+    });
+    const findSubject = (raw: string): any => {
+      const key = normalize(raw);
+      // 1. exact match after normalization
+      if (subjectsByName.has(key)) return subjectsByName.get(key);
+      // 2. file value contains a DB key (e.g. "الرياضيات" contains "رياضيات")
+      for (const [dbKey, subject] of subjectsByName) {
+        if (key.includes(dbKey) || dbKey.includes(key)) return subject;
+      }
+      return null;
+    };
+
+    let created = 0;
+    const errors: Array<{ row: number; name: string; reason: string }> = [];
+
+    for (let i = 0; i < rows.length; i += 1) {
+      const row = rows[i];
+      try {
+        const name = String(row.name || '').trim();
+        const specialityName = String(row.speciality || '').trim();
+        if (!name) {
+          errors.push({ row: i + 1, name: '', reason: 'missing name' });
+          continue;
+        }
+        if (!specialityName) {
+          errors.push({ row: i + 1, name, reason: 'missing speciality' });
+          continue;
+        }
+        const subject = findSubject(specialityName);
+        if (!subject) {
+          errors.push({
+            row: i + 1,
+            name,
+            reason: `الإختصاص غير موجود: ${specialityName}`,
+          });
+          continue;
+        }
+        const prof = await Prof.create({
+          name,
+          specialityId: subject.id,
+        } as any);
+        //@ts-ignore
+        await prof.addSubjects([subject]);
+        created += 1;
+      } catch (e: any) {
+        errors.push({ row: i + 1, name: String(row.name || '').trim(), reason: e?.message?.includes('unknown speciality') ? `اختصاص غير معروف: ${String(row.speciality || '').trim()}` : 'حدث خطأ' });
+      }
+    }
+
+    event.sender.send('profs-imported', { created, errors });
+  } catch (error) {
+    event.sender.send('profs-imported', { error: 'لقد حدث خطأ!' });
   }
 });
 

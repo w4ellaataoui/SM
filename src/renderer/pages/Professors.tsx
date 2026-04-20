@@ -21,11 +21,13 @@ import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 import Icon from '@ant-design/icons/lib/components/Icon';
 import { Classroom } from '../public/img';
 import { rtl } from '../utils/helpers';
 import { Professor, Subject } from '../utils/types';
+import { ImportProfsModal } from '../components/ImportProfsModal';
 
 export const Professors = () => {
   const [notification, contextHolder] = notifications.useNotification({
@@ -37,6 +39,8 @@ export const Professors = () => {
   const [openProfClassesModal, setOpenProfClassesModal] = useState(false);
   const [specialityFilter, setSpecialityFilter] = useState(undefined);
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [openImportModal, setOpenImportModal] = useState(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
   const [idToEdit, setIdToEdit] = useState<number | null>(null);
   const [subjectsOptions, setSubjectsOptions] = useState<DefaultOptionType[]>(
     [],
@@ -53,13 +57,18 @@ export const Professors = () => {
     window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
   };
 
-  const handleDeleteProf = (id: number) => {
-    window.electron.ipcRenderer.sendMessage('delete-prof', id);
+  const handleDeleteProf = (ids: number | number[]) => {
+    window.electron.ipcRenderer.sendMessage(
+      'delete-prof',
+      Array.isArray(ids) ? ids : [ids],
+    );
   };
   const handleAddProf = (data: any) => {
     let profPayload = {
       ...data,
-      recruitmentDate: data.recruitmentDate.toISOString(),
+      recruitmentDate: data.recruitmentDate
+        ? data.recruitmentDate.toISOString()
+        : null,
       observation: observation
         ? `${observation || ''} ${observation === 'تكملة' ? data.institution : ''}`
         : undefined,
@@ -105,9 +114,19 @@ export const Professors = () => {
       title: 'تاريخ الإنتداب',
       dataIndex: 'recruitmentDate',
       align: 'right',
-      render: (recruitmentDate) => dayjs(recruitmentDate).format('YYYY/MM/DD'),
-      sorter: (a, b) =>
-        dayjs(a.recruitmentDate).isBefore(dayjs(b.recruitmentDate)) ? -1 : 1,
+      render: (recruitmentDate) => {
+        if (!recruitmentDate) return '';
+        const d = dayjs(recruitmentDate);
+        return d.isValid() ? d.format('YYYY/MM/DD') : '';
+      },
+      sorter: (a, b) => {
+        const da = a.recruitmentDate ? dayjs(a.recruitmentDate) : null;
+        const db = b.recruitmentDate ? dayjs(b.recruitmentDate) : null;
+        if (!da && !db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return da.isBefore(db) ? -1 : 1;
+      },
     },
     {
       key: 'observation',
@@ -134,7 +153,7 @@ export const Professors = () => {
 
               form.setFieldValue(
                 'recruitmentDate',
-                dayjs(record.recruitmentDate),
+                record.recruitmentDate ? dayjs(record.recruitmentDate) : null,
               );
               form.setFieldValue(
                 'subjectIds',
@@ -227,9 +246,16 @@ export const Professors = () => {
       notification.success({ message: 'تم تحديث الأستاذ ' });
     });
     window.electron.ipcRenderer.on('prof-deleted', (res: any) => {
-      if (res.error) return notification.error({ message: res.error });
-      setProfs((prev) => prev.filter((prof) => prof.id !== res));
-      notification.success({ message: 'تم حذف الأستاذ ' });
+      if (res?.error) return notification.error({ message: res.error });
+      const deletedIds: number[] = Array.isArray(res) ? res : [res];
+      setProfs((prev) => prev.filter((prof) => !deletedIds.includes(prof.id)));
+      setSelectedRowKeys((prev) => prev.filter((k) => !deletedIds.includes(k)));
+      notification.success({
+        message:
+          deletedIds.length > 1
+            ? `تم حذف ${deletedIds.length} أساتذة`
+            : 'تم حذف الأستاذ',
+      });
     });
     window.electron.ipcRenderer.on('fetched-subjects', (arg: any) => {
       setSubjectsOptions(
@@ -293,10 +319,42 @@ export const Professors = () => {
         >
           إضافة
         </Button>
+        <Button
+          onClick={() => setOpenImportModal(true)}
+          className="addBtn"
+          type="default"
+          icon={<UploadOutlined />}
+        >
+          إستيراد
+        </Button>
+        {selectedRowKeys.length > 0 && (
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() =>
+              Modal.confirm({
+                title: `هل أنت متأكد من حذف ${selectedRowKeys.length} أستاذ؟`,
+                type: 'warn',
+                onOk: () => handleDeleteProf(selectedRowKeys),
+                okButtonProps: { danger: true, icon: <DeleteOutlined /> },
+                okText: 'حذف',
+                cancelText: 'رجوع',
+                maskClosable: true,
+              })
+            }
+          >
+            {`حذف ${selectedRowKeys.length} أستاذ`}
+          </Button>
+        )}
       </Flex>
       <Table
         columns={columns}
         dataSource={profs}
+        rowKey="id"
+        rowSelection={{
+          selectedRowKeys,
+          onChange: (keys) => setSelectedRowKeys(keys as number[]),
+        }}
         // pagination={{
         //   pageSize: 8,
         //   showTotal: (total) => `${total} ${total > 1 ? 'أساتذة' : 'أستاذ'}`,
@@ -378,10 +436,8 @@ export const Professors = () => {
             <Form.Item
               label="تاريخ الإنتداب"
               name="recruitmentDate"
-              required
               rules={[
                 {
-                  required: true,
                   message: 'الرجاء إدخال تاريخ الإنتداب',
                 },
               ]}
@@ -464,6 +520,17 @@ export const Professors = () => {
             pagination={false}
           />
         </Modal>
+      )}
+      {openImportModal && (
+        <ImportProfsModal
+          open={openImportModal}
+          onCancel={() => setOpenImportModal(false)}
+          onImported={() =>
+            window.electron.ipcRenderer.sendMessage('fetch-profs', {
+              specialityFilter,
+            })
+          }
+        />
       )}
       {contextHolder}
     </div>
