@@ -146,88 +146,119 @@ const getExamsStartedBeforeEvent = (events: any[], targetEvent: any): any[] => {
       new Date(targetEvent.start) <= new Date(event.end),
   );
 };
+
+const classroomsNeeded = (classes: any[], undividedClassIds: number[] = []) =>
+  classes.reduce((acc, c) => {
+    const effectiveDivided =
+      c.divided && !undividedClassIds.includes(c.id);
+    return acc + (effectiveDivided ? 2 : 1);
+  }, 0);
+
+const computeAvailability = async (calendarEvents: any[], exam: any) => {
+  const classroomsCount = await Classroom.count();
+  const examClasses = await Class.findAll({
+    where: {
+      LevelId: exam.extendedProps.levelId,
+    },
+  });
+  const requiredAvailableClassrooms = classroomsNeeded(
+    examClasses,
+    exam.extendedProps.undividedClassIds ?? [],
+  );
+
+  const occupiedForEvents = async (events: any[]) =>
+    (
+      await Promise.all(
+        events.map(async (ev: any) => {
+          const classes = await Class.findAll({
+            where: { LevelId: ev.extendedProps.levelId },
+          });
+          return classroomsNeeded(
+            classes,
+            ev.extendedProps.undividedClassIds ?? [],
+          );
+        }),
+      )
+    ).reduce((acc, n) => acc + n, 0);
+
+  const overlappingWithExam = getOverlappingEventsWithTarget(
+    calendarEvents.filter(
+      (e: any) =>
+        e.extendedProps.LevelSubjectId !==
+          exam.extendedProps.LevelSubjectId &&
+        dayjs(e.start).isSame(dayjs(exam.start), 'day'),
+    ),
+    exam,
+  );
+  const alreadyStartedExams = getExamsStartedBeforeEvent(
+    overlappingWithExam,
+    exam,
+  );
+  const alreadyOccupiedClassrooms = await occupiedForEvents(alreadyStartedExams);
+
+  if (
+    classroomsCount - alreadyOccupiedClassrooms <
+    requiredAvailableClassrooms
+  ) {
+    return false;
+  }
+  const overlappingAfterExamStarts = getOverlappingAfterExamTarget(
+    calendarEvents,
+    exam,
+  );
+  const occupiedClassroomsAfterExamStarts = await occupiedForEvents(
+    overlappingAfterExamStarts,
+  );
+  return (
+    classroomsCount - occupiedClassroomsAfterExamStarts >=
+    requiredAvailableClassrooms
+  );
+};
+
 ipcMain.on(
   'fetch-availability',
   async function (event, calendarEvents, exam, isUpdate) {
     try {
-      const classroomsCount = await Classroom.count();
-      const examClasses = await Class.findAll({
-        where: {
-          LevelId: exam.extendedProps.levelId,
-        },
-      });
-      const requiredAvailableClassrooms = examClasses.reduce((acc, c) => {
-        return acc + (c.divided ? 2 : 1);
-      }, 0);
-      const overlappingWithExam = getOverlappingEventsWithTarget(
-        calendarEvents.filter(
-          (e: any) =>
-            e.extendedProps.LevelSubjectId !==
-              exam.extendedProps.LevelSubjectId &&
-            dayjs(e.start).isSame(dayjs(exam.start), 'day'),
-        ),
-        exam,
-      );
-      const alreadyStartedExams = getExamsStartedBeforeEvent(
-        overlappingWithExam,
-        exam,
-      );
-      const alreadyOccupiedClassrooms = (
-        await Promise.all(
-          alreadyStartedExams.map(async (event: any) => {
-            // Get total concerned classes for the event
-            const classes = await Class.findAll({
-              where: {
-                LevelId: event.extendedProps.levelId,
-              },
-            });
-            const classrooms = classes.reduce((acc, c) => {
-              return acc + (c.divided ? 2 : 1);
-            }, 0);
-            return classrooms;
-          }),
-        )
-      ).reduce((acc, classrooms) => acc + classrooms, 0);
-      if (
-        classroomsCount - alreadyOccupiedClassrooms <
-        requiredAvailableClassrooms
-      ) {
-        return event.sender.send('fetched-availability', {
-          isAvailabilityEnough: false,
-          levelSubjectId: exam.extendedProps.LevelSubjectId,
-          isUpdate,
-        });
-      }
-      const overlappingAfterExamStarts = getOverlappingAfterExamTarget(
+      const isAvailabilityEnough = await computeAvailability(
         calendarEvents,
         exam,
       );
-      const occupiedClassroomsAfterExamStarts = (
-        await Promise.all(
-          overlappingAfterExamStarts.map(async (event: any) => {
-            // Get total concerned classes for the event
-            const classes = await Class.findAll({
-              where: {
-                LevelId: event.extendedProps.levelId,
-              },
-            });
-            const classrooms = classes.reduce((acc, c) => {
-              return acc + (c.divided ? 2 : 1);
-            }, 0);
-            return classrooms;
-          }),
-        )
-      ).reduce((acc, classrooms) => acc + classrooms, 0);
-
       event.sender.send('fetched-availability', {
-        isAvailabilityEnough:
-          classroomsCount - occupiedClassroomsAfterExamStarts >=
-          requiredAvailableClassrooms,
+        isAvailabilityEnough,
         levelSubjectId: exam.extendedProps.LevelSubjectId,
         isUpdate,
       });
     } catch (error) {
       event.sender.send('fetched-availability', { error: 'لقد حدث خطأ!' });
+      console.log(error);
+    }
+  },
+);
+
+ipcMain.on(
+  'check-overrides-availability',
+  async function (event, calendarEvents, proposedExam) {
+    try {
+      // Substitute the proposed event into calendarEvents by LevelSubjectId
+      // so overlap math uses the proposed undividedClassIds, not the committed ones.
+      const substituted = calendarEvents.map((e: any) =>
+        e.extendedProps.LevelSubjectId ===
+        proposedExam.extendedProps.LevelSubjectId
+          ? proposedExam
+          : e,
+      );
+      const isAvailabilityEnough = await computeAvailability(
+        substituted,
+        proposedExam,
+      );
+      event.sender.send('checked-overrides-availability', {
+        isAvailabilityEnough,
+        levelSubjectId: proposedExam.extendedProps.LevelSubjectId,
+      });
+    } catch (error) {
+      event.sender.send('checked-overrides-availability', {
+        error: 'لقد حدث خطأ!',
+      });
       console.log(error);
     }
   },

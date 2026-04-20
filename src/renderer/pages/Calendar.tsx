@@ -22,7 +22,7 @@ import interactionPlugin, {
 } from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { DisabledWrapper } from '../components';
+import { DisabledWrapper, ExamOverridesModal } from '../components';
 import { CalendarSubjectPanel } from '../components/CalendarSubjectPanel';
 import { Level } from '../utils/types';
 
@@ -73,6 +73,11 @@ export const Calendar = () => {
     maxCount: 1,
   });
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
+  const [allClasses, setAllClasses] = useState<any[]>([]);
+  const [overridesModalOpen, setOverridesModalOpen] = useState(false);
+  const [overridesLoading, setOverridesLoading] = useState(false);
+  const [overridesTargetEvent, setOverridesTargetEvent] =
+    useState<EventApi | null>(null);
   const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
     const calendarContainer = calendarRef.current.elRef.current;
     const calendarView = calendarContainer.querySelector(
@@ -102,9 +107,14 @@ export const Calendar = () => {
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
     window.electron.ipcRenderer.sendMessage('fetch-classrooms-count');
+    window.electron.ipcRenderer.sendMessage('fetch-classes');
 
     window.electron.ipcRenderer.sendMessage('fetch-levels', {
       activeOnly: true,
+    });
+    window.electron.ipcRenderer.on('fetched-classes', (res: any) => {
+      if (res.error) return;
+      setAllClasses(res.data || []);
     });
     window.electron.ipcRenderer.on('fetched-levels', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -171,6 +181,69 @@ export const Calendar = () => {
       window.electron.ipcRenderer.removeAllListeners('fetched-availability');
     };
   }, [lastDroppedEvent]);
+
+  useEffect(() => {
+    window.electron.ipcRenderer.on(
+      'checked-overrides-availability',
+      (res: any) => {
+        setOverridesLoading(false);
+        if (res.error) return notification.error({ message: res.error });
+        if (!res.isAvailabilityEnough) {
+          messageApi.error({
+            content: 'القاعات المتاحة لا تسمح بهذا التعيين',
+            onClick: () => messageApi.destroy(),
+            duration: 5,
+          });
+          return;
+        }
+        // Commit the pending overrides to the real event
+        const pending = (overridesTargetEvent as any)?._pendingUndividedIds as
+          | number[]
+          | undefined;
+        if (overridesTargetEvent && pending) {
+          overridesTargetEvent.setExtendedProp('undividedClassIds', pending);
+        }
+        setOverridesModalOpen(false);
+        setOverridesTargetEvent(null);
+      },
+    );
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners(
+        'checked-overrides-availability',
+      );
+    };
+  }, [overridesTargetEvent, messageApi]);
+
+  const handleEventClick = (clickInfo: any) => {
+    const ev: EventApi = clickInfo.event;
+    if (!ev?.extendedProps?.LevelSubjectId) return;
+    setOverridesTargetEvent(ev);
+    setOverridesModalOpen(true);
+  };
+
+  const handleOverridesSave = (undividedClassIds: number[]) => {
+    if (!overridesTargetEvent) return;
+    // Stash pending ids on the event ref; commit only on success
+    (overridesTargetEvent as any)._pendingUndividedIds = undividedClassIds;
+    const plain: any = overridesTargetEvent.toPlainObject();
+    const proposed = {
+      ...plain,
+      extendedProps: {
+        ...plain.extendedProps,
+        undividedClassIds,
+      },
+    };
+    const calendarEvents = calendarRef.current
+      ?.getApi()
+      .getEvents()
+      .map((e: EventApi) => e.toPlainObject());
+    setOverridesLoading(true);
+    window.electron.ipcRenderer.sendMessage(
+      'check-overrides-availability',
+      calendarEvents,
+      proposed,
+    );
+  };
 
   useEffect(() => {
     if (!examsRange?.[0] && !!storedExamsRange?.[0])
@@ -363,6 +436,7 @@ export const Calendar = () => {
               eventReceive={handleReceive}
               eventDrop={handleDrop}
               eventDragStop={handleEventRemove}
+              eventClick={handleEventClick}
               eventAllow={eventAllow}
               slotLabelFormat={{
                 hour: 'numeric',
@@ -399,6 +473,30 @@ export const Calendar = () => {
 
         {contextHolder}
         {messageContextHolder}
+        <ExamOverridesModal
+          open={overridesModalOpen}
+          levelId={
+            overridesTargetEvent?.extendedProps?.levelId ?? null
+          }
+          subjectName={overridesTargetEvent?.title?.split('\n')[0]?.trim()}
+          levelName={
+            levels.find(
+              (l) =>
+                l.id === overridesTargetEvent?.extendedProps?.levelId,
+            )?.name
+          }
+          classes={allClasses}
+          initialUndividedClassIds={
+            (overridesTargetEvent?.extendedProps
+              ?.undividedClassIds as number[]) ?? []
+          }
+          loading={overridesLoading}
+          onSave={handleOverridesSave}
+          onCancel={() => {
+            setOverridesModalOpen(false);
+            setOverridesTargetEvent(null);
+          }}
+        />
       </div>
     </DisabledWrapper>
   );

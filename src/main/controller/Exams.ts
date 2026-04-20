@@ -143,6 +143,8 @@ export const generateExams = async (calendar: any, trimester: number) => {
     await Promise.all(
       calendar.map(async (examToPlan: any) => {
         const levelSubjectId = examToPlan.extendedProps.LevelSubjectId;
+        const undividedClassIds: number[] =
+          examToPlan.extendedProps.undividedClassIds ?? [];
         const classes = await Class.findAll({
           nest: true,
           where: {
@@ -159,8 +161,12 @@ export const generateExams = async (calendar: any, trimester: number) => {
           classes.map((cls) => {
             const classData: ClassModel & { groups: GroupModel[] } =
               cls.toJSON();
+            const effectiveDivided =
+              !!classData.divided &&
+              !undividedClassIds.includes(classData.id) &&
+              classData.groups.length > 0;
 
-            if (!classData.divided)
+            if (!effectiveDivided)
               exams.push({
                 levelSubjectId,
                 startDate: examToPlan.start,

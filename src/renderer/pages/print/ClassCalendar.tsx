@@ -160,89 +160,96 @@ export function ClassCalendar() {
                     },
                   ],
                   ...Object.entries(currentClass.exams)
-                    .map(([day, exams]: [any, any]) => [
-                      [
+                    .map(([day, exams]: [any, any]) => {
+                      const totalRows = exams.reduce(
+                        (acc: number, e: any) => acc + (e.secondExam ? 2 : 1),
+                        0,
+                      );
+                      const firstHasSecond = !!exams[0].secondExam;
+                      return [
                         [
-                          exams[0].classroom?.name || '',
-                          dayjs.utc(exams[0].endDate).format('HH:mm'),
-                          dayjs.utc(exams[0].startDate).format('HH:mm'),
-                          ...(currentClass.divided ? ['1 الفوج'] : []),
-                          {
-                            rowSpan: currentClass.divided ? 2 : 1,
-                            text: `${
-                              rtl(exams[0].LevelSubject?.Subject?.name) || ''
-                            }`,
-                            alignement: 'right',
-                          },
-                          {
-                            style: ['bold'],
-                            rowSpan: currentClass.divided
-                              ? exams.length * 2
-                              : exams.length,
-                            text: `${Array(
-                              currentClass.divided ? (exams.length * 2) / 2 : 0,
-                            )
-                              .fill(
-                                `
+                          [
+                            exams[0].classroom?.name || '',
+                            dayjs.utc(exams[0].endDate).format('HH:mm'),
+                            dayjs.utc(exams[0].startDate).format('HH:mm'),
+                            ...(currentClass.divided
+                              ? [firstHasSecond ? '1 الفوج' : '']
+                              : []),
+                            {
+                              rowSpan: firstHasSecond ? 2 : 1,
+                              text: `${
+                                rtl(exams[0].LevelSubject?.Subject?.name) || ''
+                              }`,
+                              alignement: 'right',
+                            },
+                            {
+                              style: ['bold'],
+                              rowSpan: totalRows,
+                              text: `${Array(Math.floor(totalRows / 2))
+                                .fill(
+                                  `
                                     `,
-                              )
-                              .join('')} ${day}`,
-                          },
-                        ],
-                        ...(currentClass.divided
-                          ? [
+                                )
+                                .join('')} ${day}`,
+                            },
+                          ],
+                          ...(firstHasSecond
+                            ? [
+                                [
+                                  exams[0].secondExam.classroom?.name || '',
+                                  dayjs
+                                    .utc(exams[0].secondExam.endDate)
+                                    .format('HH:mm'),
+                                  dayjs
+                                    .utc(exams[0].secondExam.startDate)
+                                    .format('HH:mm'),
+                                  '2' + ' ' + 'الفوج',
+                                  '',
+                                  '',
+                                ],
+                              ]
+                            : []),
+                        ].concat(
+                          ...exams.slice(1).map((exam: any) => {
+                            const hasSecond = !!exam.secondExam;
+                            return [
                               [
-                                exams[0].secondExam.classroom?.name || '',
-                                dayjs
-                                  .utc(exams[0].secondExam.endDate)
-                                  .format('HH:mm'),
-                                dayjs
-                                  .utc(exams[0].secondExam.startDate)
-                                  .format('HH:mm'),
-                                '2' + ' ' + 'الفوج',
-                                '',
+                                exam.classroom?.name || '',
+                                dayjs.utc(exam.endDate).format('HH:mm'),
+                                dayjs.utc(exam.startDate).format('HH:mm'),
+                                ...(currentClass.divided
+                                  ? [hasSecond ? '1 الفوج ' : '']
+                                  : []),
+                                {
+                                  rowSpan: hasSecond ? 2 : 1,
+                                  text: `${
+                                    rtl(exam.LevelSubject?.Subject?.name) || ''
+                                  }`,
+                                },
                                 '',
                               ],
-                            ]
-                          : []),
-                      ].concat(
-                        ...exams.slice(1).map((exam: any) =>
-                          // replace this with the logic above(coz this is a copy paste from the other component)
-                          [
-                            [
-                              exam.classroom?.name || '',
-                              dayjs.utc(exams.endDate).format('HH:mm'),
-                              dayjs.utc(exams.startDate).format('HH:mm'),
-                              ...(currentClass.divided ? ['1 الفوج '] : []),
-                              {
-                                rowSpan: currentClass.divided ? 2 : 1,
-                                text: `${
-                                  rtl(exam.LevelSubject?.Subject?.name) || ''
-                                }`,
-                              },
-                              '',
-                            ],
-                          ].concat(
-                            currentClass.divided
-                              ? [
-                                  [
-                                    exam.secondExam.classroom?.name || '',
-                                    dayjs
-                                      .utc(exam.secondExam.endDate)
-                                      .format('HH:mm'),
-                                    dayjs
-                                      .utc(exam.secondExam.startDate)
-                                      .format('HH:mm'),
-                                    ' 2 الفوج',
-                                    '',
-                                    '',
-                                  ],
-                                ]
-                              : [],
-                          ),
+                            ].concat(
+                              hasSecond
+                                ? [
+                                    [
+                                      exam.secondExam.classroom?.name || '',
+                                      dayjs
+                                        .utc(exam.secondExam.endDate)
+                                        .format('HH:mm'),
+                                      dayjs
+                                        .utc(exam.secondExam.startDate)
+                                        .format('HH:mm'),
+                                      ' 2 الفوج',
+                                      '',
+                                      '',
+                                    ],
+                                  ]
+                                : [],
+                            );
+                          }),
                         ),
-                      ),
-                    ])
+                      ];
+                    })
                     .reduce((accumulator, currentValue) => {
                       return accumulator.concat(currentValue);
                     }, [])
