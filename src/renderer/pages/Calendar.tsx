@@ -133,7 +133,24 @@ export const Calendar = () => {
 
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      notifications.success({ message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!' });
+      if (res.cancelled) return;
+      const s = res.summary;
+      if (s) {
+        const parts: string[] = [];
+        if (s.exams.created) parts.push(`${s.exams.created} جديد`);
+        if (s.exams.timeUpdated)
+          parts.push(`${s.exams.timeUpdated} معدّل التوقيت`);
+        if (s.exams.deleted) parts.push(`${s.exams.deleted} محذوف`);
+        if (s.exams.unchanged) parts.push(`${s.exams.unchanged} دون تغيير`);
+        notifications.success({
+          message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!',
+          description: parts.length ? parts.join(' • ') : undefined,
+        });
+      } else {
+        notifications.success({
+          message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!',
+        });
+      }
     });
     window.electron.ipcRenderer.on('fetched-calendar', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });

@@ -244,7 +244,6 @@ const Layout: React.FC<any> = (props: any) => {
       } else {
         notification.success({
           message: res.message,
-          description: `"database_backup" إسم الملف`,
         });
       }
     });

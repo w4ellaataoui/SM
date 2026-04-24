@@ -1,9 +1,7 @@
-import { MessageBoxOptions, dialog, ipcMain } from 'electron';
-import sequelize, { Op } from 'sequelize';
+import { ipcMain } from 'electron';
+import sequelize from 'sequelize';
 import {
-  Backup,
   Class,
-  Exam,
   Group,
   Level,
   LevelSubject,
@@ -11,7 +9,6 @@ import {
   Subject,
   Teaches,
 } from './../models';
-import { mainWindow } from '../main';
 import { store } from '../store';
 import { generateExams } from './Exams';
 
@@ -191,65 +188,13 @@ ipcMain.on('fetch-class-profs', async function (event, query) {
 });
 ipcMain.on('toggle-class-groups', async function (event, query) {
   try {
+    await toggleClassGroups(event, query.classId, query.divided);
     const calendar = store.get('calendar');
     const trimester: any = store.get('trimester');
     if (calendar) {
-      const assignedExams: any = await Exam.count({
-        //@ts-ignore
-        where: {
-          [Op.or]: [
-            {
-              observerId: {
-                [Op.not]: null,
-              },
-            },
-            {
-              classroomId: {
-                [Op.not]: null,
-              },
-            },
-          ],
-        },
-      });
-      const assignedBackups: any = await Backup.count({
-        //@ts-ignore
-        where: {
-          //@ts-ignore
-          profId: {
-            [Op.not]: null,
-          },
-        },
-      });
-      const options: MessageBoxOptions = {
-        type: 'warning',
-        buttons: ['موافق', 'رجوع'],
-        defaultId: 0,
-        title: '!إحذر',
-        message: '! إذا غيرت الرزنامة الآن ستفقد برمجة حصص المراقبة والقاعات',
-      };
-      if (assignedBackups || assignedExams) {
-        // inform the user that all programming will be lost
-        dialog.showMessageBox(mainWindow!, options).then(async (response) => {
-          if (response.response === 0) {
-            await toggleClassGroups(event, query.classId, query.divided);
-            //regenerate exams coz groups changed
-            generateExams(calendar, trimester);
-          } else {
-            // User clicked No or closed the dialog
-            return event.sender.send('toggled-class-groups', {
-              aborted: true,
-              classId: query.classId,
-              divided: query.divided,
-            });
-          }
-        });
-      } else {
-        await toggleClassGroups(event, query.classId, query.divided);
-        //regenerate exams coz groups changed
-        generateExams(calendar, trimester);
-      }
-    } else {
-      await toggleClassGroups(event, query.classId, query.divided);
+      // Silent reconcile: the diff in generateExams localizes the change
+      // to this class's exams and preserves every other assignment.
+      await generateExams(calendar, trimester);
     }
   } catch (error) {
     event.sender.send('toggled-class-groups', { error: 'لقد حدث خطأ!' });

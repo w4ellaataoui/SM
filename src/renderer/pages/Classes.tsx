@@ -103,9 +103,34 @@ export const Classes = () => {
     });
   };
   const handleDividedChange = (divided: boolean, record: Class) => {
-    window.electron.ipcRenderer.sendMessage('toggle-class-groups', {
-      classId: record.id,
-      divided,
+    const revertCheckbox = () => {
+      const checkBox = document
+        .getElementById(`toggle-wrapper-${record.id}`)
+        ?.querySelector('.ant-checkbox');
+      const input = checkBox?.querySelector(
+        '.ant-checkbox-input',
+      ) as HTMLInputElement | null;
+      if (!divided) {
+        checkBox?.classList.add('ant-checkbox-checked');
+        if (input) input.checked = true;
+      } else {
+        checkBox?.classList.remove('ant-checkbox-checked');
+        if (input) input.checked = false;
+      }
+    };
+    const send = () =>
+      window.electron.ipcRenderer.sendMessage('toggle-class-groups', {
+        classId: record.id,
+        divided,
+      });
+    Modal.confirm({
+      title: 'هل أنت متأكد؟',
+      content: 'قد يتم تعديل بعض الاختبارات المرتبطة بهذا القسم.',
+      okText: 'تأكيد',
+      cancelText: 'رجوع',
+      maskClosable: true,
+      onOk: send,
+      onCancel: revertCheckbox,
     });
   };
   const columns: ColumnsType<Class & { changed?: boolean }> = [
@@ -274,25 +299,7 @@ export const Classes = () => {
     });
     window.electron.ipcRenderer.on('toggled-class-groups', (res: any) => {
       if (res.error) notification.error({ message: res.error });
-      else if (res.aborted) {
-        // reset checkbox;
-        const checkBox = document
-          .getElementById(`toggle-wrapper-${res.classId}`)
-          ?.querySelector('.ant-checkbox');
-        const input = checkBox?.querySelector(
-          '.ant-checkbox-input',
-        ) as HTMLInputElement;
-
-        if (!res.divided) {
-          checkBox?.classList.add('ant-checkbox-checked');
-          input.checked = true;
-        } else {
-          checkBox?.classList.remove('ant-checkbox-checked');
-          input.checked = false;
-        }
-      } else {
-        window.electron.ipcRenderer.sendMessage('fetch-classes');
-      }
+      else window.electron.ipcRenderer.sendMessage('fetch-classes');
     });
     window.electron.ipcRenderer.on('changed-groups-sizes', (res: any) => {
       if (res.error) notification.error({ message: res.error });

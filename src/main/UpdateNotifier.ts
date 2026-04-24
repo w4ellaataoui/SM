@@ -23,11 +23,10 @@ export class UpdateNotifier {
     // Configure update server
     autoUpdater.setFeedURL({
       provider: 'github', // Or any other provider you're using
-      owner: 'waellaataoui',
+      owner: 'w4ellaataoui',
       repo: 'SM',
       private: true,
-      token:
-        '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',
+      token: process.env.GITHUB_TOKEN
     });
     logger.info('Update class configured.');
     autoUpdater.checkForUpdatesAndNotify();

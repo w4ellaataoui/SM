@@ -2,99 +2,108 @@ import dayjs from 'dayjs';
 import { app, ipcMain } from 'electron';
 import { store } from '../store';
 import { getDbPath } from '../db';
+import AdmZip from 'adm-zip';
+import os from 'os';
 
 const path = require('path');
 const fs = require('fs');
+const fsp = fs.promises;
 
 ipcMain.on('backup-data', async function (event, _query) {
-  const sourcePath = getDbPath();
+  try {
+    const sourcePath = getDbPath();
+    const timestamp = dayjs().format('DD-MM-YYYY_HH-mm');
 
-  // Get the path of the user's Desktop
-  const desktopPath = app.getPath('desktop');
-  const destinationPath = path.join(
-    desktopPath,
-    `database_backup-${dayjs().format('DD-MM-YYYY_HH-mm')}.sqlite`,
-  );
-  const storeBackup = {
-    calendar: store.get('calendar'),
-    trimester: store.get('trimester'),
-    backupPercentage: store.get('backupPercentage'),
-    'exams-range': store.get('exams-range'),
-    school: store.get('school'),
-  };
-  // Copy the file from app's directory to the Desktop
-  fs.copyFile(sourcePath, destinationPath, (err: any) => {
-    if (err) {
-      console.error('Error during backup:', err);
-      return event.sender.send('backed-up-data', {
-        error: 'لقد حدت خطأ أثناء نسخ البيانات!',
-      });
-    }
-  });
-  const storeJsonString = JSON.stringify(storeBackup, null, 2);
-  // Get the home directory
-  const homeDirectory = app.getPath('home');
-  // Define the path for the JSON file
-  const storeBackupFilePath = path.join(homeDirectory, 'SM_Store_Backup.json');
+    // Get the path of the user's Desktop
+    const desktopPath = app.getPath('desktop');
+    const zipPath = path.join(
+      desktopPath,
+      `backup-semaine-bloquée-${timestamp}.zip`,
+    );
 
-  // Write the JSON string to a file in the temp directory
-  fs.writeFile(storeBackupFilePath, storeJsonString, 'utf8', (err: Error) => {
-    if (err) {
-      console.error('Error writing JSON file:', err);
-      return event.sender.send('backed-up-data', {
-        error: 'لقد حدت خطأ أثناء نسخ البيانات!',
-        log: storeBackupFilePath,
-      });
-    }
-    return event.sender.send('backed-up-data', {
-      message: 'لقد تم حفظ البيانات على سطح المكتب!',
+    // Create a temp folder for staging files
+    const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'sm-backup-'));
+
+    const dbTempPath = path.join(tempDir, 'database.sqlite');
+    const storeTempPath = path.join(tempDir, 'store.json');
+
+    const storeBackup = {
+      calendar: store.get('calendar'),
+      trimester: store.get('trimester'),
+      backupPercentage: store.get('backupPercentage'),
+      'exams-range': store.get('exams-range'),
+      school: store.get('school'),
+    };
+
+    // Copy the database file to temp
+    await fsp.copyFile(sourcePath, dbTempPath);
+
+    // Write the store JSON file to temp
+    const storeJsonString = JSON.stringify(storeBackup, null, 2);
+    await fsp.writeFile(storeTempPath, storeJsonString, 'utf8');
+
+    // Create zip archive with both files
+    const zip = new AdmZip();
+    zip.addLocalFile(dbTempPath, '', 'database.sqlite');
+    zip.addLocalFile(storeTempPath, '', 'store.json');
+    zip.writeZip(zipPath);
+
+    // Clean up temp folder
+    await fsp.rm(tempDir, { recursive: true, force: true });
+
+    event.sender.send('backed-up-data', {
+      message: `لقد تم حفظ النسخة الاحتياطية: ${path.basename(zipPath)}`,
     });
-  });
+  } catch (err: any) {
+    console.error('Error during backup:', err);
+    event.sender.send('backed-up-data', {
+      error: 'لقد حدث خطأ أثناء نسخ البيانات!',
+    });
+  }
 });
 ipcMain.on('restore-data', async (event, filePath) => {
-  const destinationPath = getDbPath();
+  try {
+    const destinationPath = getDbPath();
 
-  // Move the file to the app directory and rename it to database.sqlite
-  await fs.copyFile(filePath, destinationPath, (err: any) => {
-    if (err) {
-      console.error('Error during restore:', err);
-      return event.sender.send('restored-data', {
-        error: 'لقد حدت خطأ أثناء إسترجاع البيانات!',
-      });
+    // Create a temp folder for extraction
+    const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'sm-restore-'));
+
+    // Extract the zip file
+    const zip = new AdmZip(filePath);
+    zip.extractAllTo(tempDir, true);
+
+    // Find the extracted files (they should be named database.sqlite and store.json inside the zip)
+    const extractedDbPath = path.join(tempDir, 'database.sqlite');
+    const extractedStorePath = path.join(tempDir, 'store.json');
+
+    // Verify both files exist
+    if (!fs.existsSync(extractedDbPath)) {
+      throw new Error('ملف قاعدة البيانات غير موجود في الأرشيف');
     }
-  });
-  const homeDirectory = app.getPath('home');
+    if (!fs.existsSync(extractedStorePath)) {
+      throw new Error('ملف الإعدادات غير موجود في الأرشيف');
+    }
 
-  // Define the path to the JSON file
-  const storeBackupfilePath = path.join(homeDirectory, 'SM_Store_Backup.json');
-  // Read the JSON file from the temp directory
-  await fs.readFile(
-    storeBackupfilePath,
-    'utf8',
-    async (err: Error, storeData: any) => {
-      if (err) {
-        console.error('Error reading the JSON file:', err);
-        return event.sender.send('restored-data', {
-          error: 'لقد حدت خطأ أثناء إسترجاع البيانات!',
-        });
-      }
+    // Copy the database file to destination
+    await fsp.copyFile(extractedDbPath, destinationPath);
 
-      try {
-        // Parse the JSON data into a JavaScript object
-        const restoredStore = JSON.parse(storeData);
-        Object.keys(restoredStore).forEach((key) =>
-          store.set(key, restoredStore[key]),
-        );
+    // Read and restore the store JSON file
+    const storeData = await fsp.readFile(extractedStorePath, 'utf8');
+    const restoredStore = JSON.parse(storeData);
+    Object.keys(restoredStore).forEach((key) =>
+      store.set(key, restoredStore[key]),
+    );
 
-        return event.sender.send('restored-data', {
-          message: 'لقد تم إسترجاع البيانات !',
-        });
-      } catch (parseError) {
-        console.error('Error parsing JSON:', parseError);
-        return event.sender.send('restored-data', {
-          error: 'لقد حدت خطأ أثناء إسترجاع البيانات!',
-        });
-      }
-    },
-  );
+    // Clean up temp folder
+    await fsp.rm(tempDir, { recursive: true, force: true });
+
+    event.sender.send('restored-data', {
+      message: 'لقد تم إسترجاع البيانات بنجاح!',
+    });
+  } catch (err: any) {
+    console.error('Error during restore:', err);
+    event.sender.send('restored-data', {
+      error: err?.message || 'لقد حدث خطأ أثناء إسترجاع البيانات!',
+    });
+  }
 });
