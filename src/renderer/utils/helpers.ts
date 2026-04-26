@@ -83,3 +83,7 @@ export const formatClassName = (name: string) => {
 
   return classNameArray[0] + classNameArray[1] + ' ' + classNameArray[2];
 };
+
+export const uuid = () => {
+  return Math.random().toString(36).substring(2) + Date.now().toString(36);
+};

@@ -1,8 +1,7 @@
+import { ipcMain } from 'electron';
 import sequelize from 'sequelize';
 import {
-  Backup,
   Class,
-  Exam,
   Group,
   Level,
   LevelSubject,
@@ -10,11 +9,9 @@ import {
   Subject,
   Teaches,
 } from './../models';
-import { dialog, ipcMain, MessageBoxOptions } from 'electron';
 import { store } from '../store';
 import { generateExams } from './Exams';
-import { Op } from 'sequelize';
-import { mainWindow } from '../main';
+
 ipcMain.on('fetch-classes', async function (event, _query) {
   try {
     const { count, rows: data } = await Class.findAndCountAll({
@@ -45,14 +42,26 @@ ipcMain.on('update-class-size', async function (event, query) {
   try {
     const classInstance = await Class.findByPk(query.id, {
       rejectOnEmpty: true,
+      include: [{ model: Group, as: 'groups' }],
     });
     classInstance.size = query.size;
+    console.log('groups', classInstance.get('groups'));
+    const groups: any = classInstance.get('groups');
+    if (classInstance.divided) {
+      const firstGroupSize = groups[0].size;
+      groups[1].size = classInstance.size! - firstGroupSize;
+      await groups[1].save();
+    }
     await classInstance.save();
     event.sender.send('updated-class-size', {
       class: { id: classInstance.id, size: classInstance.size },
+      updatedGroup: classInstance.divided
+        ? { id: groups[1].id, size: groups[1].size }
+        : null,
       error: false,
     });
   } catch (error) {
+    console.log('ee', error);
     event.sender.send('updated-class-size', {
       error: 'لقد حدث خطأ في حفظ الحجم!',
     });
@@ -156,7 +165,7 @@ ipcMain.on('fetch-class-profs', async function (event, query) {
       include: [
         {
           association: 'teachedBy',
-          through: { attributes: [] },
+          through: { attributes: ['id'] },
           include: [
             {
               model: Prof,
@@ -179,65 +188,13 @@ ipcMain.on('fetch-class-profs', async function (event, query) {
 });
 ipcMain.on('toggle-class-groups', async function (event, query) {
   try {
+    await toggleClassGroups(event, query.classId, query.divided);
     const calendar = store.get('calendar');
     const trimester: any = store.get('trimester');
     if (calendar) {
-      const assignedExams: any = await Exam.count({
-        //@ts-ignore
-        where: {
-          [Op.or]: [
-            {
-              observerId: {
-                [Op.not]: null,
-              },
-            },
-            {
-              classroomId: {
-                [Op.not]: null,
-              },
-            },
-          ],
-        },
-      });
-      const assignedBackups: any = await Backup.count({
-        //@ts-ignore
-        where: {
-          //@ts-ignore
-          profId: {
-            [Op.not]: null,
-          },
-        },
-      });
-      const options: MessageBoxOptions = {
-        type: 'warning',
-        buttons: ['موافق', 'رجوع'],
-        defaultId: 0,
-        title: '!إحذر',
-        message: '! إذا غيرت الرزنامة الآن ستفقد برمجة حصص المراقبة والقاعات',
-      };
-      if (assignedBackups || assignedExams) {
-        // inform the user that all programming will be lost
-        dialog.showMessageBox(mainWindow!, options).then(async (response) => {
-          if (response.response === 0) {
-            await toggleClassGroups(event, query.classId, query.divided);
-            //regenerate exams coz groups changed
-            generateExams(calendar, trimester);
-          } else {
-            // User clicked No or closed the dialog
-            return event.sender.send('toggled-class-groups', {
-              aborted: true,
-              classId: query.classId,
-              divided: query.divided,
-            });
-          }
-        });
-      } else {
-        await toggleClassGroups(event, query.classId, query.divided);
-        //regenerate exams coz groups changed
-        generateExams(calendar, trimester);
-      }
-    } else {
-      await toggleClassGroups(event, query.classId, query.divided);
+      // Silent reconcile: the diff in generateExams localizes the change
+      // to this class's exams and preserves every other assignment.
+      await generateExams(calendar, trimester);
     }
   } catch (error) {
     event.sender.send('toggled-class-groups', { error: 'لقد حدث خطأ!' });

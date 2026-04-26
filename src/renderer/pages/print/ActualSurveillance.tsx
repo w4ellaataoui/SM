@@ -1,14 +1,14 @@
+import { Alert, Typography, notification as notifications } from 'antd';
+import dayjs from 'dayjs';
 //importing pdfmake to generate our PDF file
 import pdfMake from 'pdfmake/build/pdfmake';
 //importing the fonts whichever present inside vfs_fonts file
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing the encoded font file into our project
-import { amiri, amiriBold, arial, arialBold } from './fonts';
 import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
-import dayjs from 'dayjs';
-import { Alert, Typography, notification as notifications } from 'antd';
 import { rtl } from '../../utils/helpers';
+//importing the encoded font file into our project
+import { amiri, amiriBold, arial, arialBold } from './fonts';
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -139,11 +139,11 @@ export const ActualSurveillance = () => {
                       alignment: 'center',
                     },
                     {
-                      text: dayjs(exam.endDate).format('HH:mm'),
+                      text: dayjs(exam.endDate).utc().format('HH:mm'),
                       alignment: 'center',
                     },
                     {
-                      text: dayjs(exam.startDate).format('HH:mm'),
+                      text: dayjs(exam.startDate).utc().format('HH:mm'),
                       alignment: 'center',
                     },
                     rtl(exam.LevelSubject?.Subject?.name || ''),
@@ -223,6 +223,7 @@ export const ActualSurveillance = () => {
 
     window.electron.ipcRenderer.on('fetched-all-exams', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
+
       if (!!Object.keys(res?.exams).length) printPDF(res.exams);
       else {
         setNoData(true);

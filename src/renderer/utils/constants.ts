@@ -317,7 +317,7 @@ export const tunisiaGovernorates = [
       { name: 'مطوية' },
       { name: 'الودرف' },
       { name: 'الحامة' },
-      { name: 'مطماطة' },
+      { name: 'مط��اطة' },
       { name: 'نوفل مطماطة' },
       { name: 'مارث' },
       { name: 'زرات' },
@@ -409,29 +409,29 @@ export const comissionsList = [
 
 export const colors = [
   '',
-  '#B784B7',
-  '#E493B3',
-  '#EEA5A6',
-  '#8E7AB5',
-  '#de358c',
-  '#EF5A6F',
-  '#95BDFF',
-  '#F7E8B4',
-  '#6C946F',
-  '#e3937b',
-  '#2f9639',
-  '#cf6742',
-  '#A0C2FF',
-  '#d9363e',
-  '#758694',
-  '#68c938',
-  '#a5c9e6',
-  '#73286e',
-  '#db81d8',
-  '#B4C5FF',
-  '#e3c48f',
-  '#dd3c83',
-  '#FFADB3',
-  '#979591',
-  '#dfa1e8',
+  '#1A237E', // Indigo
+  '#C62828', // Deep Red
+  '#2E7D32', // Forest Green
+  '#6A1B9A', // Deep Purple
+  '#00838F', // Cyan
+  '#EF6C00', // Orange
+  '#757575', // Gray
+  '#AD1457', // Pink
+  '#827717', // Olive
+  '#4A148C', // Purple
+  '#006064', // Dark Cyan
+  '#BF360C', // Deep Orange
+  '#1B5E20', // Dark Green
+  '#880E4F', // Dark Pink
+  '#3E2723', // Brown
+  '#FF6F00', // Amber
+  '#0D47A1', // Strong Blue
+  '#B71C1C', // Strong Red
+  '#33691E', // Lime Green
+  '#263238', // Blue Grey
+  '#01579B', // Light Blue
+  '#E65100', // Dark Orange
+  '#004D40', // Teal
+  '#311B92', // Deep Indigo
+  '#263238', // Blue Grey
 ];

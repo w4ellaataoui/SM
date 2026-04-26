@@ -62,7 +62,7 @@ export const RestoreDataModal: FC<RestoreDataModalProps> = ({
       </Typography.Title>
       <Upload.Dragger
         className="uploader"
-        accept=".sqlite"
+        accept=".zip"
         showUploadList
         beforeUpload={(file) => {
           setFile(file);

@@ -1,23 +1,44 @@
-import { useEffect, useState } from 'react';
 import {
   Alert,
+  Button,
   Flex,
-  notification as notifications,
+  Modal,
   Select,
   Table,
   Typography,
+  notification as notifications,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { customRTLCompareLevels } from '../utils/helpers';
 import dayjs from 'dayjs';
+import { useEffect, useState } from 'react';
+import { customRTLCompareLevels } from '../utils/helpers';
 export const ProgramClassrooms = () => {
   const [examsDays, setExamsDays] = useState([]);
   const [examsPerLevel, setExamsPerLevel] = useState([]);
   const [availableClassrooms, setAvailableClassrooms] = useState([]);
+  const [autoAssigning, setAutoAssigning] = useState(false);
   const [notification, contextHolder] = notifications.useNotification({
     maxCount: 1,
     placement: 'topLeft',
   });
+  const refreshExams = () => {
+    window.electron.ipcRenderer.sendMessage('fetch-all-exams', {
+      groupedByLevel: true,
+    });
+  };
+  const handleAutoAssign = () => {
+    Modal.confirm({
+      title: 'البرمجة التلقائية للقاعات',
+      content:
+        'سيتم إسناد القاعات تلقائيًا للامتحانات غير المُسندة فقط، دون تعديل الإسنادات الموجودة. هل تريد المتابعة؟',
+      okText: 'متابعة',
+      cancelText: 'إلغاء',
+      onOk: () => {
+        setAutoAssigning(true);
+        window.electron.ipcRenderer.sendMessage('auto-assign-classrooms');
+      },
+    });
+  };
   const handleLoadAvailableClassrooms = (
     isDropdownOpen: boolean,
     exam: any,
@@ -70,7 +91,7 @@ export const ProgramClassrooms = () => {
             {Object.entries(groupedExams).map(
               ([session, exams]: [any, any]) => {
                 return (
-                  <Flex className="session-wrapper">
+                  <Flex key={session} className="session-wrapper">
                     <Flex
                       justify="center"
                       align="center"
@@ -82,11 +103,12 @@ export const ProgramClassrooms = () => {
                     </Flex>
                     <Flex className="exams-list" vertical>
                       {exams.map((exam: any) => (
-                        <Flex className="exam" gap={10} align="center">
+                        <Flex key={exam.id} className="exam" gap={10} align="center">
                           <Typography.Text className="class-name">
                             {exam.groupId ? exam.Group.name : exam.Class.name}
                           </Typography.Text>
                           <Select
+                            key={exam.classroomId ?? 'none'}
                             defaultValue={exam.classroom?.name}
                             showSearch
                             onDropdownVisibleChange={(open) =>
@@ -134,9 +156,7 @@ export const ProgramClassrooms = () => {
     }, {});
   };
   useEffect(() => {
-    window.electron.ipcRenderer.sendMessage('fetch-all-exams', {
-      groupedByLevel: true,
-    });
+    refreshExams();
 
     window.electron.ipcRenderer.on(
       'fetched-available-classrooms',
@@ -147,6 +167,18 @@ export const ProgramClassrooms = () => {
     );
     window.electron.ipcRenderer.on('assigned-classroom', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
+    });
+    window.electron.ipcRenderer.on('auto-assigned-classrooms', (res: any) => {
+      setAutoAssigning(false);
+      if (res.error) return notification.error({ message: res.error });
+      const { assigned, skipped, unassignable } = res;
+      notification.success({
+        message: 'اكتملت البرمجة التلقائية',
+        description: `تم إسناد ${assigned} امتحان، تم تخطي ${skipped} امتحان مُسند مسبقًا${
+          unassignable ? `، تعذّر إسناد ${unassignable} امتحان` : ''
+        }.`,
+      });
+      refreshExams();
     });
     window.electron.ipcRenderer.on('fetched-all-exams', (res: any) => {
       if (res.error) return notification.error({ message: res.error });
@@ -160,13 +192,25 @@ export const ProgramClassrooms = () => {
   return (
     <div className="program-classrooms">
       {!!examsPerLevel.length ? (
-        <Table
-          columns={columns}
-          dataSource={examsPerLevel.sort(customRTLCompareLevels)}
-          bordered
-          pagination={false}
-          scroll={{ x: '100%' }}
-        />
+        <>
+          <Flex justify="flex-end" style={{ marginBottom: 12 }}>
+            <Button
+              type="primary"
+              loading={autoAssigning}
+              onClick={handleAutoAssign}
+            >
+              برمجة تلقائية للقاعات
+            </Button>
+          </Flex>
+          <Table
+            columns={columns}
+            dataSource={examsPerLevel.sort(customRTLCompareLevels)}
+            rowKey="level"
+            bordered
+            pagination={false}
+            scroll={{ x: '100%' }}
+          />
+        </>
       ) : (
         <Alert
           type="warning"

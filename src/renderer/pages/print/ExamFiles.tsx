@@ -1,14 +1,18 @@
 //importing pdfmake to generate our PDF file
+
+import { Alert, Typography, notification as notifications } from 'antd';
+import dayjs from 'dayjs';
+import PdfPrinter from 'pdfmake';
 import pdfMake from 'pdfmake/build/pdfmake';
-//importing the fonts whichever present inside vfs_fonts file
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing the encoded font file into our project
-import { amiri, amiriBold, arial, arialBold } from './fonts';
 import { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { useEffect, useState } from 'react';
-import dayjs from 'dayjs';
-import { Alert, Typography, notification as notifications } from 'antd';
 import { formatClassName, rtl } from '../../utils/helpers';
+import { amiri, amiriBold, arial, arialBold } from './fonts';
+
+//importing the fonts whichever present inside vfs_fonts file
+
+//importing the encoded font file into our project
 
 //Making use of all the fonts defined
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
@@ -197,12 +201,14 @@ export const ExamFiles = () => {
                               bold: true,
                             },
                             '\n\n',
-                            rtl(`   ${dayjs(exam.endDate).format('hh:mm')}   `),
+                            rtl(
+                              `   ${dayjs.utc(exam.endDate).format('hh:mm')}   `,
+                            ),
 
                             { text: 'إلى:', bold: true },
 
                             rtl(
-                              ` س   ${dayjs(exam.startDate).format('hh:mm')}   `,
+                              ` س   ${dayjs.utc(exam.startDate).format('hh:mm')}   `,
                             ),
 
                             {
@@ -226,7 +232,7 @@ export const ExamFiles = () => {
                               x: 0,
                               y: 0,
                               w: 300,
-                              h: 45,
+                              h: 85,
                               r: 10,
                               lineWidth: 2,
                             },
@@ -235,7 +241,9 @@ export const ExamFiles = () => {
                         {
                           text: [
                             {
-                              text: '.....',
+                              text: exam.Group
+                                ? exam.Group.size
+                                : exam.Class.size,
                             },
                             {
                               text: rtl('العدد الجملي للتلاميذ: '),
@@ -243,7 +251,19 @@ export const ExamFiles = () => {
                             },
                           ],
                           style: 'total-text',
-                          margin: [0, -35, 0, 0],
+                          margin: [0, -70, 0, 0],
+                        },
+                        {
+                          text: '\n الحاضرون:',
+                          bold: true,
+                          style: 'sub-total',
+                          margin: [200, -15, 0, 0],
+                        },
+                        {
+                          text: 'الغائبون: ' + '             ***',
+                          bold: true,
+                          style: 'sub-total',
+                          margin: [-100, -15, 0, 0],
                         },
                       ],
                     },
@@ -320,14 +340,14 @@ export const ExamFiles = () => {
                         },
                         {
                           text: [
-                            '.......................................        ..........................................',
+                            '..............................                    ..................................',
                             '\n\n',
-                            '.......................................        ..........................................',
+                            '..............................                    ..................................',
                             '\n\n',
-                            '.......................................        ..........................................',
+                            '..............................                    ..................................',
                           ],
                           style: ['box-text'],
-                          margin: [0, -130, 65, 0],
+                          margin: [0, -130, 95, 0],
                         },
                       ],
                     },
@@ -674,10 +694,12 @@ export const ExamFiles = () => {
         notes: {
           marginTop: 50,
         },
+        'sub-total': {
+          font: 'Amiri',
+          lineHeight: 0.6,
+        },
       },
     };
-    //Creating pdf with pdfmake and downloading it
-    //
     const pdfDocGenerator = pdfMake.createPdf(docDefinition);
     pdfDocGenerator.getDataUrl((dataUrl) => {
       const targetElement = document.querySelector('#pdf-container');

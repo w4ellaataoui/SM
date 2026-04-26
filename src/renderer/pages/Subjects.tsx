@@ -165,7 +165,7 @@ export const Subjects = () => {
             dataSource={subjects}
             pagination={false}
             footer={() => (
-              <Typography.Text>
+              <Typography.Text strong>
                 {`${subjects.length} ${subjects.length === 1 || subjects.length > 10 ? 'مادة' : 'مواد'}`}
               </Typography.Text>
             )}

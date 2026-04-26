@@ -1,42 +1,6 @@
 /* eslint global-require: off, no-console: off, promise/always-return: off */
 
-/**
- * This module executes inside of electron's main process. You can start
- * electron renderer process from here and communicate with the other processes
- * through IPC.
- *
- * When running `npm run build` or `npm run build:main`, this file is compiled to
- * `./src/main.js` using webpack. This gives us some performance wins.
- */
-require('dotenv').config();
-
-import { hasAccess } from './googleSheets';
-
-import path from 'path';
-import dayjs from 'dayjs';
-import {
-  app,
-  BrowserWindow,
-  shell,
-  ipcMain,
-  dialog,
-  globalShortcut,
-  screen,
-} from 'electron';
-import { autoUpdater } from 'electron-updater';
-import log from 'electron-log';
-import MenuBuilder from './menu';
-import { resolveHtmlPath } from './util';
-import { sequelize } from './db';
-import sequelize_fixtures from 'sequelize-fixtures';
-import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
-dayjs.extend(utc);
-dayjs.extend(timezone);
-//Store
-import './store';
-
-//controllers
+// controllers
 import './controller/Subjects';
 import './controller/Levels';
 import './controller/Classes';
@@ -46,14 +10,48 @@ import './controller/Exams';
 import './controller/Surveillance';
 import './controller/Classroom';
 import './controller/Misc';
+import './controller/Licence';
 
-class AppUpdater {
-  constructor() {
-    log.transports.file.level = 'info';
-    autoUpdater.logger = log;
-    autoUpdater.checkForUpdatesAndNotify();
-  }
-}
+import fs from 'fs';
+import path from 'path';
+import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
+import {
+  BrowserWindow,
+  app,
+  dialog,
+  globalShortcut,
+  ipcMain,
+  screen,
+  shell,
+} from 'electron';
+import log from 'electron-log';
+import { autoUpdater } from 'electron-updater';
+import sequelize_fixtures from 'sequelize-fixtures';
+import { UpdateNotifier } from './UpdateNotifier';
+import { sequelize, getDbPath } from './db';
+import MenuBuilder from './menu';
+/**
+ * This module executes inside of electron's main process. You can start
+ * electron renderer process from here and communicate with the other processes
+ * through IPC.
+ *
+ * When running `npm run build` or `npm run build:main`, this file is compiled to
+ * `./src/main.js` using webpack. This gives us some performance wins.
+ */
+// Store
+import { store } from './store';
+import {
+  checkLicence,
+  removeCachedLicence,
+  resolveHtmlPath,
+} from './util';
+
+require('dotenv').config();
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 export let mainWindow: BrowserWindow | null = null;
 const isProd = process.env.NODE_ENV === 'production';
@@ -68,6 +66,13 @@ const isDebug =
 
 if (isDebug || true) {
   require('electron-debug')();
+}
+// Create the logs directory if it doesn't exist
+const logsDir = app.isPackaged
+  ? path.join(process.resourcesPath, 'logs')
+  : path.join(__dirname, 'logs');
+if (!fs.existsSync(logsDir)) {
+  fs.mkdirSync(logsDir, { recursive: true });
 }
 log.transports.file.level = 'info';
 
@@ -85,10 +90,10 @@ const installExtensions = async () => {
 };
 
 const createWindow = async () => {
-  log.transports.file.resolvePath = () => path.join(__dirname, 'logs/main.log');
+  log.transports.file.resolvePath = () => path.join(logsDir, 'main.log');
 
   log.info('App starting...');
-  log.info('packaged:' + app.isPackaged);
+  log.info(`packaged:${app.isPackaged}`);
   log.info(path.join(process.resourcesPath, 'assets', 'data.json'));
   sequelize
     .sync()
@@ -101,7 +106,7 @@ const createWindow = async () => {
         .loadFile(
           app.isPackaged
             ? path.join(process.resourcesPath, 'assets', 'data.json')
-            : path.join(__dirname + '/' + 'data.json'),
+            : path.join(`${__dirname}/data.json`),
           sequelize.models,
         )
         .then(function () {
@@ -111,12 +116,12 @@ const createWindow = async () => {
         })
         .catch((e: any) => {
           console.log('fix errr', e);
-          log.info('err load json:' + e);
+          log.info(`err load json:${e}`);
         });
     })
     .catch((err: any) => {
       console.log('db err', err);
-      log.info('err sync  dv:' + err);
+      log.info(`err sync  dv:${err}`);
     });
   if (isDebug) {
     await installExtensions();
@@ -149,20 +154,48 @@ const createWindow = async () => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
     }
+    try {
+      // restore DB after update
+      const isUpdateInstalled = store.get('update-installed');
+      if (isUpdateInstalled) {
+        try {
+          const homeDirectory = app.getPath('home');
+          const dbBackupFilePath = path.join(homeDirectory, 'database.sqlite');
+
+          const destinationPath = getDbPath();
+          log.info(
+            `recovering database after update ${dbBackupFilePath} to ${
+              destinationPath
+            }`,
+          );
+          fs.copyFileSync(dbBackupFilePath, destinationPath);
+          fs.unlinkSync(dbBackupFilePath);
+          // todo delete updater files async!?
+          // Reset the update flag
+          store.set('update-installed', false);
+        } catch (err) {
+          log.info(`Error during database restoration:${err}`);
+        }
+      }
+      const licence = store.get('licence') as string;
+      if (licence) {
+        await checkLicence(licence, true);
+      }
+    } catch (error: any) {
+      console.log(error);
+      dialog.showMessageBoxSync(mainWindow, {
+        type: 'error',
+        buttons: ['غلق'],
+        title: 'لقد حدث خطأ',
+        message: error.message,
+      });
+      removeCachedLicence();
+    }
+    log.info(`app version${app.getVersion()}`);
     if (process.env.START_MINIMIZED) {
       mainWindow.minimize();
     } else {
-      const shouldOpen = await hasAccess();
-      if (shouldOpen) {
-        mainWindow.maximize();
-      } else {
-        dialog.showMessageBoxSync(mainWindow, {
-          type: 'warning',
-          buttons: ['إغلاق'],
-          title: 'تنويه',
-          message: 'انتهت الفترة التجريبية الخاصة بك',
-        });
-      }
+      mainWindow.maximize();
     }
   });
 
@@ -173,7 +206,13 @@ const createWindow = async () => {
     mainWindow?.webContents.reload();
   });
   mainWindow.on('close', function (event) {
-    if (app.isPackaged && mainWindow && !mainWindow.isDestroyed()) {
+    const isUpdating = store.get('isUpdating');
+    if (
+      app.isPackaged &&
+      mainWindow &&
+      !mainWindow.isDestroyed() &&
+      !isUpdating
+    ) {
       event.preventDefault(); // Prevent the window from closing immediately
 
       // Display a confirmation dialog
@@ -202,10 +241,6 @@ const createWindow = async () => {
     shell.openExternal(edata.url);
     return { action: 'deny' };
   });
-
-  // Remove this if your app does not use auto updates
-  // eslint-disable-next-line
-  // new AppUpdater();
 };
 
 /**
@@ -224,6 +259,9 @@ app
   .whenReady()
   .then(() => {
     createWindow();
+    if (mainWindow) {
+      new UpdateNotifier(mainWindow, log);
+    }
     app.on('activate', () => {
       // On macOS it's common to re-create a window in the app when the
       // dock icon is clicked and there are no other windows open.

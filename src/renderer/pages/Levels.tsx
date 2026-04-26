@@ -1,10 +1,10 @@
 import { App, Button, Checkbox, Form, InputNumber, Modal, Space } from 'antd';
 import { useEffect, useState } from 'react';
-import styles from '../styles/Level.module.scss';
 import { ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
-import { CheckboxValueType } from 'antd/es/checkbox/Group';
+import styles from '../styles/Level.module.scss';
 import { arraysHaveSameValues } from '../utils/helpers';
 import { Level } from '../utils/types';
+
 export const Levels = () => {
   const [form] = Form.useForm();
   const [levels, setLevels] = useState<Level[]>([]);
@@ -46,7 +46,7 @@ export const Levels = () => {
     setLevelClassses(initialLevelClasses);
   }, [levels]);
 
-  const handleLevelsChange = (newVals: Array<CheckboxValueType>) => {
+  const handleLevelsChange = (newVals: Array<any>) => {
     setSelectedIds(newVals);
     setDidLevelsChange(
       !arraysHaveSameValues(
@@ -83,7 +83,7 @@ export const Levels = () => {
       <h1>المستويات</h1>
       <br />
       <Form form={form} onFinish={handleLevelsSubmit}>
-        <Form.Item name={'levels'}>
+        <Form.Item name="levels">
           <Checkbox.Group
             onChange={handleLevelsChange}
             rootClassName={styles.checkboxWrapper}
@@ -98,6 +98,7 @@ export const Levels = () => {
                     <>
                       <ArrowLeftOutlined />
                       <InputNumber
+                        className={styles.classInput}
                         parser={(value) => value && Math.floor(parseInt(value))}
                         suffix={levelClassses[level.id] > 1 ? 'أقسام' : 'قسم'}
                         onChange={(value) => {

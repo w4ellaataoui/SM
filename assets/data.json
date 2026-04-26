@@ -580,7 +580,7 @@
     ],
     "data": {
       "id": "33",
-      "name": "أوتك م"
+      "name": "STI"
     }
   },
   {
@@ -612,8 +612,8 @@
     "data": {
       "levelId": "1",
       "subjectId": "10",
-      "examDuration1": "1",
-      "examDuration2": "1.5",
+      "examDuration1": "2",
+      "examDuration2": "2",
       "examDuration3": "2"
     }
   },
@@ -626,8 +626,8 @@
     "data": {
       "levelId": "1",
       "subjectId": "13",
-      "examDuration1": "1",
-      "examDuration2": "1.5",
+      "examDuration1": "2",
+      "examDuration2": "2",
       "examDuration3": "2"
     }
   },
@@ -641,8 +641,8 @@
       "levelId": "1",
       "subjectId": "14",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1"
     }
   },
   {
@@ -655,8 +655,9 @@
       "levelId": "1",
       "subjectId": "16",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -669,8 +670,8 @@
       "levelId": "1",
       "subjectId": "7",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1"
     }
   },
   {
@@ -683,8 +684,8 @@
       "levelId": "1",
       "subjectId": "11",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1"
     }
   },
   {
@@ -697,8 +698,9 @@
       "levelId": "1",
       "subjectId": "28",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -711,8 +713,9 @@
       "levelId": "1",
       "subjectId": "29",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -725,8 +728,8 @@
       "levelId": "1",
       "subjectId": "19",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1"
     }
   },
   {
@@ -739,8 +742,9 @@
       "levelId": "1",
       "subjectId": "12",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -754,7 +758,8 @@
       "subjectId": "5",
       "examDuration1": "1",
       "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration3": "2",
+      "passable": 0
     }
   },
   {
@@ -768,7 +773,8 @@
       "subjectId": "18",
       "examDuration1": "1",
       "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration3": "2",
+      "passable": 0
     }
   },
   {
@@ -782,7 +788,8 @@
       "subjectId": "20",
       "examDuration1": "1",
       "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration3": "2",
+      "passable": 0
     }
   },
   {
@@ -796,7 +803,8 @@
       "subjectId": "6",
       "examDuration1": "1",
       "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration3": "2",
+      "passable": 0
     }
   },
   {
@@ -807,10 +815,11 @@
     ],
     "data": {
       "levelId": "1",
-      "subjectId": "3",
+      "subjectId": "2",
       "examDuration1": "1",
-      "examDuration2": "1.5",
-      "examDuration3": "2"
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -823,8 +832,227 @@
       "levelId": "1",
       "subjectId": "1",
       "examDuration1": "1",
-      "examDuration2": "1.5",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "10",
+      "examDuration1": "2",
+      "examDuration2": "2",
       "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "13",
+      "examDuration1": "2",
+      "examDuration2": "2",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "14",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "16",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "7",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "11",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "28",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "29",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "19",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "12",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "5",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "18",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "20",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "6",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "2",
+      "subjectId": "2",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -837,8 +1065,227 @@
       "levelId": "2",
       "subjectId": "1",
       "examDuration1": "1",
-      "examDuration2": "1.5",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "10",
+      "examDuration1": "2",
+      "examDuration2": "2",
       "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "13",
+      "examDuration1": "2",
+      "examDuration2": "2",
+      "examDuration3": "2"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "14",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "16",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "7",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "11",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "28",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "29",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "19",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1"
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "12",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "5",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "18",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "20",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "6",
+      "examDuration1": "1",
+      "examDuration2": "1.5",
+      "examDuration3": "2",
+      "passable": 0
+    }
+  },
+  {
+    "model": "LevelSubject",
+    "keys": [
+      "levelId",
+      "subjectId"
+    ],
+    "data": {
+      "levelId": "3",
+      "subjectId": "2",
+      "examDuration1": "1",
+      "examDuration2": "1",
+      "examDuration3": "1",
+      "passable": 0
     }
   },
   {
@@ -851,22 +1298,8 @@
       "levelId": "3",
       "subjectId": "1",
       "examDuration1": "1",
-      "examDuration2": "1.5",
+      "examDuration2": "2",
       "examDuration3": "2"
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "2",
-      "subjectId": "15",
-      "examDuration1": "1",
-      "examDuration2": "1",
-      "examDuration3": "1"
     }
   },
   {
@@ -910,20 +1343,6 @@
       "examDuration2": "1",
       "examDuration3": "1",
       "passable": 0
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "4",
-      "subjectId": "10",
-      "examDuration1": "2",
-      "examDuration2": "2",
-      "examDuration3": "2"
     }
   },
   {
@@ -1183,20 +1602,6 @@
     "data": {
       "levelId": "8",
       "subjectId": "29",
-      "examDuration1": "1",
-      "examDuration2": "1",
-      "examDuration3": "1"
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "8",
-      "subjectId": "16",
       "examDuration1": "1",
       "examDuration2": "1",
       "examDuration3": "1"
@@ -3617,9 +4022,9 @@
     "data": {
       "levelId": "19",
       "subjectId": "13",
-      "examDuration1": "3.5",
-      "examDuration2": "3.5",
-      "examDuration3": "3.5",
+      "examDuration1": "2",
+      "examDuration2": "2",
+      "examDuration3": "2",
       "passable": 1
     }
   },
@@ -3800,21 +4205,6 @@
       "examDuration1": "3",
       "examDuration2": "3",
       "examDuration3": "3",
-      "passable": 1
-    }
-  },
-  {
-    "model": "LevelSubject",
-    "keys": [
-      "levelId",
-      "subjectId"
-    ],
-    "data": {
-      "levelId": "17",
-      "subjectId": "35",
-      "examDuration1": "4",
-      "examDuration2": "4",
-      "examDuration3": "4",
       "passable": 1
     }
   },

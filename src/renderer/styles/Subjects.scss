@@ -4,6 +4,9 @@
     justify-content: center;
     align-items: center;
     margin-bottom: 96px;
+    position: sticky;
+    top: 50%;
+    left: 0;
 
     .ant-btn {
       .anticon {

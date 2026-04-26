@@ -7,24 +7,24 @@ import {
   Space,
   Tag,
   Typography,
-  notification,
   message,
+  notification,
 } from 'antd';
+import dayjs, { Dayjs } from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
-import { Level } from '../utils/types';
-import FullCalendar from '@fullcalendar/react';
+import { useNavigate } from 'react-router-dom';
+import { DeleteOutlined } from '@ant-design/icons';
+import { EventApi } from '@fullcalendar/core';
+import arLocale from '@fullcalendar/core/locales/ar-tn';
 import interactionPlugin, {
   Draggable,
   EventDragStopArg,
 } from '@fullcalendar/interaction';
+import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import arLocale from '@fullcalendar/core/locales/ar-tn';
-import dayjs, { Dayjs } from 'dayjs';
-import { EventApi } from '@fullcalendar/core';
-import { DeleteOutlined } from '@ant-design/icons';
-import { DisabledWrapper } from '../components';
-import { useNavigate } from 'react-router-dom';
+import { DisabledWrapper, ExamOverridesModal } from '../components';
 import { CalendarSubjectPanel } from '../components/CalendarSubjectPanel';
+import { Level } from '../utils/types';
 
 const trimesterOptions = [
   {
@@ -46,7 +46,9 @@ const trimesterOptions = [
 export const Calendar = () => {
   const navigate = useNavigate();
   const calendarRef = useRef<any>(null);
-  const [trimester, setTrimester] = useState('الثلاثي الأول');
+  const [trimester, setTrimester] = useState<string | undefined>(
+    'الثلاثي الأول',
+  );
   const storedExamsRange: any = window.electron.store.get('exams-range');
   const [viewType, setViewType] = useState('timeGridWeek');
   const [examsRange, setExamsRange] = useState<
@@ -54,14 +56,13 @@ export const Calendar = () => {
   >(
     storedExamsRange?.[0]
       ? [dayjs(storedExamsRange[0]), dayjs(storedExamsRange[1])]
-      : //todo fallback not working
-        [undefined, undefined],
+      : [undefined, undefined],
   );
   const [levels, setLevels] = useState<Level[]>([]);
 
   const [classroomsCount, setClassroomsCount] = useState();
   const [lastDroppedEvent, setLastDroppedEvent] = useState<EventApi>();
-  //init after fetching stored calendar
+  // init after fetching stored calendar
   const [storedCalendar, setStoredCalendar] = useState<any>();
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
@@ -72,6 +73,11 @@ export const Calendar = () => {
     maxCount: 1,
   });
   const [plannedExams, setPlannedExams] = useState<number[]>([]);
+  const [allClasses, setAllClasses] = useState<any[]>([]);
+  const [overridesModalOpen, setOverridesModalOpen] = useState(false);
+  const [overridesLoading, setOverridesLoading] = useState(false);
+  const [overridesTargetEvent, setOverridesTargetEvent] =
+    useState<EventApi | null>(null);
   const handleEventRemove = ({ el, event, jsEvent }: EventDragStopArg) => {
     const calendarContainer = calendarRef.current.elRef.current;
     const calendarView = calendarContainer.querySelector(
@@ -101,9 +107,14 @@ export const Calendar = () => {
   useEffect(() => {
     window.electron.ipcRenderer.sendMessage('fetch-calendar');
     window.electron.ipcRenderer.sendMessage('fetch-classrooms-count');
+    window.electron.ipcRenderer.sendMessage('fetch-classes');
 
     window.electron.ipcRenderer.sendMessage('fetch-levels', {
       activeOnly: true,
+    });
+    window.electron.ipcRenderer.on('fetched-classes', (res: any) => {
+      if (res.error) return;
+      setAllClasses(res.data || []);
     });
     window.electron.ipcRenderer.on('fetched-levels', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -115,19 +126,31 @@ export const Calendar = () => {
     });
     window.electron.ipcRenderer.on('removed-calendar', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      else {
-        setPlannedExams([]);
-        notification.info({ message: 'لقد تم حذف الرزنامة	' });
-      }
+
+      setPlannedExams([]);
+      notification.info({ message: 'لقد تم حذف الرزنامة	' });
     });
 
     window.electron.ipcRenderer.on('generated-exams', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
-      window.electron.store.set('exams-range', [
-        examsRange[0]?.toISOString(),
-        examsRange[1]?.toISOString(),
-      ]);
-      notifications.success({ message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!' });
+      if (res.cancelled) return;
+      const s = res.summary;
+      if (s) {
+        const parts: string[] = [];
+        if (s.exams.created) parts.push(`${s.exams.created} جديد`);
+        if (s.exams.timeUpdated)
+          parts.push(`${s.exams.timeUpdated} معدّل التوقيت`);
+        if (s.exams.deleted) parts.push(`${s.exams.deleted} محذوف`);
+        if (s.exams.unchanged) parts.push(`${s.exams.unchanged} دون تغيير`);
+        notifications.success({
+          message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!',
+          description: parts.length ? parts.join(' • ') : undefined,
+        });
+      } else {
+        notifications.success({
+          message: 'لقد تمت برمجة الأسبوع المغلق بنجاح!',
+        });
+      }
     });
     window.electron.ipcRenderer.on('fetched-calendar', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -137,6 +160,9 @@ export const Calendar = () => {
         res.calendar.map((exam: any) => exam.extendedProps.LevelSubjectId),
       );
     });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('removed-calendar');
+    };
   }, []);
 
   useEffect(() => {
@@ -162,7 +188,7 @@ export const Calendar = () => {
         messageApi.error({
           content: 'القاعات المتاحة لا تسمح بهذا التعيين',
           onClick: () => messageApi.destroy(),
-          duration: 1000,
+          duration: 5,
         });
       } else {
         setLastDroppedEvent(eventToUpdate);
@@ -174,7 +200,70 @@ export const Calendar = () => {
   }, [lastDroppedEvent]);
 
   useEffect(() => {
-    if (!examsRange?.[0])
+    window.electron.ipcRenderer.on(
+      'checked-overrides-availability',
+      (res: any) => {
+        setOverridesLoading(false);
+        if (res.error) return notification.error({ message: res.error });
+        if (!res.isAvailabilityEnough) {
+          messageApi.error({
+            content: 'القاعات المتاحة لا تسمح بهذا التعيين',
+            onClick: () => messageApi.destroy(),
+            duration: 5,
+          });
+          return;
+        }
+        // Commit the pending overrides to the real event
+        const pending = (overridesTargetEvent as any)?._pendingUndividedIds as
+          | number[]
+          | undefined;
+        if (overridesTargetEvent && pending) {
+          overridesTargetEvent.setExtendedProp('undividedClassIds', pending);
+        }
+        setOverridesModalOpen(false);
+        setOverridesTargetEvent(null);
+      },
+    );
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners(
+        'checked-overrides-availability',
+      );
+    };
+  }, [overridesTargetEvent, messageApi]);
+
+  const handleEventClick = (clickInfo: any) => {
+    const ev: EventApi = clickInfo.event;
+    if (!ev?.extendedProps?.LevelSubjectId) return;
+    setOverridesTargetEvent(ev);
+    setOverridesModalOpen(true);
+  };
+
+  const handleOverridesSave = (undividedClassIds: number[]) => {
+    if (!overridesTargetEvent) return;
+    // Stash pending ids on the event ref; commit only on success
+    (overridesTargetEvent as any)._pendingUndividedIds = undividedClassIds;
+    const plain: any = overridesTargetEvent.toPlainObject();
+    const proposed = {
+      ...plain,
+      extendedProps: {
+        ...plain.extendedProps,
+        undividedClassIds,
+      },
+    };
+    const calendarEvents = calendarRef.current
+      ?.getApi()
+      .getEvents()
+      .map((e: EventApi) => e.toPlainObject());
+    setOverridesLoading(true);
+    window.electron.ipcRenderer.sendMessage(
+      'check-overrides-availability',
+      calendarEvents,
+      proposed,
+    );
+  };
+
+  useEffect(() => {
+    if (!examsRange?.[0] && !!storedExamsRange?.[0])
       setExamsRange([
         dayjs(storedExamsRange?.[0]),
         dayjs(storedExamsRange?.[1]),
@@ -227,6 +316,7 @@ export const Calendar = () => {
     window.electron.ipcRenderer.sendMessage('generate-exams', {
       calendar: calendarEvents,
       trimester,
+      examsRange: [examsRange[0]?.toISOString(), examsRange[1]?.toISOString()],
     });
   };
   const handleResetCalendar = () => {
@@ -246,36 +336,45 @@ export const Calendar = () => {
           <Space>
             <Typography.Text> رزنامة:</Typography.Text>
             <Select
+              tagRender={(props: any) => (
+                <Tag closable={false}>{props.label}</Tag>
+              )}
+              className="trimester-select"
+              size="large"
               value={trimester}
-              //todo add enum to map trimester to an integer to use in getDuration
               options={trimesterOptions}
-              onChange={(val) => setTrimester(val)}
+              onChange={(val) => {
+                setTrimester(val.at(-1));
+              }}
+              showSearch
+              allowClear
+              mode="tags"
+              maxTagCount={1}
             />
             <Button
               className="submit-btn"
               type="primary"
               size="large"
+              title={!trimester ? 'يجب اختيار الثلاثي' : ''}
               disabled={
+                !trimester ||
                 plannedExams.length === 0 ||
                 !examsRange?.[0] ||
                 !examsRange?.[1]
               }
               onClick={handleSaveCalendar}
             >
-              برمجة الاسبوع المغلق
+              حفظ الاسبوع المغلق
             </Button>
           </Space>
           <Space>
             <Typography.Text> أيام الاسبوع المغلق:</Typography.Text>
             <DatePicker.RangePicker
+              placeholder={['من', 'إلى']}
               allowClear={false}
               onChange={(range) => {
                 if (range && range[0] && range[1]) {
                   setExamsRange(range as [Dayjs, Dayjs]);
-                  window.electron.store.set('exams-range', [
-                    range[0]?.toISOString(),
-                    range[1]?.toISOString(),
-                  ]);
                 }
               }}
               value={examsRange}
@@ -318,7 +417,7 @@ export const Calendar = () => {
         >
           <CalendarSubjectPanel
             plannedExams={plannedExams}
-            trimester={trimester}
+            trimester={trimester || ''}
             levels={levels}
           />
 
@@ -327,7 +426,7 @@ export const Calendar = () => {
               ref={calendarRef}
               events={storedCalendar}
               datesSet={(info) => {
-                var currentViewType = info.view.type;
+                const currentViewType = info.view.type;
                 setViewType(currentViewType);
               }}
               timeZone="UTC"
@@ -339,17 +438,22 @@ export const Calendar = () => {
                 right: 'timeGridWeek,timeGridDay',
               }}
               locale="ar-tn"
-              validRange={{
-                start: examsRange[0]?.endOf('day')?.toISOString(),
-                end: examsRange[1]?.endOf('day')?.toISOString(),
-              }}
+              validRange={
+                examsRange?.[0]
+                  ? {
+                      start: examsRange?.[0]?.endOf('day')?.toISOString(),
+                      end: examsRange?.[1]?.endOf('day')?.toISOString(),
+                    }
+                  : undefined
+              }
               locales={[arLocale]}
               plugins={[interactionPlugin, timeGridPlugin]}
-              droppable={true}
-              editable={true}
+              droppable
+              editable
               eventReceive={handleReceive}
               eventDrop={handleDrop}
               eventDragStop={handleEventRemove}
+              eventClick={handleEventClick}
               eventAllow={eventAllow}
               slotLabelFormat={{
                 hour: 'numeric',
@@ -360,10 +464,11 @@ export const Calendar = () => {
                 hour: 'numeric',
                 minute: '2-digit',
                 hour12: false,
+                separator: '\n↓\n',
               }}
-              slotMinTime={'08:00:00'}
-              slotMaxTime={'18:30:00'}
-              slotDuration={'00:05:00'}
+              slotMinTime="08:00:00"
+              slotMaxTime="18:30:00"
+              slotDuration="00:05:00"
               initialView="timeGridWeek"
               views={{
                 timeGridWeek: {
@@ -375,7 +480,7 @@ export const Calendar = () => {
                   buttonText: 'عرض اليوم', // Customize the text for the timeGridWeek button
                 },
               }}
-              navLinks={true}
+              navLinks
               allDaySlot={false}
               // eventMinWidth={100}
               eventMaxStack={viewType === 'timeGridWeek' ? 4 : 20}
@@ -385,6 +490,30 @@ export const Calendar = () => {
 
         {contextHolder}
         {messageContextHolder}
+        <ExamOverridesModal
+          open={overridesModalOpen}
+          levelId={
+            overridesTargetEvent?.extendedProps?.levelId ?? null
+          }
+          subjectName={overridesTargetEvent?.title?.split('\n')[0]?.trim()}
+          levelName={
+            levels.find(
+              (l) =>
+                l.id === overridesTargetEvent?.extendedProps?.levelId,
+            )?.name
+          }
+          classes={allClasses}
+          initialUndividedClassIds={
+            (overridesTargetEvent?.extendedProps
+              ?.undividedClassIds as number[]) ?? []
+          }
+          loading={overridesLoading}
+          onSave={handleOverridesSave}
+          onCancel={() => {
+            setOverridesModalOpen(false);
+            setOverridesTargetEvent(null);
+          }}
+        />
       </div>
     </DisabledWrapper>
   );

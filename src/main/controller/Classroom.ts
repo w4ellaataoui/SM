@@ -1,8 +1,8 @@
-import { ipcMain } from 'electron';
-import { Classroom } from '../models/Classroom';
-import { Class, Exam } from '../models';
-import { Op } from 'sequelize';
 import dayjs from 'dayjs';
+import { ipcMain } from 'electron';
+import { Op } from 'sequelize';
+import { Class, Exam } from '../models';
+import { Classroom } from '../models/Classroom';
 
 ipcMain.on('fetch-classrooms', async function (event, _query) {
   try {
@@ -121,29 +121,78 @@ ipcMain.on('assign-classroom', async function (event, examId, classroomId) {
   }
 });
 
-function getOverlappingExams(events: any[]) {
-  const overlappingExams: any[] = [];
+ipcMain.on('auto-assign-classrooms', async function (event) {
+  try {
+    const classrooms = await Classroom.findAll({ raw: true });
+    const exams = await Exam.findAll({
+      order: [['startDate', 'ASC']],
+      raw: true,
+    });
 
-  for (let i = 0; i < events.length; i++) {
-    for (let j = i + 1; j < events.length; j++) {
-      const eventA = events[i];
-      const eventB = events[j];
-
-      // Check if events overlap
-      if (
-        (new Date(eventA.start) < new Date(eventB.end) &&
-          new Date(eventA.end) > new Date(eventB.start)) ||
-        (new Date(eventB.start) < new Date(eventA.end) &&
-          new Date(eventB.end) > new Date(eventA.start))
-      ) {
-        overlappingExams.push(eventA);
-        overlappingExams.push(eventB);
+    // Track busy intervals per classroom, seeded with currently assigned exams
+    const busy: Record<number, { start: Date; end: Date }[]> = {};
+    for (const cr of classrooms) busy[cr.id] = [];
+    for (const ex of exams) {
+      if (ex.classroomId != null && busy[ex.classroomId]) {
+        busy[ex.classroomId].push({
+          start: new Date(ex.startDate),
+          end: new Date(ex.endDate),
+        });
       }
     }
-  }
 
-  // Remove duplicates if any
-  return [...new Set(overlappingExams)];
+    // Inclusive overlap (matches the manual `fetch-available-classrooms` semantics)
+    const overlaps = (
+      a: { start: Date; end: Date },
+      b: { start: Date; end: Date },
+    ) => a.start <= b.end && a.end >= b.start;
+
+    let assigned = 0;
+    let unassignable = 0;
+    let skipped = 0;
+
+    for (const ex of exams) {
+      if (ex.classroomId != null) {
+        skipped += 1;
+        continue;
+      }
+      const interval = {
+        start: new Date(ex.startDate),
+        end: new Date(ex.endDate),
+      };
+      const free = classrooms.find(
+        (cr) => !busy[cr.id].some((iv) => overlaps(iv, interval)),
+      );
+      if (free) {
+        await Exam.update(
+          { classroomId: free.id },
+          { where: { id: ex.id } },
+        );
+        busy[free.id].push(interval);
+        assigned += 1;
+      } else {
+        unassignable += 1;
+      }
+    }
+
+    event.sender.send('auto-assigned-classrooms', {
+      assigned,
+      skipped,
+      unassignable,
+      total: exams.length,
+    });
+  } catch (error) {
+    console.log('err', error);
+    event.sender.send('auto-assigned-classrooms', { error: 'لقد حدث خطأ!' });
+  }
+});
+
+function getOverlappingAfterExamTarget(events: any[], targetEvent: any) {
+  return events.filter(
+    (event) =>
+      new Date(event.start) > new Date(targetEvent.start) &&
+      new Date(event.start) <= new Date(targetEvent.end),
+  );
 }
 
 function getOverlappingEventsWithTarget(
@@ -156,88 +205,126 @@ function getOverlappingEventsWithTarget(
       new Date(event.end) >= new Date(targetEvent.start),
   );
 }
+const getExamsStartedBeforeEvent = (events: any[], targetEvent: any): any[] => {
+  return events.filter(
+    (event) =>
+      new Date(event.start) <= new Date(targetEvent.start) &&
+      new Date(targetEvent.start) <= new Date(event.end),
+  );
+};
+
+const classroomsNeeded = (classes: any[], undividedClassIds: number[] = []) =>
+  classes.reduce((acc, c) => {
+    const effectiveDivided =
+      c.divided && !undividedClassIds.includes(c.id);
+    return acc + (effectiveDivided ? 2 : 1);
+  }, 0);
+
+const computeAvailability = async (calendarEvents: any[], exam: any) => {
+  const classroomsCount = await Classroom.count();
+  const examClasses = await Class.findAll({
+    where: {
+      LevelId: exam.extendedProps.levelId,
+    },
+  });
+  const requiredAvailableClassrooms = classroomsNeeded(
+    examClasses,
+    exam.extendedProps.undividedClassIds ?? [],
+  );
+
+  const occupiedForEvents = async (events: any[]) =>
+    (
+      await Promise.all(
+        events.map(async (ev: any) => {
+          const classes = await Class.findAll({
+            where: { LevelId: ev.extendedProps.levelId },
+          });
+          return classroomsNeeded(
+            classes,
+            ev.extendedProps.undividedClassIds ?? [],
+          );
+        }),
+      )
+    ).reduce((acc, n) => acc + n, 0);
+
+  const overlappingWithExam = getOverlappingEventsWithTarget(
+    calendarEvents.filter(
+      (e: any) =>
+        e.extendedProps.LevelSubjectId !==
+          exam.extendedProps.LevelSubjectId &&
+        dayjs(e.start).isSame(dayjs(exam.start), 'day'),
+    ),
+    exam,
+  );
+  const alreadyStartedExams = getExamsStartedBeforeEvent(
+    overlappingWithExam,
+    exam,
+  );
+  const alreadyOccupiedClassrooms = await occupiedForEvents(alreadyStartedExams);
+
+  if (
+    classroomsCount - alreadyOccupiedClassrooms <
+    requiredAvailableClassrooms
+  ) {
+    return false;
+  }
+  const overlappingAfterExamStarts = getOverlappingAfterExamTarget(
+    calendarEvents,
+    exam,
+  );
+  const occupiedClassroomsAfterExamStarts = await occupiedForEvents(
+    overlappingAfterExamStarts,
+  );
+  return (
+    classroomsCount - occupiedClassroomsAfterExamStarts >=
+    requiredAvailableClassrooms
+  );
+};
 
 ipcMain.on(
   'fetch-availability',
   async function (event, calendarEvents, exam, isUpdate) {
     try {
-      const classroomsCount = await Classroom.count();
-      const overlappingWithExam = getOverlappingEventsWithTarget(
-        calendarEvents.filter(
-          (e: any) =>
-            e.extendedProps.LevelSubjectId !==
-              exam.extendedProps.LevelSubjectId &&
-            dayjs(e.start).isSame(dayjs(exam.start), 'day'),
-        ),
+      const isAvailabilityEnough = await computeAvailability(
+        calendarEvents,
         exam,
       );
-      const overlappingWithEachOther = getOverlappingExams(overlappingWithExam);
-      let classroomsOccupancy: number[] = [];
-      let maxOverlappingOccupancy: number = 0;
-      if (overlappingWithEachOther.length) {
-        classroomsOccupancy = await Promise.all(
-          overlappingWithEachOther.map(async (event: any) => {
-            // Get total concerned classes for the event
-            const classes = await Class.findAll({
-              where: {
-                LevelId: event.extendedProps.levelId,
-              },
-            });
-
-            // Calculate the number of classrooms needed for this event
-            const classrooms = classes.reduce((acc, c) => {
-              return acc + (c.divided ? 2 : 1);
-            }, 0);
-
-            return classrooms;
-          }),
-        );
-      } else {
-        const allOverlappingOccupancy = await Promise.all(
-          overlappingWithExam.map(async (event: any) => {
-            // Get total concerned classes for the event
-            const classes = await Class.findAll({
-              where: {
-                LevelId: event.extendedProps.levelId,
-              },
-            });
-
-            // Calculate the number of classrooms needed for this event
-            const classrooms = classes.reduce((acc, c) => {
-              return acc + (c.divided ? 2 : 1);
-            }, 0);
-
-            return classrooms;
-          }),
-        );
-        maxOverlappingOccupancy = Math.max(...allOverlappingOccupancy);
-      }
-      // Sum up the occupied classrooms
-      const totalOccupiedClassrooms = overlappingWithEachOther.length
-        ? classroomsOccupancy.reduce((acc, classrooms) => acc + classrooms, 0)
-        : maxOverlappingOccupancy;
-
-      const availableClassrooms = classroomsCount - totalOccupiedClassrooms;
-      //calculate required classrooms for the new event
-      const classes = await Class.findAll({
-        where: {
-          LevelId: exam.extendedProps.levelId,
-        },
-      });
-      const requiredAvailableClassrooms = classes.reduce((acc, c) => {
-        return acc + (c.divided ? 2 : 1);
-      }, 0);
-
       event.sender.send('fetched-availability', {
-        isAvailabilityEnough:
-          requiredAvailableClassrooms <= availableClassrooms,
-        requiredClassrooms: requiredAvailableClassrooms,
-        availableClassrooms,
+        isAvailabilityEnough,
         levelSubjectId: exam.extendedProps.LevelSubjectId,
         isUpdate,
       });
     } catch (error) {
       event.sender.send('fetched-availability', { error: 'لقد حدث خطأ!' });
+      console.log(error);
+    }
+  },
+);
+
+ipcMain.on(
+  'check-overrides-availability',
+  async function (event, calendarEvents, proposedExam) {
+    try {
+      // Substitute the proposed event into calendarEvents by LevelSubjectId
+      // so overlap math uses the proposed undividedClassIds, not the committed ones.
+      const substituted = calendarEvents.map((e: any) =>
+        e.extendedProps.LevelSubjectId ===
+        proposedExam.extendedProps.LevelSubjectId
+          ? proposedExam
+          : e,
+      );
+      const isAvailabilityEnough = await computeAvailability(
+        substituted,
+        proposedExam,
+      );
+      event.sender.send('checked-overrides-availability', {
+        isAvailabilityEnough,
+        levelSubjectId: proposedExam.extendedProps.LevelSubjectId,
+      });
+    } catch (error) {
+      event.sender.send('checked-overrides-availability', {
+        error: 'لقد حدث خطأ!',
+      });
       console.log(error);
     }
   },

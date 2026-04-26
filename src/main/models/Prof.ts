@@ -16,7 +16,7 @@ interface ProfModel
   id: CreationOptional<number>;
   name: string;
   specialityId?: number | null;
-  recruitmentDate: string;
+  recruitmentDate?: string | null;
   observation?: string;
   surveillance?: [];
   backups?: [];
@@ -36,7 +36,7 @@ export const Prof = sequelize.define<ProfModel>(
     },
     recruitmentDate: {
       type: DataTypes.DATE,
-      allowNull: false,
+      allowNull: true,
     },
     observation: {
       type: DataTypes.STRING,

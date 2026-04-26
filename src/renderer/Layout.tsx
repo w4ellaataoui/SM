@@ -1,31 +1,32 @@
-import React, { useEffect, useState } from 'react';
 import {
   Layout as AntLayout,
-  Menu,
-  ConfigProvider,
   App,
+  ConfigProvider,
+  Menu,
   MenuProps,
   Modal,
   Typography,
   notification,
 } from 'antd';
 import { ThemeConfig } from 'antd/es/config-provider/context';
-import { useLocation, useNavigate } from 'react-router-dom';
-import dayjs from 'dayjs';
 import locale from 'antd/es/locale/fr_FR';
-import updateLocale from 'dayjs/plugin/updateLocale';
+import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
-import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-import logo from './public/logo-SM-transparent.png';
+import updateLocale from 'dayjs/plugin/updateLocale';
+import utc from 'dayjs/plugin/utc';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ClusterOutlined,
   DatabaseOutlined,
+  KeyOutlined,
   PrinterOutlined,
   SaveOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { RestoreDataModal } from './components';
+import { LicenceModal, RestoreDataModal } from './components';
+import logo from './public/logo-SM-transparent.png';
 
 require('dayjs/locale/ar-tn');
 dayjs.locale('ar-tn');
@@ -41,19 +42,33 @@ const { Header, Content, Footer } = AntLayout;
 const Layout: React.FC<any> = (props: any) => {
   const location = useLocation();
   const [nextRoute, setNextRoute] = useState<string>();
+  const [nextRouteRequiresLicence, setNextRouteRequiresLicence] =
+    useState(false);
   const navigate = useNavigate();
   const [openWarnModal, setOpenWarnModal] = useState(false);
   const [openRestoreDataModal, setOpenRestoreDataModal] = useState(false);
-  const shouldNavigate = (route: string) => {
+  const [openLicenceModal, setOpenLicenceModal] = useState(false);
+  const licence = window.electron.store.get('licence');
+  const shouldNavigate = (route: string, requireLicence: boolean = false) => {
+    setNextRoute(route);
     if (location.pathname === '/calendar') {
-      setNextRoute(route);
-      setOpenWarnModal(true);
+      setNextRouteRequiresLicence(requireLicence);
+      return setOpenWarnModal(true);
+    }
+    if (requireLicence) {
+      if (!licence) return setOpenLicenceModal(true);
+      return window.electron.ipcRenderer.sendMessage('check-licence', {
+        licence,
+      });
     } else {
       navigate(route);
     }
   };
   const backupData = () => {
     window.electron.ipcRenderer.sendMessage('backup-data');
+  };
+  const handleOpenLicenceModal = () => {
+    setOpenLicenceModal(true);
   };
   const items: MenuProps['items'] = [
     {
@@ -121,29 +136,34 @@ const Layout: React.FC<any> = (props: any) => {
       icon: <PrinterOutlined style={{ color: '#E78F81' }} />,
       children: [
         {
+          key: 'calendar',
+          label: 'رزنامة الفروض',
+          onClick: () => shouldNavigate('/print-calendar', true),
+        },
+        {
           key: 'استدعاءات الأساتذة',
           label: 'إستدعاءات الأساتذة',
-          onClick: () => shouldNavigate('/print-prof-summons'),
+          onClick: () => shouldNavigate('/print-prof-summons', true),
         },
         {
           key: 'قائمة المراقبة الفعلية',
           label: 'قائمة المراقبة الفعلية',
-          onClick: () => shouldNavigate('/print-actual-surveillance'),
+          onClick: () => shouldNavigate('/print-actual-surveillance', true),
         },
         {
           key: 'قائمة الاحتياط',
           label: 'قائمة الاحتياط',
-          onClick: () => shouldNavigate('/print-backup-lists'),
+          onClick: () => shouldNavigate('/print-backup-lists', true),
         },
         {
           key: 'رزنامة الأقسام',
           label: 'رزنامة الأقسام',
-          onClick: () => shouldNavigate('/print-class-calendar'),
+          onClick: () => shouldNavigate('/print-class-calendar', true),
         },
         {
           key: 'ملفات الامتحانات',
           label: 'ملفات الامتحانات',
-          onClick: () => shouldNavigate('/print-exam-files'),
+          onClick: () => shouldNavigate('/print-exam-files', true),
         },
       ],
     },
@@ -174,6 +194,12 @@ const Layout: React.FC<any> = (props: any) => {
           onClick: () => setOpenRestoreDataModal(true),
         },
       ],
+    },
+    {
+      key: 'إدخال مفتاح الاشتراك',
+      label: 'إدخال مفتاح الاشتراك',
+      onClick: () => handleOpenLicenceModal(),
+      icon: <KeyOutlined style={{ color: '#ff8080' }} />,
     },
   ];
 
@@ -218,15 +244,43 @@ const Layout: React.FC<any> = (props: any) => {
       } else {
         notification.success({
           message: res.message,
-          description: `"database_backup" إسم الملف`,
+        });
+      }
+    });
+
+    window.electron.ipcRenderer.on(
+      'update-notification',
+      (message: any, type: any) => {
+        notification.open({
+          type: type || 'info',
+          message: message,
+          key: 'update-notification',
+        });
+      },
+    );
+
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('backed-up-data');
+      window.electron.ipcRenderer.removeAllListeners('update-notification');
+    };
+  }, []);
+  useEffect(() => {
+    window.electron.ipcRenderer.on('checked-licence', (res: any) => {
+      if (res.error) {
+        return notification.error({ message: res.error });
+      }
+      if (res.subscribed) {
+        navigate(nextRoute || '/');
+      } else {
+        return notification.error({
+          message: 'الرجاء الاشتراك لفتح هاته الخاصية',
         });
       }
     });
     return () => {
-      window.electron.ipcRenderer.removeAllListeners('backed-up-data');
+      window.electron.ipcRenderer.removeAllListeners('checked-licence');
     };
-  }, []);
-
+  }, [nextRoute]);
   return (
     <>
       <ConfigProvider
@@ -241,8 +295,20 @@ const Layout: React.FC<any> = (props: any) => {
               ...locale.DatePicker?.lang,
               shortWeekDays: ['أحد', 'إث', 'ث', 'إر', 'خم', 'جم', 'سب'],
               now: 'الأن',
+              today: 'اليوم',
             },
           },
+          Empty: {
+            ...locale.Empty,
+            description: 'لا توجد بيانات',
+          },
+          DatePicker: {
+            ...locale.DatePicker,
+            lang: {
+              ...locale.DatePicker?.lang,
+              today: 'اليوم',
+            },
+          } as any,
         }}
       >
         <App
@@ -282,8 +348,24 @@ const Layout: React.FC<any> = (props: any) => {
               cancelText="رجوع"
               onCancel={() => setOpenWarnModal(false)}
               onOk={() => {
-                navigate(nextRoute || '/');
-                setOpenWarnModal(false);
+                if (nextRouteRequiresLicence) {
+                  if (!licence) {
+                    setOpenWarnModal(false);
+                    return setOpenLicenceModal(true);
+                  } else {
+                    setOpenWarnModal(false);
+                    setNextRouteRequiresLicence(false);
+                    return window.electron.ipcRenderer.sendMessage(
+                      'check-licence',
+                      {
+                        licence,
+                      },
+                    );
+                  }
+                } else {
+                  setOpenWarnModal(false);
+                  navigate(nextRoute || '/');
+                }
               }}
             >
               <Typography.Title level={5}>
@@ -298,6 +380,9 @@ const Layout: React.FC<any> = (props: any) => {
           open={openRestoreDataModal}
           setOpen={setOpenRestoreDataModal}
         />
+      )}
+      {openLicenceModal && (
+        <LicenceModal open={openLicenceModal} setOpen={setOpenLicenceModal} />
       )}
     </>
   );

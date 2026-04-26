@@ -1,15 +1,33 @@
-import { Button, Select, Typography, notification } from 'antd';
+import {
+  Button,
+  Flex,
+  Modal,
+  Select,
+  Tooltip,
+  Typography,
+  notification,
+} from 'antd';
 import { DefaultOptionType } from 'antd/es/select';
 import Table, { ColumnsType } from 'antd/es/table';
+import Title from 'antd/es/typography/Title';
+import dayjs from 'dayjs';
 import { Key, useEffect, useState } from 'react';
+import { DeleteOutlined } from '@ant-design/icons';
+import Icon from '@ant-design/icons/lib/components/Icon';
+import { Classroom, Prof } from '../public/img';
+import { reversedSort, rtl } from '../utils/helpers';
 import { Class, Level, Professor, Subject } from '../utils/types';
-import { reversedSort } from '../utils/helpers';
 
 export const ProfDistribution = () => {
   const [notifications, contextHolder] = notification.useNotification({
     maxCount: 1,
     placement: 'topLeft',
   });
+  const [selectedClass, setSelectedClass] = useState<number>();
+  const [classDetails, setClassDetails] = useState<any>(null);
+
+  const [openClassDetailsModal, setOpenClassDetailsModal] = useState(false);
+
   const [subjectsOptions, setSubjectsOptions] = useState<DefaultOptionType[]>(
     [],
   );
@@ -19,36 +37,12 @@ export const ProfDistribution = () => {
   const [selectedProf, setSelectedProf] = useState<Key | undefined>();
   const [selectedClasses, setSelectedClasses] = useState<Key[]>([]);
   const [classes, setClasses] = useState<Class[]>([]);
-  const columns: ColumnsType<any> = [
-    {
-      key: 'name',
-      title: 'الإسم و الّقب',
-      dataIndex: 'name',
-      align: 'right',
-      render: (_, record: any) => record.Prof.name,
-    },
-    {
-      key: 'specialty',
-      title: 'الإختصاص',
-      align: 'right',
-      render: (_, record: any) => record.Prof.speciality.name,
-    },
-  ];
-  const classesColumns: ColumnsType<Class> = [
-    {
-      key: 'name',
-      title: 'الإسم',
-      dataIndex: 'name',
-      align: 'right',
-    },
-    {
-      key: 'level',
-      title: 'المستوى',
-      align: 'right',
-      dataIndex: 'Level',
-      render: (level: Level) => level.name,
-    },
-  ];
+  const [profClasses, setProfClasses] = useState<any>([]);
+  const [openProfClassesModal, setOpenProfClassesModal] = useState(false);
+
+
+
+
   const handleProfSelection = (selectedRowKeys: Key[]) => {
     setSelectedProf(selectedRowKeys[0]);
   };
@@ -70,6 +64,172 @@ export const ProfDistribution = () => {
     });
     setSelectedClasses([]);
   };
+  const handleViewClasses = (profId: number) => {
+    window.electron.ipcRenderer.sendMessage('fetch-prof-classes', { profId });
+  };
+  const handleRemoveAssignment = (id: number) => {
+    window.electron.ipcRenderer.sendMessage('remove-prof-from-class', id);
+  };
+  const viewProfessors = (classId: number) => {
+    setSelectedClass(classId);
+    window.electron.ipcRenderer.sendMessage('fetch-class-profs', {
+      classId,
+    });
+  };
+  const classesColumns: ColumnsType<Class> = [
+    {
+      key: 'name',
+      title: 'الإسم',
+      dataIndex: 'name',
+      align: 'right',
+      className: 'class-column',
+    },
+    {
+      key: 'level',
+      title: 'المستوى',
+      align: 'right',
+      dataIndex: 'Level',
+      render: (level: Level) => level.name,
+    },
+    {
+      key: 'actions',
+      render: (_, record) => (
+        <Flex>
+          <Button
+            onClick={(e) => {
+              e.stopPropagation();
+              viewProfessors(record.id);
+            }}
+            type="text"
+            icon={<Icon component={() => <Prof />} />}
+          />
+        </Flex>
+      ),
+    },
+  ];
+  const columns: ColumnsType<any> = [
+    {
+      key: 'name',
+      title: 'الإسم و الّقب',
+      dataIndex: 'name',
+      align: 'right',
+      render: (_, record: any) => record.Prof.name,
+    },
+    {
+      key: 'specialty',
+      title: 'الإختصاص',
+      align: 'right',
+      render: (_, record: any) => record.Prof.speciality.name,
+    },
+    {
+      key: 'actions',
+      render: (_, record) => (
+        <Button
+          type="text"
+          icon={
+            <Tooltip title="لائحة الأقسام">
+              <Icon component={() => <Classroom />} />
+            </Tooltip>
+          }
+          onClick={(e) => {
+            e.stopPropagation();
+            handleViewClasses(record.Prof.id);
+          }}
+        />
+      ),
+      align: 'right',
+    },
+  ];
+  const profClassesColumns: ColumnsType<any> = [
+    {
+      key: 'name',
+      title: 'الإسم',
+      align: 'right',
+      className: 'subject-column',
+
+      render: (_, record) => rtl(record.Class.name),
+    },
+    {
+      key: 'subjet',
+      title: 'المادة',
+      align: 'right',
+      render: (_, record) => record.SubjectProf?.Subject?.name,
+    },
+    {
+      key: 'actions',
+      align: 'left',
+      render: (_, record) => (
+        <Tooltip title="حذف من اللائحة">
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() =>
+              Modal.confirm({
+                title: ' هل أنت متأكد؟ ',
+                type: 'warn',
+                onOk: () => handleRemoveAssignment(record.id),
+                okButtonProps: { danger: true, icon: <DeleteOutlined /> },
+                okText: 'حذف',
+                cancelText: 'رجوع',
+                maskClosable: true,
+              })
+            }
+          />
+        </Tooltip>
+      ),
+    },
+  ];
+  const profsColumns: ColumnsType<any> = [
+    {
+      key: 'subjet',
+      title: 'المادة',
+      align: 'right',
+      render: (_, record) => record.Subject?.name,
+    },
+    {
+      key: 'name',
+      title: 'الإسم و الّقب',
+      align: 'right',
+      render: (_, record) => record.Prof?.name,
+    },
+    {
+      key: 'specialty',
+      title: 'الإختصاص',
+      align: 'right',
+      render: (_, record) => record.Prof?.speciality?.name,
+    },
+    {
+      key: 'recruitmentDate',
+      title: 'تاريخ الإنتداب',
+      dataIndex: 'recruitmentDate',
+      align: 'right',
+      render: (_, record) =>
+        dayjs(record.Prof?.recruitmentDate).format('YY/MM/DD'),
+    },
+    {
+      key: 'actions',
+      align: 'left',
+      render: (_, record) => (
+        <Tooltip title="حذف من اللائحة" autoAdjustOverflow>
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() =>
+              Modal.confirm({
+                title: ' هل أنت متأكد؟ ',
+                type: 'warn',
+                onOk: () => handleRemoveAssignment(record.Teaches.id),
+                okButtonProps: { danger: true, icon: <DeleteOutlined /> },
+                okText: 'حذف',
+                cancelText: 'رجوع',
+                maskClosable: true,
+              })
+            }
+          />
+        </Tooltip>
+      ),
+    },
+  ];
   useEffect(() => {
     window.electron.ipcRenderer.on('fetched-active-subjects', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
@@ -89,6 +249,18 @@ export const ProfDistribution = () => {
     window.electron.ipcRenderer.on('fetched-unassigned-classes', (res: any) => {
       if (res.error) return notifications.error({ message: res.error });
       setClasses(res.data);
+    });
+    window.electron.ipcRenderer.on('fetched-prof-classes', (ress: any) => {
+      setProfClasses(ress.data);
+      setOpenProfClassesModal(true);
+      if (ress.error) return notification.error({ message: ress.error });
+    });
+    window.electron.ipcRenderer.on('fetched-class-profs', (res: any) => {
+      if (res.error) notification.error({ message: res.error });
+      else {
+        setClassDetails(res.data);
+        setOpenClassDetailsModal(true);
+      }
     });
 
     window.electron.ipcRenderer.sendMessage('fetch-active-subjects');
@@ -111,32 +283,55 @@ export const ProfDistribution = () => {
       window.electron.ipcRenderer.removeAllListeners('assigned-prof-to-class');
     };
   }, [selectedSubject]);
-
+  useEffect(() => {
+    window.electron.ipcRenderer.on('removed-prof-from-class', (res: any) => {
+      if (res.error) return notification.error({ message: res.error });
+      if (openProfClassesModal) {
+        setProfClasses((prev: any) =>
+          prev.filter((c: any) => c.id !== res.data),
+        );
+        window.electron.ipcRenderer.sendMessage('fetch-unassigned-classes', {
+          subjectId: selectedSubject,
+        });
+      } else if (openClassDetailsModal) {
+        console.log('refetchh');
+        viewProfessors(selectedClass!);
+      }
+    });
+    return () => {
+      window.electron.ipcRenderer.removeAllListeners('removed-prof-from-class');
+    };
+  }, [selectedClass, openProfClassesModal, openClassDetailsModal]);
   return (
     <div className="prof-distribution-wrapper">
-      <Typography.Title level={5}>المادة </Typography.Title>
-      <Select
-        className="subject-select"
-        size="large"
-        placeholder="المادة"
-        showSearch
-        value={selectedSubject}
-        onChange={(value) => {
-          setSelectedSubject(value);
-          setSelectedProf(undefined);
-          setSelectedClasses([]);
-        }}
-        options={subjectsOptions}
-        filterOption={(inputValue, option) =>
-          option?.label
-            ?.toString()
-            ?.toUpperCase()
-            .indexOf(inputValue.toUpperCase()) !== -1
-        }
-      />
+      <Flex vertical className="sticky-bar">
+        <Typography.Title level={5}>المادة </Typography.Title>
+        <Select
+          className="subject-select"
+          size="large"
+          placeholder="المادة"
+          showSearch
+          value={selectedSubject}
+          onChange={(value) => {
+            setSelectedSubject(value);
+            setSelectedProf(undefined);
+            setSelectedClasses([]);
+          }}
+          options={subjectsOptions}
+          filterOption={(inputValue, option) =>
+            option?.label
+              ?.toString()
+              ?.toUpperCase()
+              .indexOf(inputValue.toUpperCase()) !== -1
+          }
+        />
+      </Flex>
+
       <Typography.Title level={5}>الأساتذة</Typography.Title>
 
       <Table
+        className="profs-table"
+        size="small"
         columns={columns}
         dataSource={profs}
         rowKey="id"
@@ -148,10 +343,22 @@ export const ProfDistribution = () => {
         onRow={(row: any) => ({ onClick: () => setSelectedProf(row.id) })}
         pagination={false}
       />
-      <Typography.Title level={5}>الأقسام</Typography.Title>
+      <Flex justify="space-between" align="center" className="assign-bar">
+        <Typography.Title level={5}>الأقسام</Typography.Title>
+        <Button
+          className="assign-btn"
+          type="primary"
+          disabled={!selectedProf || !selectedClasses?.length}
+          onClick={handleAssignProfToClass}
+        >
+          تعيين
+        </Button>
+      </Flex>
 
       <Table
+        className="classes-table"
         columns={classesColumns}
+        size="small"
         dataSource={classes}
         rowKey="id"
         rowSelection={{
@@ -169,14 +376,59 @@ export const ProfDistribution = () => {
         })}
         pagination={false}
       />
-      <Button
-        className="assign-btn"
-        type="primary"
-        disabled={!selectedProf || !selectedClasses?.length}
-        onClick={handleAssignProfToClass}
-      >
-        تعيين
-      </Button>
+
+      {openProfClassesModal && (
+        <Modal
+          className="prof-classes-modal"
+          open={openProfClassesModal}
+          onCancel={() => setOpenProfClassesModal(false)}
+          closable
+          title={
+            <Title className="title" level={2}>
+              أقسام الأستاذ
+            </Title>
+          }
+          footer={false}
+          width="80%"
+        >
+          <Table
+            columns={profClassesColumns}
+            dataSource={profClasses}
+            pagination={false}
+          />
+        </Modal>
+      )}
+      {openClassDetailsModal && (
+        <Modal
+          className="class-details-modal"
+          open={openClassDetailsModal}
+          onCancel={() => setOpenClassDetailsModal(false)}
+          closable
+          title={
+            <Title className="title" level={2}>
+              أساتذة القسم
+            </Title>
+          }
+          footer={false}
+          width="80%"
+        >
+          <Title level={5} className="name">
+            <span className="label">{`${classDetails.name}  `}</span>
+            :اللإسم
+          </Title>
+
+          <Title level={5}>
+            عدد التلاميد:
+            <span className="label">{` ${classDetails.size || ' '}`}</span>
+          </Title>
+
+          <Table
+            columns={profsColumns}
+            dataSource={classDetails?.teachedBy}
+            pagination={false}
+          />
+        </Modal>
+      )}
       {contextHolder}
     </div>
   );

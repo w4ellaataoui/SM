@@ -10,10 +10,10 @@ import {
   Select,
 } from 'antd';
 import { useForm } from 'antd/es/form/Form';
-import { useEffect, useState } from 'react';
-import { comissionsList, tunisiaGovernorates } from '../utils/constants';
 import dayjs from 'dayjs';
+import { useEffect, useState } from 'react';
 import { EditOutlined } from '@ant-design/icons';
+import { comissionsList, tunisiaGovernorates } from '../utils/constants';
 
 export const Home = () => {
   const [openSchoolModal, setOpenSchoolModal] = useState(false);
@@ -49,7 +49,7 @@ export const Home = () => {
           ghost
           icon={<EditOutlined />}
           onClick={() => setOpenSchoolModal(true)}
-        ></Button>
+        />
         <h1>بيانات المؤسسة</h1>
       </Flex>
       <br />
@@ -109,7 +109,7 @@ export const Home = () => {
             layout="vertical"
           >
             <Form.Item
-              name={'comission'}
+              name="comission"
               label="المندوبية الجهوية"
               required
               rules={[
@@ -137,7 +137,7 @@ export const Home = () => {
               />
             </Form.Item>
             <Form.Item
-              name={'town'}
+              name="town"
               label="المدينة"
               required
               rules={[
@@ -169,7 +169,7 @@ export const Home = () => {
               />
             </Form.Item>
             <Form.Item
-              name={'name'}
+              name="name"
               label="اسم المؤسسة"
               required
               rules={[
@@ -182,7 +182,7 @@ export const Home = () => {
               <Input placeholder="اسم المؤسسة" />
             </Form.Item>
             <Form.Item
-              name={'principal'}
+              name="principal"
               label="اسم المدير"
               required
               rules={[
@@ -195,7 +195,7 @@ export const Home = () => {
               <Input placeholder="اسم المدير" />
             </Form.Item>
             <Form.Item
-              name={'academicYear'}
+              name="academicYear"
               label="السنة الدراسية"
               required
               rules={[

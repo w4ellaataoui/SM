@@ -5,17 +5,17 @@ import {
   Modal,
   Space,
   Table,
+  Typography,
   notification as notifications,
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
-import { Classroom, Subject } from '../utils/types';
 import { ColumnsType } from 'antd/es/table';
+import { useEffect, useRef, useState } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons';
-import { DefaultOptionType } from 'antd/es/select';
+import { Classroom } from '../utils/types';
 
 export const Classrooms = () => {
   const [notification, contextHolder] = notifications.useNotification({
@@ -28,7 +28,9 @@ export const Classrooms = () => {
 
   const [form] = Form.useForm();
   const containerRef = useRef<HTMLDivElement>(null);
-
+  const handleDeleteClassroom = (id: number) => {
+    window.electron.ipcRenderer.sendMessage('delete-classroom', id);
+  };
   const columns: ColumnsType<Classroom> = [
     {
       key: 'name',
@@ -71,9 +73,6 @@ export const Classrooms = () => {
     },
   ];
 
-  const handleDeleteClassroom = (id: number) => {
-    window.electron.ipcRenderer.sendMessage('delete-classroom', id);
-  };
   const handleAddClassroom = (data: any) => {
     if (idToEdit) {
       window.electron.ipcRenderer.sendMessage('update-classroom', {
@@ -114,7 +113,7 @@ export const Classrooms = () => {
   }, []);
 
   return (
-    <div className={'classroomsWrapper'} ref={containerRef}>
+    <div className="classroomsWrapper" ref={containerRef}>
       <h1>القاعات</h1>
       <Button
         onClick={() => setOpenAddModal(true)}
@@ -127,10 +126,16 @@ export const Classrooms = () => {
       <Table
         columns={columns}
         dataSource={classrooms}
-        pagination={{
-          pageSize: 8,
-          showTotal: (total) => `${total} ${total > 1 ? 'قاعات' : 'قاعة'}`,
-        }}
+        // pagination={{
+        //   pageSize: 8,
+        //   showTotal: (total) => `${total} ${total > 1 ? 'قاعات' : 'قاعة'}`,
+        // }}
+        pagination={false}
+        footer={() => (
+          <Typography.Text strong>
+            {`${classrooms.length} ${classrooms.length > 1 ? 'قاعات' : 'قاعة'}`}
+          </Typography.Text>
+        )}
         locale={{ emptyText: 'أضف القاعات' }}
         sticky
       />
@@ -157,7 +162,7 @@ export const Classrooms = () => {
           >
             <Form.Item
               label="إسم القاعة"
-              name={'name'}
+              name="name"
               required
               rules={[
                 {
@@ -166,7 +171,7 @@ export const Classrooms = () => {
                 },
               ]}
             >
-              <Input placeholder="إسم القاعة" />
+              <Input placeholder="إسم القاعة" autoFocus />
             </Form.Item>
           </Form>
         </Modal>
