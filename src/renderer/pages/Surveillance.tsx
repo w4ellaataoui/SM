@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  Checkbox,
   Col,
   Divider,
   Flex,
@@ -54,7 +55,6 @@ export const Surveillance = () => {
     { label: string; value: number; option: any }[]
   >([]);
   const [specialities, setSpecialities] = useState<any[]>([]);
-  console.log("aaa",assignableSessions)
   const subjects = Object.values(assignableSessions)
     .flat()
     .reduce((acc: any[], session: any) => {
@@ -72,6 +72,9 @@ export const Surveillance = () => {
   const [openAddBackupModal, setOpenAddBackupModal] = useState(false);
   const [addBackupForm] = Form.useForm();
   const formStartDate = Form.useWatch('start', addBackupForm);
+  const [openAutoDistributeModal, setOpenAutoDistributeModal] = useState(false);
+  const [autoDistributeForm] = Form.useForm();
+  const [isDistributing, setIsDistributing] = useState(false);
   const [storedBackupPercentage, setStoredBackupPercentage] = useState<
     number | null
   >(window.electron.store.get('backupPercentage'));
@@ -131,6 +134,16 @@ export const Surveillance = () => {
     };
     window.electron.ipcRenderer.sendMessage('create-backup-session', {
       backup: payload,
+    });
+  };
+  const handleAutoDistribute = (data: any) => {
+    setIsDistributing(true);
+    window.electron.ipcRenderer.sendMessage('auto-distribute-sessions', {
+      minSessionsPerProf: data.minSessionsPerProf,
+      maxSessionsPerProf: data.maxSessionsPerProf,
+      maxSessionsPerDay: data.maxSessionsPerDay,
+      preferredDaysSpread: data.preferredDaysSpread,
+      preventSpecialityConflict: data.preventSpecialityConflict,
     });
   };
   const disabledStartHours = () => {
@@ -312,10 +325,26 @@ export const Surveillance = () => {
         profId: selectedProf,
       });
     });
+    window.electron.ipcRenderer.on('auto-distributed-sessions', (res: any) => {
+      setIsDistributing(false);
+      if (res.error) {
+        notification.error({ message: res.error });
+      } else {
+        notification.success({
+          message: `تم توزيع ${res.assignedCount} حصة بنجاح`,
+        });
+        setOpenAutoDistributeModal(false);
+        autoDistributeForm.resetFields();
+        setReset(true);
+      }
+    });
     return () => {
       window.electron.ipcRenderer.removeAllListeners('assigned-session');
       window.electron.ipcRenderer.removeAllListeners('unassigned-session');
       window.electron.ipcRenderer.removeAllListeners('created-backup-session');
+      window.electron.ipcRenderer.removeAllListeners(
+        'auto-distributed-sessions',
+      );
     };
   }, [selectedProf]);
   useEffect(() => {
@@ -433,10 +462,9 @@ export const Surveillance = () => {
                 setSelectedProf(
                   val
                     ? (profs.find(
-                        (prof: any) =>
-                          prof.option.speciality?.id === val,
+                        (prof: any) => prof.option.speciality?.id === val,
                       )?.value ?? null)
-                    : (profs[0]?.value ?? null)
+                    : (profs[0]?.value ?? null),
                 );
               }}
               value={selectedSpeciality}
@@ -525,18 +553,27 @@ export const Surveillance = () => {
                 }
               />
             </Flex>
-            <Button
-              onClick={() => setOpenAddBackupModal(true)}
-              className="addBtn"
-              type="default"
-              icon={<PlusCircleOutlined />}
-            >
-              إضافة حصة إحتياط
-            </Button>
+            <Flex gap={10}>
+              <Button
+                onClick={() => setOpenAutoDistributeModal(true)}
+                className="addBtn"
+                type="primary"
+              >
+                توزيع آلي للحصص
+              </Button>
+              <Button
+                onClick={() => setOpenAddBackupModal(true)}
+                className="addBtn"
+                type="default"
+                icon={<PlusCircleOutlined />}
+              >
+                إضافة حصة إحتياط
+              </Button>
+            </Flex>
           </Flex>
           <Row gutter={10} wrap={false} className="sessions-wrapper">
             {Object.entries<[]>(assignableSessions).map(([date, sessions]) => (
-              <Col lg={3} key={uuid()} className='day-wrapper'>
+              <Col lg={3} key={uuid()} className="day-wrapper">
                 <Typography.Text className="date">{date}</Typography.Text>
                 <Flex className="sessions-group" vertical gap={10}>
                   {sessions
@@ -705,6 +742,85 @@ export const Surveillance = () => {
                       disabledMinutes,
                     })}
                   />
+                </Form.Item>
+              </Form>
+            </Modal>
+          )}
+          {openAutoDistributeModal && (
+            <Modal
+              open={openAutoDistributeModal}
+              title="توزيع آلي للحصص"
+              okText="توزيع"
+              cancelText="إغلاق"
+              onOk={() => autoDistributeForm.submit()}
+              onCancel={() => setOpenAutoDistributeModal(false)}
+              confirmLoading={isDistributing}
+            >
+              <Form
+                form={autoDistributeForm}
+                layout="vertical"
+                colon
+                onFinish={handleAutoDistribute}
+              >
+                <Form.Item
+                  label="الحد الأدنى للحصص لكل أستاذ"
+                  name="minSessionsPerProf"
+                  initialValue={4}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال الحد الأدنى',
+                    },
+                  ]}
+                >
+                  <InputNumber min={1} max={20} />
+                </Form.Item>
+                <Form.Item
+                  label="الحد الأقصى للحصص لكل أستاذ"
+                  name="maxSessionsPerProf"
+                  initialValue={6}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال الحد الأقصى',
+                    },
+                  ]}
+                >
+                  <InputNumber min={1} max={20} />
+                </Form.Item>
+                <Form.Item
+                  label="الحد الأقصى للحصص في اليوم الواحد لكل أستاذ"
+                  name="maxSessionsPerDay"
+                  initialValue={2}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال الحد الأقصى في اليوم',
+                    },
+                  ]}
+                >
+                  <InputNumber min={1} max={10} />
+                </Form.Item>
+                <Form.Item
+                  label="عدد الأيام المفضل لنشر الحصص"
+                  name="preferredDaysSpread"
+                  initialValue={3}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'الرجاء إدخال عدد الأيام',
+                    },
+                  ]}
+                >
+                  <InputNumber min={1} max={7} />
+                </Form.Item>
+                <Form.Item
+                  label="منع توزيع المواد لأساتذة متخصصين فيها"
+                  name="preventSpecialityConflict"
+                  valuePropName="checked"
+                  initialValue={true}
+                >
+                  <Checkbox />
                 </Form.Item>
               </Form>
             </Modal>

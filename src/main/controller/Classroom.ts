@@ -121,6 +121,72 @@ ipcMain.on('assign-classroom', async function (event, examId, classroomId) {
   }
 });
 
+ipcMain.on('auto-assign-classrooms', async function (event) {
+  try {
+    const classrooms = await Classroom.findAll({ raw: true });
+    const exams = await Exam.findAll({
+      order: [['startDate', 'ASC']],
+      raw: true,
+    });
+
+    // Track busy intervals per classroom, seeded with currently assigned exams
+    const busy: Record<number, { start: Date; end: Date }[]> = {};
+    for (const cr of classrooms) busy[cr.id] = [];
+    for (const ex of exams) {
+      if (ex.classroomId != null && busy[ex.classroomId]) {
+        busy[ex.classroomId].push({
+          start: new Date(ex.startDate),
+          end: new Date(ex.endDate),
+        });
+      }
+    }
+
+    // Inclusive overlap (matches the manual `fetch-available-classrooms` semantics)
+    const overlaps = (
+      a: { start: Date; end: Date },
+      b: { start: Date; end: Date },
+    ) => a.start <= b.end && a.end >= b.start;
+
+    let assigned = 0;
+    let unassignable = 0;
+    let skipped = 0;
+
+    for (const ex of exams) {
+      if (ex.classroomId != null) {
+        skipped += 1;
+        continue;
+      }
+      const interval = {
+        start: new Date(ex.startDate),
+        end: new Date(ex.endDate),
+      };
+      const free = classrooms.find(
+        (cr) => !busy[cr.id].some((iv) => overlaps(iv, interval)),
+      );
+      if (free) {
+        await Exam.update(
+          { classroomId: free.id },
+          { where: { id: ex.id } },
+        );
+        busy[free.id].push(interval);
+        assigned += 1;
+      } else {
+        unassignable += 1;
+      }
+    }
+
+    event.sender.send('auto-assigned-classrooms', {
+      assigned,
+      skipped,
+      unassignable,
+      total: exams.length,
+    });
+  } catch (error) {
+    console.log('err', error);
+    event.sender.send('auto-assigned-classrooms', { error: 'لقد حدث خطأ!' });
+  }
+});
+
 function getOverlappingAfterExamTarget(events: any[], targetEvent: any) {
   return events.filter(
     (event) =>
